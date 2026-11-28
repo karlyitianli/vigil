@@ -1,36 +1,19 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DailyReport } from "./screens/DailyReport";
 import { DataDebug } from "./screens/DataDebug";
+import { MonthlyReport } from "./screens/MonthlyReport";
+import { WeeklyReport } from "./screens/WeeklyReport";
 
-const VIEWS = [
+const PLACEHOLDERS = [
   {
     id: "dashboard",
     label: "Today",
     title: "Dashboard",
     blurb:
-      "Today so far: total time, top sites, category mix, and intention pace. Sample data arrives in Step 2 of the prototype plan.",
-  },
-  {
-    id: "day",
-    label: "Day",
-    title: "Daily report",
-    blurb:
-      "One completed day in review: the session timeline across waking hours, total vs a typical day, top sites, and bookends.",
-  },
-  {
-    id: "week",
-    label: "Week",
-    title: "Weekly report",
-    blurb:
-      "The week in review: daily bars, top movers vs last week, and intention pace, on track or not.",
-  },
-  {
-    id: "month",
-    label: "Month",
-    title: "Monthly report",
-    blurb:
-      "The month in review: totals, top movers, category mix change, the intention scorecard, and the narrative summary.",
+      "Today so far: total time, top sites, category mix, and intention pace.",
+    note: "This view lands in Step 5 of the prototype plan, reusing the monthly report's components.",
   },
   {
     id: "quarter",
@@ -38,6 +21,7 @@ const VIEWS = [
     title: "Quarterly report",
     blurb:
       "The quarter in review: monthly trend, category drift, the rhythm heatmap, and intention results.",
+    note: "This view lands in Step 5 of the prototype plan, reusing the monthly report's components.",
   },
   {
     id: "year",
@@ -45,6 +29,7 @@ const VIEWS = [
     title: "Annual report",
     blurb:
       "The year in review: totals in hours and days, the monthly area chart, top sites of the year, and highlight cards.",
+    note: "This view lands in Step 6 of the prototype plan, reusing the monthly report's components.",
   },
 ] as const;
 
@@ -61,16 +46,28 @@ export default function App() {
         Keeping watch over your screen time, so your time stays yours.
       </p>
 
-      <Tabs defaultValue="dashboard">
+      <Tabs defaultValue="month">
         <TabsList aria-label="Report period">
-          {VIEWS.map((v) => (
-            <TabsTrigger key={v.id} value={v.id}>
-              {v.label}
-            </TabsTrigger>
-          ))}
+          <TabsTrigger value="dashboard">Today</TabsTrigger>
+          <TabsTrigger value="day">Day</TabsTrigger>
+          <TabsTrigger value="week">Week</TabsTrigger>
+          <TabsTrigger value="month">Month</TabsTrigger>
+          <TabsTrigger value="quarter">Quarter</TabsTrigger>
+          <TabsTrigger value="year">Year</TabsTrigger>
           <TabsTrigger value="data">Data</TabsTrigger>
         </TabsList>
-        {VIEWS.map((v) => (
+
+        <TabsContent value="day">
+          <DailyReport />
+        </TabsContent>
+        <TabsContent value="week">
+          <WeeklyReport />
+        </TabsContent>
+        <TabsContent value="month">
+          <MonthlyReport />
+        </TabsContent>
+
+        {PLACEHOLDERS.map((v) => (
           <TabsContent key={v.id} value={v.id}>
             <Card>
               <CardHeader>
@@ -78,14 +75,12 @@ export default function App() {
                 <CardDescription>{v.blurb}</CardDescription>
               </CardHeader>
               <CardContent>
-                <p className="text-muted-foreground text-sm">
-                  This view is a placeholder in the scaffold. Charts land in Steps 4 and 5 of the
-                  prototype plan, on top of the synthetic dataset from Step 2.
-                </p>
+                <p className="text-muted-foreground text-sm">{v.note}</p>
               </CardContent>
             </Card>
           </TabsContent>
         ))}
+
         <TabsContent value="data">
           <DataDebug />
         </TabsContent>

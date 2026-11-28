@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { INTENTIONS, SESSIONS } from "../data/load";
+import { summarize } from "./aggregate";
+import { rangeForMonth } from "./dates";
+import { dailyNarrative, monthlyNarrative, weeklyNarrative } from "./narrative";
+import { packSessions } from "./timeline";
+import type { Session } from "./aggregate";
+
+describe("monthly narrative on the real dataset", () => {
+  it("writes November 2026 from the computed facts", () => {
+    const nov = summarize(SESSIONS, rangeForMonth("2026-11-15"));
+    const oct = summarize(SESSIONS, rangeForMonth("2026-10-15"));
+    const text = monthlyNarrative(nov, oct, SESSIONS, INTENTIONS, "2026-11-30").join(" ");
+    expect(text).toContain("in November");
+    expect(text).toContain("October");
+    expect(text).toContain("kept Social under 5 hours");
+  });
+});
+
+describe("weekly and daily narratives", () => {
+  it("names the busiest day of the week", () => {
+    const week = summarize(SESSIONS, { start: "2026-11-23", end: "2026-11-29" });
+    const prev = summarize(SESSIONS, { start: "2026-11-16", end: "2026-11-22" });
+    const text = weeklyNarrative(week, prev, SESSIONS).join(" ");
+    expect(text).toContain("this week");
+    expect(text).toMatch(/was the biggest day/);
+  });
+  it("compares a day with the typical day", () => {
+    const daySessions = SESSIONS.filter((s) => s.start.startsWith("2026-11-29"));
+    const total = daySessions.reduce((sum, s) => sum + s.minutes, 0);
+    const text = dailyNarrative(daySessions, total, 320, { start: "2026-11-29", end: "2026-11-29" }).join(" ");
+    expect(text).toContain("November 29, 2026");
+    expect(text).toContain("typical day");
+  });
+});
+
+describe("timeline lane packing", () => {
+  const s = (start: string, minutes: number): Session => ({
+    domain: "a.com",
+    category: "Work",
+    start: `2026-01-05T${start}:00`,
+    minutes,
+  });
+  it("stacks overlapping sessions and reuses free lanes", () => {
+    const { blocks, laneCount } = packSessions([s("09:00", 60), s("09:30", 30), s("10:00", 15), s("09:45", 90)]);
+    expect(laneCount).toBe(3);
+    expect(blocks.find((b) => b.session.start.includes("10:00"))?.lane).toBe(0);
+  });
+  it("caps blocks at midnight", () => {
+    const { blocks } = packSessions([s("23:30", 90)]);
+    expect(blocks[0].endMin).toBe(1440);
+  });
+});
