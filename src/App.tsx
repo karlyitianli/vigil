@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DataDebug } from "./screens/DataDebug";
 
 const VIEWS = [
   {
@@ -67,6 +68,7 @@ export default function App() {
               {v.label}
             </TabsTrigger>
           ))}
+          <TabsTrigger value="data">Data</TabsTrigger>
         </TabsList>
         {VIEWS.map((v) => (
           <TabsContent key={v.id} value={v.id}>
@@ -84,6 +86,9 @@ export default function App() {
             </Card>
           </TabsContent>
         ))}
+        <TabsContent value="data">
+          <DataDebug />
+        </TabsContent>
       </Tabs>
     </div>
   );
