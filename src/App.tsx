@@ -29,7 +29,7 @@ export default function App() {
         <SiteDetail domain={site} onBack={() => setSite(null)} />
       ) : (
         <Tabs defaultValue="day">
-          <TabsList aria-label="Report period">
+          <TabsList aria-label="Report period" className="max-w-full overflow-x-auto [&>*]:flex-none">
             <TabsTrigger value="dashboard">Today</TabsTrigger>
             <TabsTrigger value="day">Day</TabsTrigger>
             <TabsTrigger value="week">Week</TabsTrigger>

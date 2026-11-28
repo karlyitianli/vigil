@@ -8,6 +8,7 @@ import { CategoryDonut } from "../components/charts/CategoryDonut";
 import { SessionTimeline } from "../components/charts/SessionTimeline";
 import { PeriodNav } from "../components/report/PeriodNav";
 import { Stat } from "../components/report/Stat";
+import { WeekStrip } from "../components/report/WeekStrip";
 import { TopSites } from "../components/report/TopSites";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -54,6 +55,15 @@ export function DailyReport({ onSelectSite }: { onSelectSite: (domain: string) =
           sub={first ? `first ${first.domain}, last ${last?.domain}` : undefined}
         />
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">This week</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <WeekStrip sessions={SESSIONS} date={date} onSelect={setDate} />
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
