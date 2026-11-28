@@ -9,6 +9,9 @@ const AXIS_HEIGHT = 20;
 
 /** One day's sessions as blocks on a 24-hour axis, overlaps stacked in lanes. */
 export function SessionTimeline({ sessions }: { sessions: Session[] }) {
+  if (sessions.length === 0) {
+    return <p className="text-muted-foreground text-sm">No sessions recorded this day.</p>;
+  }
   const { blocks, laneCount } = packSessions(sessions);
   const height = AXIS_HEIGHT + laneCount * LANE_HEIGHT + 4;
   const hourMarks = [0, 3, 6, 9, 12, 15, 18, 21, 24];

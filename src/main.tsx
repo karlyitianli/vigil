@@ -3,9 +3,15 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 
-// shadcn dark mode is class-based; follow the OS setting for the prototype.
+// shadcn dark mode is class-based. A manual choice (header toggle, stored in
+// localStorage) wins; otherwise follow the OS setting, live.
 const scheme = window.matchMedia('(prefers-color-scheme: dark)')
-const applyScheme = () => document.documentElement.classList.toggle('dark', scheme.matches)
+const storedTheme = () => localStorage.getItem('vigil:theme')
+const applyScheme = () => {
+  const stored = storedTheme()
+  const dark = stored ? stored === 'dark' : scheme.matches
+  document.documentElement.classList.toggle('dark', dark)
+}
 applyScheme()
 scheme.addEventListener('change', applyScheme)
 

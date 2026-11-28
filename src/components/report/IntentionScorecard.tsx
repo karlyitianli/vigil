@@ -115,6 +115,9 @@ export function IntentionScorecard({
 }) {
   const rows = scorecardRows(intentions, sessions, range, today);
   if (rows.length === 0) return <p className="text-muted-foreground text-sm">No intentions cover this period.</p>;
+  if (rows.length === 0) {
+    return <p className="text-muted-foreground text-sm">No intentions to grade in this period.</p>;
+  }
   return (
     <ul className="flex flex-col divide-y">
       {rows.map((row) => (

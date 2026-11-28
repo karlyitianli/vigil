@@ -8,6 +8,7 @@ import { DailyBars, MinuteBars, type BarDatum } from "../components/charts/Bars"
 import { IntentionScorecard } from "../components/report/IntentionScorecard";
 import { MoversList } from "../components/report/MoversList";
 import { PeriodNav } from "../components/report/PeriodNav";
+import { usePeriodKeys } from "../lib/use-period-keys";
 import { Stat } from "../components/report/Stat";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -33,6 +34,13 @@ export function WeeklyReport() {
     tooltipLabel: `Typical ${DAY_NAMES[i]}`,
   }));
 
+  usePeriodKeys(
+    () => setWeekStart(addDays(weekStart, -7)),
+    () => setWeekStart(addDays(weekStart, 7)),
+    weekStart > startOfWeek(DATA_START),
+    weekStart < startOfWeek(TODAY)
+  );
+
   return (
     <div className="flex flex-col gap-6">
       <PeriodNav
@@ -41,6 +49,8 @@ export function WeeklyReport() {
         onNext={() => setWeekStart(addDays(weekStart, 7))}
         prevDisabled={weekStart <= startOfWeek(DATA_START)}
         nextDisabled={weekStart >= startOfWeek(TODAY)}
+        onLatest={() => setWeekStart(startOfWeek(TODAY))}
+        showLatest={weekStart < startOfWeek(TODAY)}
       />
 
       <Card>

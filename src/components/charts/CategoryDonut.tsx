@@ -21,6 +21,9 @@ function DonutTooltip(props: {
 
 export function CategoryDonut({ categories, size = 190 }: { categories: CategoryRollup[]; size?: number }) {
   const data = categories.filter((c) => c.minutes > 0);
+  if (data.length === 0) {
+    return <p className="text-muted-foreground text-sm">No sessions in this period.</p>;
+  }
   return (
     <div className="flex flex-wrap items-center gap-4">
       <div style={{ width: size, height: size }}>

@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { Moon, Sun } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AnnualReport } from "./screens/AnnualReport";
 import { DailyReport } from "./screens/DailyReport";
@@ -12,6 +14,16 @@ import { WeeklyReport } from "./screens/WeeklyReport";
 
 export default function App() {
   const [site, setSite] = useState<string | null>(null);
+  const [dark, setDark] = useState(
+    () => typeof document !== "undefined" && document.documentElement.classList.contains("dark")
+  );
+
+  const toggleTheme = () => {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    localStorage.setItem("vigil:theme", next ? "dark" : "light");
+  };
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-8 pb-16">
@@ -20,6 +32,15 @@ export default function App() {
         <Badge variant="outline" className="border-primary text-primary uppercase tracking-wider">
           Prototype · sample data
         </Badge>
+        <span className="flex-1" />
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={toggleTheme}
+          aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+        >
+          {dark ? <Sun /> : <Moon />}
+        </Button>
       </header>
       <p className="text-muted-foreground mb-6">
         Keeping watch over your screen time, so your time stays yours.

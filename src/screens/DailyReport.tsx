@@ -7,6 +7,7 @@ import { dailyNarrative } from "../lib/narrative";
 import { CategoryDonut } from "../components/charts/CategoryDonut";
 import { SessionTimeline } from "../components/charts/SessionTimeline";
 import { PeriodNav } from "../components/report/PeriodNav";
+import { usePeriodKeys } from "../lib/use-period-keys";
 import { Stat } from "../components/report/Stat";
 import { WeekStrip } from "../components/report/WeekStrip";
 import { TopSites } from "../components/report/TopSites";
@@ -23,6 +24,13 @@ export function DailyReport({ onSelectSite }: { onSelectSite: (domain: string) =
   const hours = hourlyTotals(daySessions);
   const peakHour = hours.indexOf(Math.max(...hours));
 
+  usePeriodKeys(
+    () => setDate(addDays(date, -1)),
+    () => setDate(addDays(date, 1)),
+    date > DATA_START,
+    date < DATA_END
+  );
+
   return (
     <div className="flex flex-col gap-6">
       <PeriodNav
@@ -31,6 +39,8 @@ export function DailyReport({ onSelectSite }: { onSelectSite: (domain: string) =
         onNext={() => setDate(addDays(date, 1))}
         prevDisabled={date <= DATA_START}
         nextDisabled={date >= DATA_END}
+        onLatest={() => setDate(DATA_END)}
+        showLatest={date < DATA_END}
       />
 
       <Card>

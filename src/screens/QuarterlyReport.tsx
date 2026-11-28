@@ -9,6 +9,7 @@ import { CategoryDrift } from "../components/charts/CategoryDrift";
 import { Heatmap } from "../components/charts/Heatmap";
 import { IntentionScorecard } from "../components/report/IntentionScorecard";
 import { PeriodNav } from "../components/report/PeriodNav";
+import { usePeriodKeys } from "../lib/use-period-keys";
 import { Stat } from "../components/report/Stat";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -37,6 +38,13 @@ export function QuarterlyReport() {
     tooltipLabel: m.month,
   }));
 
+  usePeriodKeys(
+    () => setQuarter(QUARTERS[index - 1]),
+    () => setQuarter(QUARTERS[index + 1]),
+    index > 0,
+    index < QUARTERS.length - 1
+  );
+
   return (
     <div className="flex flex-col gap-6">
       <PeriodNav
@@ -45,6 +53,8 @@ export function QuarterlyReport() {
         onNext={() => setQuarter(QUARTERS[index + 1])}
         prevDisabled={index <= 0}
         nextDisabled={index >= QUARTERS.length - 1}
+        onLatest={() => setQuarter(QUARTERS[QUARTERS.length - 1])}
+        showLatest={index < QUARTERS.length - 1}
       />
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

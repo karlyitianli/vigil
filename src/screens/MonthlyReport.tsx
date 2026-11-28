@@ -9,6 +9,7 @@ import { CategoryDonut } from "../components/charts/CategoryDonut";
 import { IntentionScorecard } from "../components/report/IntentionScorecard";
 import { MoversList } from "../components/report/MoversList";
 import { PeriodNav } from "../components/report/PeriodNav";
+import { usePeriodKeys } from "../lib/use-period-keys";
 import { Stat } from "../components/report/Stat";
 import { TopSites } from "../components/report/TopSites";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -39,6 +40,13 @@ export function MonthlyReport({ onSelectSite }: { onSelectSite: (domain: string)
   const busiest = [...days].sort((a, b) => b.minutes - a.minutes)[0];
   const narrative = monthlyNarrative(summary, previous, SESSIONS, INTENTIONS, TODAY);
 
+  usePeriodKeys(
+    () => setMonth(shiftMonth(month, -1)),
+    () => setMonth(shiftMonth(month, 1)),
+    month > DATA_START.slice(0, 7),
+    month < DATA_END.slice(0, 7)
+  );
+
   return (
     <div className="flex flex-col gap-6">
       <PeriodNav
@@ -47,6 +55,8 @@ export function MonthlyReport({ onSelectSite }: { onSelectSite: (domain: string)
         onNext={() => setMonth(shiftMonth(month, 1))}
         prevDisabled={month <= DATA_START.slice(0, 7)}
         nextDisabled={month >= DATA_END.slice(0, 7)}
+        onLatest={() => setMonth(DATA_END.slice(0, 7))}
+        showLatest={month < DATA_END.slice(0, 7)}
       />
 
       <Card>

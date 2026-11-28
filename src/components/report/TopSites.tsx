@@ -12,6 +12,9 @@ export function TopSites({
   onSelect?: (domain: string) => void;
 }) {
   const top = summary.byDomain.slice(0, limit);
+  if (top.length === 0) {
+    return <p className="text-muted-foreground text-sm">No sessions in this period.</p>;
+  }
   const max = top[0]?.minutes ?? 1;
   return (
     <ul className="flex flex-col gap-2.5">
