@@ -3,6 +3,12 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 
+// shadcn dark mode is class-based; follow the OS setting for the prototype.
+const scheme = window.matchMedia('(prefers-color-scheme: dark)')
+const applyScheme = () => document.documentElement.classList.toggle('dark', scheme.matches)
+applyScheme()
+scheme.addEventListener('change', applyScheme)
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

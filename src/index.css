@@ -1,115 +1,92 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
 :root {
-  --bg: #faf9f6;
-  --surface: #ffffff;
-  --text: #1a1a1a;
-  --muted: #6f6a61;
+  --radius: 0.75rem;
+  --background: #faf9f6;
+  --foreground: #1a1a1a;
+  --card: #ffffff;
+  --card-foreground: #1a1a1a;
+  --popover: #ffffff;
+  --popover-foreground: #1a1a1a;
+  --primary: #8a6d1d;
+  --primary-foreground: #ffffff;
+  --secondary: #f1eee6;
+  --secondary-foreground: #1a1a1a;
+  --muted: #f1eee6;
+  --muted-foreground: #6f6a61;
+  --accent: #f1eee6;
+  --accent-foreground: #1a1a1a;
+  --destructive: #b3261e;
   --border: rgba(18, 18, 18, 0.1);
-  --accent: #8a6d1d;
+  --input: rgba(18, 18, 18, 0.12);
+  --ring: #8a6d1d;
+  --chart-1: #b58900;
+  --chart-2: #7a9e7e;
+  --chart-3: #5b7fa6;
+  --chart-4: #b0654a;
+  --chart-5: #8d7fb8;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #141311;
-    --surface: #1e1d1a;
-    --text: #f0ede6;
-    --muted: #a39c8f;
-    --border: rgba(255, 255, 255, 0.14);
-    --accent: #d4af37;
+.dark {
+  --background: #141311;
+  --foreground: #f0ede6;
+  --card: #1e1d1a;
+  --card-foreground: #f0ede6;
+  --popover: #1e1d1a;
+  --popover-foreground: #f0ede6;
+  --primary: #d4af37;
+  --primary-foreground: #141311;
+  --secondary: #26241f;
+  --secondary-foreground: #f0ede6;
+  --muted: #26241f;
+  --muted-foreground: #a39c8f;
+  --accent: #26241f;
+  --accent-foreground: #f0ede6;
+  --destructive: #e5736b;
+  --border: rgba(255, 255, 255, 0.14);
+  --input: rgba(255, 255, 255, 0.16);
+  --ring: #d4af37;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
   }
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-
-.app {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 32px 20px 64px;
-}
-
-.app-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 4px;
-}
-
-.app-header h1 {
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.5px;
-  margin: 0;
-}
-
-.tagline {
-  color: var(--muted);
-  margin: 0 0 24px;
-}
-
-.sample-badge {
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
-  border: 1px solid var(--accent);
-  border-radius: 999px;
-  padding: 2px 8px;
-}
-
-.tabs {
-  display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 24px;
-}
-
-.tab {
-  appearance: none;
-  background: none;
-  border: none;
-  border-bottom: 2px solid transparent;
-  color: var(--muted);
-  font: inherit;
-  font-size: 15px;
-  padding: 8px 12px;
-  cursor: pointer;
-}
-
-.tab:hover {
-  color: var(--text);
-}
-
-.tab.active {
-  color: var(--text);
-  border-bottom-color: var(--accent);
-  font-weight: 600;
-}
-
-.panel {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 24px;
-}
-
-.panel h2 {
-  margin: 0 0 8px;
-  font-size: 20px;
-  font-weight: 600;
-}
-
-.panel p {
-  color: var(--muted);
-  line-height: 1.55;
-  margin: 0;
+  body {
+    @apply bg-background text-foreground;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
 }

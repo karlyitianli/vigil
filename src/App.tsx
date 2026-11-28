@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const VIEWS = [
   {
@@ -45,37 +47,44 @@ const VIEWS = [
   },
 ] as const;
 
-type ViewId = (typeof VIEWS)[number]["id"];
-
 export default function App() {
-  const [view, setView] = useState<ViewId>("dashboard");
-  const active = VIEWS.find((v) => v.id === view) ?? VIEWS[0];
-
   return (
-    <div className="app">
-      <header className="app-header">
-        <h1>Vigil</h1>
-        <span className="sample-badge">Prototype · sample data</span>
+    <div className="mx-auto max-w-5xl px-5 py-8 pb-16">
+      <header className="mb-1 flex items-center gap-3">
+        <h1 className="text-[28px] font-semibold tracking-tight">Vigil</h1>
+        <Badge variant="outline" className="border-primary text-primary uppercase tracking-wider">
+          Prototype · sample data
+        </Badge>
       </header>
-      <p className="tagline">Keeping watch over your screen time, so your time stays yours.</p>
+      <p className="text-muted-foreground mb-6">
+        Keeping watch over your screen time, so your time stays yours.
+      </p>
 
-      <nav className="tabs" aria-label="Report period">
+      <Tabs defaultValue="dashboard">
+        <TabsList aria-label="Report period">
+          {VIEWS.map((v) => (
+            <TabsTrigger key={v.id} value={v.id}>
+              {v.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
         {VIEWS.map((v) => (
-          <button
-            key={v.id}
-            className={v.id === view ? "tab active" : "tab"}
-            onClick={() => setView(v.id)}
-            aria-pressed={v.id === view}
-          >
-            {v.label}
-          </button>
+          <TabsContent key={v.id} value={v.id}>
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-xl">{v.title}</CardTitle>
+                <CardDescription>{v.blurb}</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className="text-muted-foreground text-sm">
+                  This view is a placeholder in the scaffold. Charts land in Steps 4 and 5 of the
+                  prototype plan, on top of the synthetic dataset from Step 2.
+                </p>
+              </CardContent>
+            </Card>
+          </TabsContent>
         ))}
-      </nav>
-
-      <main className="panel">
-        <h2>{active.title}</h2>
-        <p>{active.blurb}</p>
-      </main>
+      </Tabs>
     </div>
   );
 }

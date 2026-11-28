@@ -1,0 +1,7154 @@
+[
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-01T06:40:00",
+  "minutes": 13
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-01T07:00:00",
+  "minutes": 8
+ },
+ {
+  "domain": "wsj.com",
+  "category": "News",
+  "start": "2026-09-01T08:40:00",
+  "minutes": 6
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-01T08:46:00",
+  "minutes": 11
+ },
+ {
+  "domain": "linear.app",
+  "category": "Work",
+  "start": "2026-09-01T09:16:00",
+  "minutes": 8
+ },
+ {
+  "domain": "miro.com",
+  "category": "Work",
+  "start": "2026-09-01T09:41:00",
+  "minutes": 5
+ },
+ {
+  "domain": "amazon.ca",
+  "category": "Shopping",
+  "start": "2026-09-01T09:57:00",
+  "minutes": 4
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-01T11:16:00",
+  "minutes": 11
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-01T11:22:00",
+  "minutes": 5
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-01T11:28:00",
+  "minutes": 3
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-01T11:35:00",
+  "minutes": 5
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-01T11:37:00",
+  "minutes": 4
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-01T11:41:00",
+  "minutes": 32
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-01T12:07:00",
+  "minutes": 5
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-01T13:02:00",
+  "minutes": 9
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-01T13:06:00",
+  "minutes": 5
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-01T13:19:00",
+  "minutes": 19
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work",
+  "start": "2026-09-01T13:22:00",
+  "minutes": 2
+ },
+ {
+  "domain": "linear.app",
+  "category": "Work",
+  "start": "2026-09-01T13:34:00",
+  "minutes": 8
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-01T13:48:00",
+  "minutes": 7
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-01T14:32:00",
+  "minutes": 4
+ },
+ {
+  "domain": "stackoverflow.com",
+  "category": "Reference",
+  "start": "2026-09-01T14:48:00",
+  "minutes": 7
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-01T14:50:00",
+  "minutes": 8
+ },
+ {
+  "domain": "maps.google.com",
+  "category": "Reference",
+  "start": "2026-09-01T15:35:00",
+  "minutes": 5
+ },
+ {
+  "domain": "developer.mozilla.org",
+  "category": "Reference",
+  "start": "2026-09-01T15:41:00",
+  "minutes": 2
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-01T16:09:00",
+  "minutes": 22
+ },
+ {
+  "domain": "zoom.us",
+  "category": "Communication",
+  "start": "2026-09-01T16:26:00",
+  "minutes": 8
+ },
+ {
+  "domain": "theatlantic.com",
+  "category": "Reading",
+  "start": "2026-09-01T18:07:00",
+  "minutes": 5
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-01T18:25:00",
+  "minutes": 19
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-01T19:25:00",
+  "minutes": 18
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-01T19:29:00",
+  "minutes": 11
+ },
+ {
+  "domain": "archive.org",
+  "category": "Other",
+  "start": "2026-09-01T19:59:00",
+  "minutes": 2
+ },
+ {
+  "domain": "discord.com",
+  "category": "Communication",
+  "start": "2026-09-01T20:29:00",
+  "minutes": 5
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-01T20:51:00",
+  "minutes": 13
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-01T21:13:00",
+  "minutes": 30
+ },
+ {
+  "domain": "newyorker.com",
+  "category": "Reading",
+  "start": "2026-09-01T21:40:00",
+  "minutes": 5
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-01T21:41:00",
+  "minutes": 11
+ },
+ {
+  "domain": "twitch.tv",
+  "category": "Video",
+  "start": "2026-09-01T22:03:00",
+  "minutes": 11
+ },
+ {
+  "domain": "web.whatsapp.com",
+  "category": "Communication",
+  "start": "2026-09-01T22:16:00",
+  "minutes": 4
+ },
+ {
+  "domain": "strava.com",
+  "category": "Other",
+  "start": "2026-09-01T22:22:00",
+  "minutes": 1
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-01T22:25:00",
+  "minutes": 6
+ },
+ {
+  "domain": "ebay.com",
+  "category": "Shopping",
+  "start": "2026-09-01T23:15:00",
+  "minutes": 4
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-02T08:03:00",
+  "minutes": 6
+ },
+ {
+  "domain": "cbc.ca",
+  "category": "News",
+  "start": "2026-09-02T08:32:00",
+  "minutes": 4
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-02T08:47:00",
+  "minutes": 8
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-02T08:49:00",
+  "minutes": 5
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-02T10:02:00",
+  "minutes": 11
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-02T10:36:00",
+  "minutes": 4
+ },
+ {
+  "domain": "linear.app",
+  "category": "Work",
+  "start": "2026-09-02T11:10:00",
+  "minutes": 11
+ },
+ {
+  "domain": "web.whatsapp.com",
+  "category": "Communication",
+  "start": "2026-09-02T11:12:00",
+  "minutes": 8
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-02T11:14:00",
+  "minutes": 7
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-02T12:32:00",
+  "minutes": 1
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-02T12:41:00",
+  "minutes": 33
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-02T12:42:00",
+  "minutes": 11
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-02T12:51:00",
+  "minutes": 8
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-02T13:00:00",
+  "minutes": 46
+ },
+ {
+  "domain": "web.whatsapp.com",
+  "category": "Communication",
+  "start": "2026-09-02T13:47:00",
+  "minutes": 5
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-02T14:19:00",
+  "minutes": 21
+ },
+ {
+  "domain": "bestbuy.ca",
+  "category": "Shopping",
+  "start": "2026-09-02T14:30:00",
+  "minutes": 2
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-02T14:40:00",
+  "minutes": 6
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-02T14:48:00",
+  "minutes": 4
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-02T15:17:00",
+  "minutes": 8
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-02T15:34:00",
+  "minutes": 11
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-02T15:56:00",
+  "minutes": 6
+ },
+ {
+  "domain": "zoom.us",
+  "category": "Communication",
+  "start": "2026-09-02T16:00:00",
+  "minutes": 10
+ },
+ {
+  "domain": "stackoverflow.com",
+  "category": "Reference",
+  "start": "2026-09-02T16:01:00",
+  "minutes": 13
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-02T16:20:00",
+  "minutes": 9
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-02T16:21:00",
+  "minutes": 2
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work",
+  "start": "2026-09-02T16:25:00",
+  "minutes": 8
+ },
+ {
+  "domain": "facebook.com",
+  "category": "Social",
+  "start": "2026-09-02T16:53:00",
+  "minutes": 5
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-02T17:21:00",
+  "minutes": 23
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-02T17:26:00",
+  "minutes": 4
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-02T18:00:00",
+  "minutes": 4
+ },
+ {
+  "domain": "archive.org",
+  "category": "Other",
+  "start": "2026-09-02T18:41:00",
+  "minutes": 3
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-02T18:57:00",
+  "minutes": 7
+ },
+ {
+  "domain": "disneyplus.com",
+  "category": "Video",
+  "start": "2026-09-02T19:21:00",
+  "minutes": 14
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-02T20:38:00",
+  "minutes": 28
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-02T21:22:00",
+  "minutes": 11
+ },
+ {
+  "domain": "aeon.co",
+  "category": "Reading",
+  "start": "2026-09-02T22:11:00",
+  "minutes": 5
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-02T22:29:00",
+  "minutes": 20
+ },
+ {
+  "domain": "newyorker.com",
+  "category": "Reading",
+  "start": "2026-09-02T23:24:00",
+  "minutes": 11
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-03T06:59:00",
+  "minutes": 10
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-03T07:07:00",
+  "minutes": 7
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-03T08:03:00",
+  "minutes": 14
+ },
+ {
+  "domain": "bestbuy.ca",
+  "category": "Shopping",
+  "start": "2026-09-03T08:37:00",
+  "minutes": 4
+ },
+ {
+  "domain": "feedly.com",
+  "category": "Reading",
+  "start": "2026-09-03T08:53:00",
+  "minutes": 5
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-03T09:13:00",
+  "minutes": 4
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-03T09:42:00",
+  "minutes": 23
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work",
+  "start": "2026-09-03T10:07:00",
+  "minutes": 29
+ },
+ {
+  "domain": "zoom.us",
+  "category": "Communication",
+  "start": "2026-09-03T10:30:00",
+  "minutes": 13
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-03T11:22:00",
+  "minutes": 37
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-03T11:25:00",
+  "minutes": 13
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-03T11:55:00",
+  "minutes": 3
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-03T12:19:00",
+  "minutes": 4
+ },
+ {
+  "domain": "linear.app",
+  "category": "Work",
+  "start": "2026-09-03T12:27:00",
+  "minutes": 6
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-03T12:38:00",
+  "minutes": 9
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-03T12:57:00",
+  "minutes": 8
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-03T13:37:00",
+  "minutes": 31
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-03T13:47:00",
+  "minutes": 9
+ },
+ {
+  "domain": "miro.com",
+  "category": "Work",
+  "start": "2026-09-03T13:48:00",
+  "minutes": 7
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-03T14:26:00",
+  "minutes": 5
+ },
+ {
+  "domain": "facebook.com",
+  "category": "Social",
+  "start": "2026-09-03T14:39:00",
+  "minutes": 3
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-03T14:55:00",
+  "minutes": 25
+ },
+ {
+  "domain": "maps.google.com",
+  "category": "Reference",
+  "start": "2026-09-03T15:19:00",
+  "minutes": 4
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-03T15:58:00",
+  "minutes": 14
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-03T16:05:00",
+  "minutes": 4
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-03T16:32:00",
+  "minutes": 17
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-03T16:43:00",
+  "minutes": 7
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-03T16:51:00",
+  "minutes": 5
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-03T16:56:00",
+  "minutes": 6
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-03T17:15:00",
+  "minutes": 12
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-03T18:44:00",
+  "minutes": 38
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-03T19:05:00",
+  "minutes": 7
+ },
+ {
+  "domain": "newyorker.com",
+  "category": "Reading",
+  "start": "2026-09-03T19:10:00",
+  "minutes": 10
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-03T19:15:00",
+  "minutes": 2
+ },
+ {
+  "domain": "twitch.tv",
+  "category": "Video",
+  "start": "2026-09-03T20:34:00",
+  "minutes": 16
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-03T21:26:00",
+  "minutes": 9
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-03T22:10:00",
+  "minutes": 18
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-03T22:22:00",
+  "minutes": 20
+ },
+ {
+  "domain": "discord.com",
+  "category": "Communication",
+  "start": "2026-09-03T23:05:00",
+  "minutes": 13
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-03T23:53:00",
+  "minutes": 16
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-04T07:00:00",
+  "minutes": 5
+ },
+ {
+  "domain": "wsj.com",
+  "category": "News",
+  "start": "2026-09-04T07:26:00",
+  "minutes": 7
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-04T08:09:00",
+  "minutes": 6
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-04T08:35:00",
+  "minutes": 24
+ },
+ {
+  "domain": "feedly.com",
+  "category": "Reading",
+  "start": "2026-09-04T09:03:00",
+  "minutes": 2
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-04T09:08:00",
+  "minutes": 8
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-04T09:23:00",
+  "minutes": 7
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-04T09:25:00",
+  "minutes": 33
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-04T09:53:00",
+  "minutes": 9
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-04T10:05:00",
+  "minutes": 22
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-04T10:22:00",
+  "minutes": 1
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-04T11:31:00",
+  "minutes": 6
+ },
+ {
+  "domain": "web.whatsapp.com",
+  "category": "Communication",
+  "start": "2026-09-04T12:32:00",
+  "minutes": 6
+ },
+ {
+  "domain": "theatlantic.com",
+  "category": "Reading",
+  "start": "2026-09-04T13:18:00",
+  "minutes": 2
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-04T13:40:00",
+  "minutes": 4
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-04T13:49:00",
+  "minutes": 7
+ },
+ {
+  "domain": "zoom.us",
+  "category": "Communication",
+  "start": "2026-09-04T13:53:00",
+  "minutes": 8
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-04T14:48:00",
+  "minutes": 13
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-04T15:17:00",
+  "minutes": 18
+ },
+ {
+  "domain": "maps.google.com",
+  "category": "Reference",
+  "start": "2026-09-04T15:32:00",
+  "minutes": 4
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-04T15:35:00",
+  "minutes": 2
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-04T15:50:00",
+  "minutes": 13
+ },
+ {
+  "domain": "linear.app",
+  "category": "Work",
+  "start": "2026-09-04T15:51:00",
+  "minutes": 5
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-04T16:01:00",
+  "minutes": 5
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work",
+  "start": "2026-09-04T16:20:00",
+  "minutes": 12
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-04T16:27:00",
+  "minutes": 11
+ },
+ {
+  "domain": "stackoverflow.com",
+  "category": "Reference",
+  "start": "2026-09-04T16:38:00",
+  "minutes": 5
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-04T16:41:00",
+  "minutes": 2
+ },
+ {
+  "domain": "amazon.com",
+  "category": "Shopping",
+  "start": "2026-09-04T17:02:00",
+  "minutes": 2
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-04T18:18:00",
+  "minutes": 3
+ },
+ {
+  "domain": "twitch.tv",
+  "category": "Video",
+  "start": "2026-09-04T18:53:00",
+  "minutes": 13
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-04T19:38:00",
+  "minutes": 7
+ },
+ {
+  "domain": "etsy.com",
+  "category": "Shopping",
+  "start": "2026-09-04T19:38:00",
+  "minutes": 2
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-04T20:15:00",
+  "minutes": 28
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-04T20:40:00",
+  "minutes": 7
+ },
+ {
+  "domain": "discord.com",
+  "category": "Communication",
+  "start": "2026-09-04T21:04:00",
+  "minutes": 7
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-04T22:14:00",
+  "minutes": 7
+ },
+ {
+  "domain": "archive.org",
+  "category": "Other",
+  "start": "2026-09-04T23:28:00",
+  "minutes": 2
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-04T23:40:00",
+  "minutes": 5
+ },
+ {
+  "domain": "feedly.com",
+  "category": "Reading",
+  "start": "2026-09-05T06:45:00",
+  "minutes": 4
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-05T06:48:00",
+  "minutes": 4
+ },
+ {
+  "domain": "cbc.ca",
+  "category": "News",
+  "start": "2026-09-05T07:35:00",
+  "minutes": 2
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-05T08:02:00",
+  "minutes": 6
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-05T09:00:00",
+  "minutes": 5
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-05T09:06:00",
+  "minutes": 1
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-05T09:19:00",
+  "minutes": 2
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-05T09:24:00",
+  "minutes": 4
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-05T09:29:00",
+  "minutes": 2
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-05T10:03:00",
+  "minutes": 2
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-05T10:42:00",
+  "minutes": 8
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-05T10:57:00",
+  "minutes": 3
+ },
+ {
+  "domain": "developer.mozilla.org",
+  "category": "Reference",
+  "start": "2026-09-05T11:10:00",
+  "minutes": 2
+ },
+ {
+  "domain": "bestbuy.ca",
+  "category": "Shopping",
+  "start": "2026-09-05T11:18:00",
+  "minutes": 1
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-05T11:21:00",
+  "minutes": 4
+ },
+ {
+  "domain": "stackoverflow.com",
+  "category": "Reference",
+  "start": "2026-09-05T12:37:00",
+  "minutes": 4
+ },
+ {
+  "domain": "amazon.ca",
+  "category": "Shopping",
+  "start": "2026-09-05T13:17:00",
+  "minutes": 5
+ },
+ {
+  "domain": "theatlantic.com",
+  "category": "Reading",
+  "start": "2026-09-05T14:31:00",
+  "minutes": 4
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-05T15:09:00",
+  "minutes": 3
+ },
+ {
+  "domain": "translate.google.com",
+  "category": "Reference",
+  "start": "2026-09-05T15:57:00",
+  "minutes": 1
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-05T16:11:00",
+  "minutes": 2
+ },
+ {
+  "domain": "amazon.com",
+  "category": "Shopping",
+  "start": "2026-09-05T16:23:00",
+  "minutes": 5
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-05T17:42:00",
+  "minutes": 6
+ },
+ {
+  "domain": "facebook.com",
+  "category": "Social",
+  "start": "2026-09-05T17:54:00",
+  "minutes": 5
+ },
+ {
+  "domain": "maps.google.com",
+  "category": "Reference",
+  "start": "2026-09-05T18:10:00",
+  "minutes": 1
+ },
+ {
+  "domain": "disneyplus.com",
+  "category": "Video",
+  "start": "2026-09-05T18:16:00",
+  "minutes": 2
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-05T18:58:00",
+  "minutes": 15
+ },
+ {
+  "domain": "newyorker.com",
+  "category": "Reading",
+  "start": "2026-09-05T19:26:00",
+  "minutes": 7
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-05T19:41:00",
+  "minutes": 5
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-05T20:08:00",
+  "minutes": 10
+ },
+ {
+  "domain": "twitch.tv",
+  "category": "Video",
+  "start": "2026-09-05T20:36:00",
+  "minutes": 12
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-05T21:09:00",
+  "minutes": 29
+ },
+ {
+  "domain": "discord.com",
+  "category": "Communication",
+  "start": "2026-09-05T21:30:00",
+  "minutes": 9
+ },
+ {
+  "domain": "etsy.com",
+  "category": "Shopping",
+  "start": "2026-09-05T22:15:00",
+  "minutes": 1
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-06T06:33:00",
+  "minutes": 20
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-06T08:18:00",
+  "minutes": 13
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-06T08:58:00",
+  "minutes": 4
+ },
+ {
+  "domain": "wsj.com",
+  "category": "News",
+  "start": "2026-09-06T09:00:00",
+  "minutes": 1
+ },
+ {
+  "domain": "maps.google.com",
+  "category": "Reference",
+  "start": "2026-09-06T09:01:00",
+  "minutes": 4
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-06T09:03:00",
+  "minutes": 2
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-06T09:23:00",
+  "minutes": 16
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work",
+  "start": "2026-09-06T10:04:00",
+  "minutes": 1
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-06T10:05:00",
+  "minutes": 8
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-06T10:07:00",
+  "minutes": 4
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-06T10:11:00",
+  "minutes": 8
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-06T10:36:00",
+  "minutes": 11
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-06T10:41:00",
+  "minutes": 8
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-06T11:44:00",
+  "minutes": 3
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-06T11:56:00",
+  "minutes": 2
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-06T12:38:00",
+  "minutes": 10
+ },
+ {
+  "domain": "theatlantic.com",
+  "category": "Reading",
+  "start": "2026-09-06T13:22:00",
+  "minutes": 2
+ },
+ {
+  "domain": "amazon.com",
+  "category": "Shopping",
+  "start": "2026-09-06T13:48:00",
+  "minutes": 2
+ },
+ {
+  "domain": "maps.google.com",
+  "category": "Reference",
+  "start": "2026-09-06T14:09:00",
+  "minutes": 4
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-06T14:27:00",
+  "minutes": 3
+ },
+ {
+  "domain": "stackoverflow.com",
+  "category": "Reference",
+  "start": "2026-09-06T14:44:00",
+  "minutes": 3
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-06T15:12:00",
+  "minutes": 2
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-06T17:02:00",
+  "minutes": 5
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-06T17:16:00",
+  "minutes": 11
+ },
+ {
+  "domain": "developer.mozilla.org",
+  "category": "Reference",
+  "start": "2026-09-06T17:37:00",
+  "minutes": 3
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-06T17:52:00",
+  "minutes": 12
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-06T18:20:00",
+  "minutes": 3
+ },
+ {
+  "domain": "discord.com",
+  "category": "Communication",
+  "start": "2026-09-06T18:27:00",
+  "minutes": 6
+ },
+ {
+  "domain": "bestbuy.ca",
+  "category": "Shopping",
+  "start": "2026-09-06T18:28:00",
+  "minutes": 4
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-06T19:07:00",
+  "minutes": 13
+ },
+ {
+  "domain": "twitch.tv",
+  "category": "Video",
+  "start": "2026-09-06T19:37:00",
+  "minutes": 2
+ },
+ {
+  "domain": "newyorker.com",
+  "category": "Reading",
+  "start": "2026-09-06T20:03:00",
+  "minutes": 6
+ },
+ {
+  "domain": "aeon.co",
+  "category": "Reading",
+  "start": "2026-09-06T20:23:00",
+  "minutes": 4
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-06T21:05:00",
+  "minutes": 74
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-06T21:36:00",
+  "minutes": 29
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-06T21:38:00",
+  "minutes": 16
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-06T21:39:00",
+  "minutes": 6
+ },
+ {
+  "domain": "etsy.com",
+  "category": "Shopping",
+  "start": "2026-09-06T22:22:00",
+  "minutes": 4
+ },
+ {
+  "domain": "wsj.com",
+  "category": "News",
+  "start": "2026-09-07T07:44:00",
+  "minutes": 3
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-07T08:11:00",
+  "minutes": 3
+ },
+ {
+  "domain": "maps.google.com",
+  "category": "Reference",
+  "start": "2026-09-07T08:18:00",
+  "minutes": 1
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-07T08:38:00",
+  "minutes": 6
+ },
+ {
+  "domain": "developer.mozilla.org",
+  "category": "Reference",
+  "start": "2026-09-07T09:02:00",
+  "minutes": 4
+ },
+ {
+  "domain": "amazon.com",
+  "category": "Shopping",
+  "start": "2026-09-07T09:31:00",
+  "minutes": 4
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-07T09:33:00",
+  "minutes": 26
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-07T09:54:00",
+  "minutes": 15
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-07T10:07:00",
+  "minutes": 9
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-07T10:16:00",
+  "minutes": 10
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-07T10:24:00",
+  "minutes": 3
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-07T10:31:00",
+  "minutes": 11
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work",
+  "start": "2026-09-07T10:36:00",
+  "minutes": 6
+ },
+ {
+  "domain": "facebook.com",
+  "category": "Social",
+  "start": "2026-09-07T10:47:00",
+  "minutes": 1
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-07T11:04:00",
+  "minutes": 4
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-07T11:07:00",
+  "minutes": 21
+ },
+ {
+  "domain": "vimeo.com",
+  "category": "Video",
+  "start": "2026-09-07T11:16:00",
+  "minutes": 1
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-07T11:31:00",
+  "minutes": 5
+ },
+ {
+  "domain": "zoom.us",
+  "category": "Communication",
+  "start": "2026-09-07T11:48:00",
+  "minutes": 12
+ },
+ {
+  "domain": "linkedin.com",
+  "category": "Social",
+  "start": "2026-09-07T11:55:00",
+  "minutes": 1
+ },
+ {
+  "domain": "miro.com",
+  "category": "Work",
+  "start": "2026-09-07T12:13:00",
+  "minutes": 8
+ },
+ {
+  "domain": "amazon.ca",
+  "category": "Shopping",
+  "start": "2026-09-07T12:40:00",
+  "minutes": 4
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-07T13:04:00",
+  "minutes": 4
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-07T13:21:00",
+  "minutes": 7
+ },
+ {
+  "domain": "stackoverflow.com",
+  "category": "Reference",
+  "start": "2026-09-07T13:36:00",
+  "minutes": 9
+ },
+ {
+  "domain": "theatlantic.com",
+  "category": "Reading",
+  "start": "2026-09-07T13:57:00",
+  "minutes": 6
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-07T14:22:00",
+  "minutes": 35
+ },
+ {
+  "domain": "bestbuy.ca",
+  "category": "Shopping",
+  "start": "2026-09-07T15:17:00",
+  "minutes": 1
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-07T16:10:00",
+  "minutes": 5
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-07T16:27:00",
+  "minutes": 5
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-07T16:33:00",
+  "minutes": 7
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-07T17:18:00",
+  "minutes": 7
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-07T18:08:00",
+  "minutes": 6
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-07T18:36:00",
+  "minutes": 9
+ },
+ {
+  "domain": "aeon.co",
+  "category": "Reading",
+  "start": "2026-09-07T18:39:00",
+  "minutes": 2
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-07T19:11:00",
+  "minutes": 44
+ },
+ {
+  "domain": "etsy.com",
+  "category": "Shopping",
+  "start": "2026-09-07T19:46:00",
+  "minutes": 3
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-07T20:04:00",
+  "minutes": 27
+ },
+ {
+  "domain": "twitch.tv",
+  "category": "Video",
+  "start": "2026-09-07T20:16:00",
+  "minutes": 8
+ },
+ {
+  "domain": "ebay.com",
+  "category": "Shopping",
+  "start": "2026-09-07T21:31:00",
+  "minutes": 3
+ },
+ {
+  "domain": "archive.org",
+  "category": "Other",
+  "start": "2026-09-07T21:50:00",
+  "minutes": 2
+ },
+ {
+  "domain": "web.whatsapp.com",
+  "category": "Communication",
+  "start": "2026-09-07T23:05:00",
+  "minutes": 8
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-07T23:07:00",
+  "minutes": 1
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-08T06:35:00",
+  "minutes": 8
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-08T06:40:00",
+  "minutes": 5
+ },
+ {
+  "domain": "feedly.com",
+  "category": "Reading",
+  "start": "2026-09-08T06:57:00",
+  "minutes": 11
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-08T07:19:00",
+  "minutes": 3
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-08T07:27:00",
+  "minutes": 10
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-08T07:28:00",
+  "minutes": 4
+ },
+ {
+  "domain": "wsj.com",
+  "category": "News",
+  "start": "2026-09-08T08:44:00",
+  "minutes": 2
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-08T09:00:00",
+  "minutes": 10
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-08T09:10:00",
+  "minutes": 4
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-08T09:46:00",
+  "minutes": 8
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-08T09:54:00",
+  "minutes": 4
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-08T10:14:00",
+  "minutes": 32
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-08T10:30:00",
+  "minutes": 9
+ },
+ {
+  "domain": "linear.app",
+  "category": "Work",
+  "start": "2026-09-08T10:36:00",
+  "minutes": 11
+ },
+ {
+  "domain": "amazon.ca",
+  "category": "Shopping",
+  "start": "2026-09-08T10:40:00",
+  "minutes": 8
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-08T10:43:00",
+  "minutes": 7
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-08T10:52:00",
+  "minutes": 44
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work",
+  "start": "2026-09-08T11:19:00",
+  "minutes": 36
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-08T11:25:00",
+  "minutes": 4
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-08T11:45:00",
+  "minutes": 30
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-08T12:10:00",
+  "minutes": 11
+ },
+ {
+  "domain": "stackoverflow.com",
+  "category": "Reference",
+  "start": "2026-09-08T12:44:00",
+  "minutes": 7
+ },
+ {
+  "domain": "zoom.us",
+  "category": "Communication",
+  "start": "2026-09-08T13:02:00",
+  "minutes": 8
+ },
+ {
+  "domain": "maps.google.com",
+  "category": "Reference",
+  "start": "2026-09-08T13:30:00",
+  "minutes": 2
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-08T14:13:00",
+  "minutes": 25
+ },
+ {
+  "domain": "linear.app",
+  "category": "Work",
+  "start": "2026-09-08T14:36:00",
+  "minutes": 11
+ },
+ {
+  "domain": "web.whatsapp.com",
+  "category": "Communication",
+  "start": "2026-09-08T15:21:00",
+  "minutes": 5
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-08T16:03:00",
+  "minutes": 2
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-08T16:30:00",
+  "minutes": 31
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-08T16:33:00",
+  "minutes": 6
+ },
+ {
+  "domain": "facebook.com",
+  "category": "Social",
+  "start": "2026-09-08T17:09:00",
+  "minutes": 9
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-08T17:24:00",
+  "minutes": 8
+ },
+ {
+  "domain": "theatlantic.com",
+  "category": "Reading",
+  "start": "2026-09-08T17:43:00",
+  "minutes": 5
+ },
+ {
+  "domain": "aeon.co",
+  "category": "Reading",
+  "start": "2026-09-08T18:31:00",
+  "minutes": 4
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-08T18:34:00",
+  "minutes": 40
+ },
+ {
+  "domain": "vimeo.com",
+  "category": "Video",
+  "start": "2026-09-08T18:57:00",
+  "minutes": 2
+ },
+ {
+  "domain": "translate.google.com",
+  "category": "Reference",
+  "start": "2026-09-08T19:10:00",
+  "minutes": 2
+ },
+ {
+  "domain": "strava.com",
+  "category": "Other",
+  "start": "2026-09-08T19:15:00",
+  "minutes": 4
+ },
+ {
+  "domain": "discord.com",
+  "category": "Communication",
+  "start": "2026-09-08T19:30:00",
+  "minutes": 9
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-08T19:46:00",
+  "minutes": 7
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-08T20:26:00",
+  "minutes": 6
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-08T20:28:00",
+  "minutes": 6
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-08T21:41:00",
+  "minutes": 4
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-08T22:09:00",
+  "minutes": 5
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-08T22:38:00",
+  "minutes": 41
+ },
+ {
+  "domain": "disneyplus.com",
+  "category": "Video",
+  "start": "2026-09-08T23:22:00",
+  "minutes": 8
+ },
+ {
+  "domain": "feedly.com",
+  "category": "Reading",
+  "start": "2026-09-09T07:03:00",
+  "minutes": 2
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-09T07:19:00",
+  "minutes": 11
+ },
+ {
+  "domain": "wsj.com",
+  "category": "News",
+  "start": "2026-09-09T07:41:00",
+  "minutes": 8
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-09T07:42:00",
+  "minutes": 5
+ },
+ {
+  "domain": "cbc.ca",
+  "category": "News",
+  "start": "2026-09-09T07:42:00",
+  "minutes": 8
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-09T07:55:00",
+  "minutes": 5
+ },
+ {
+  "domain": "facebook.com",
+  "category": "Social",
+  "start": "2026-09-09T08:34:00",
+  "minutes": 3
+ },
+ {
+  "domain": "vimeo.com",
+  "category": "Video",
+  "start": "2026-09-09T09:10:00",
+  "minutes": 1
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-09T09:15:00",
+  "minutes": 8
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-09T09:57:00",
+  "minutes": 4
+ },
+ {
+  "domain": "theatlantic.com",
+  "category": "Reading",
+  "start": "2026-09-09T10:03:00",
+  "minutes": 3
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work",
+  "start": "2026-09-09T10:07:00",
+  "minutes": 4
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-09T10:48:00",
+  "minutes": 8
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-09T10:50:00",
+  "minutes": 26
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-09T10:52:00",
+  "minutes": 12
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-09T11:32:00",
+  "minutes": 6
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-09T12:10:00",
+  "minutes": 8
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-09T12:23:00",
+  "minutes": 9
+ },
+ {
+  "domain": "web.whatsapp.com",
+  "category": "Communication",
+  "start": "2026-09-09T12:33:00",
+  "minutes": 7
+ },
+ {
+  "domain": "amazon.ca",
+  "category": "Shopping",
+  "start": "2026-09-09T13:18:00",
+  "minutes": 3
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-09T13:29:00",
+  "minutes": 10
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-09T14:05:00",
+  "minutes": 3
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-09T14:25:00",
+  "minutes": 2
+ },
+ {
+  "domain": "zoom.us",
+  "category": "Communication",
+  "start": "2026-09-09T15:14:00",
+  "minutes": 10
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-09T15:21:00",
+  "minutes": 2
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-09T15:25:00",
+  "minutes": 8
+ },
+ {
+  "domain": "linkedin.com",
+  "category": "Social",
+  "start": "2026-09-09T16:06:00",
+  "minutes": 5
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-09T16:35:00",
+  "minutes": 6
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-09T16:49:00",
+  "minutes": 4
+ },
+ {
+  "domain": "web.whatsapp.com",
+  "category": "Communication",
+  "start": "2026-09-09T16:57:00",
+  "minutes": 6
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-09T17:27:00",
+  "minutes": 5
+ },
+ {
+  "domain": "maps.google.com",
+  "category": "Reference",
+  "start": "2026-09-09T18:22:00",
+  "minutes": 1
+ },
+ {
+  "domain": "bestbuy.ca",
+  "category": "Shopping",
+  "start": "2026-09-09T18:40:00",
+  "minutes": 1
+ },
+ {
+  "domain": "discord.com",
+  "category": "Communication",
+  "start": "2026-09-09T19:22:00",
+  "minutes": 3
+ },
+ {
+  "domain": "ebay.com",
+  "category": "Shopping",
+  "start": "2026-09-09T20:09:00",
+  "minutes": 1
+ },
+ {
+  "domain": "disneyplus.com",
+  "category": "Video",
+  "start": "2026-09-09T20:49:00",
+  "minutes": 3
+ },
+ {
+  "domain": "aeon.co",
+  "category": "Reading",
+  "start": "2026-09-09T21:25:00",
+  "minutes": 1
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-09T21:51:00",
+  "minutes": 4
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-09T22:33:00",
+  "minutes": 21
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-09T22:40:00",
+  "minutes": 6
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-09T23:10:00",
+  "minutes": 6
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-10T06:55:00",
+  "minutes": 3
+ },
+ {
+  "domain": "wsj.com",
+  "category": "News",
+  "start": "2026-09-10T07:17:00",
+  "minutes": 7
+ },
+ {
+  "domain": "feedly.com",
+  "category": "Reading",
+  "start": "2026-09-10T08:00:00",
+  "minutes": 2
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-10T08:18:00",
+  "minutes": 1
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-10T08:44:00",
+  "minutes": 10
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-10T09:12:00",
+  "minutes": 7
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-10T09:34:00",
+  "minutes": 1
+ },
+ {
+  "domain": "developer.mozilla.org",
+  "category": "Reference",
+  "start": "2026-09-10T09:53:00",
+  "minutes": 1
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-10T10:02:00",
+  "minutes": 4
+ },
+ {
+  "domain": "facebook.com",
+  "category": "Social",
+  "start": "2026-09-10T10:46:00",
+  "minutes": 1
+ },
+ {
+  "domain": "stackoverflow.com",
+  "category": "Reference",
+  "start": "2026-09-10T11:04:00",
+  "minutes": 2
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-10T11:09:00",
+  "minutes": 6
+ },
+ {
+  "domain": "linear.app",
+  "category": "Work",
+  "start": "2026-09-10T12:09:00",
+  "minutes": 14
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-10T12:13:00",
+  "minutes": 4
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-10T12:31:00",
+  "minutes": 2
+ },
+ {
+  "domain": "vimeo.com",
+  "category": "Video",
+  "start": "2026-09-10T13:05:00",
+  "minutes": 4
+ },
+ {
+  "domain": "amazon.ca",
+  "category": "Shopping",
+  "start": "2026-09-10T13:07:00",
+  "minutes": 6
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-10T14:45:00",
+  "minutes": 7
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-10T14:45:00",
+  "minutes": 7
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work",
+  "start": "2026-09-10T15:02:00",
+  "minutes": 9
+ },
+ {
+  "domain": "miro.com",
+  "category": "Work",
+  "start": "2026-09-10T16:03:00",
+  "minutes": 7
+ },
+ {
+  "domain": "zoom.us",
+  "category": "Communication",
+  "start": "2026-09-10T16:03:00",
+  "minutes": 5
+ },
+ {
+  "domain": "web.whatsapp.com",
+  "category": "Communication",
+  "start": "2026-09-10T16:28:00",
+  "minutes": 2
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-10T16:29:00",
+  "minutes": 5
+ },
+ {
+  "domain": "amazon.com",
+  "category": "Shopping",
+  "start": "2026-09-10T16:51:00",
+  "minutes": 4
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-10T16:52:00",
+  "minutes": 26
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-10T18:33:00",
+  "minutes": 9
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-10T18:48:00",
+  "minutes": 28
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-10T19:39:00",
+  "minutes": 10
+ },
+ {
+  "domain": "etsy.com",
+  "category": "Shopping",
+  "start": "2026-09-10T19:44:00",
+  "minutes": 2
+ },
+ {
+  "domain": "discord.com",
+  "category": "Communication",
+  "start": "2026-09-10T19:48:00",
+  "minutes": 5
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-10T19:48:00",
+  "minutes": 7
+ },
+ {
+  "domain": "twitch.tv",
+  "category": "Video",
+  "start": "2026-09-10T19:54:00",
+  "minutes": 7
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-10T21:27:00",
+  "minutes": 18
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-10T23:09:00",
+  "minutes": 1
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-10T23:14:00",
+  "minutes": 21
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-11T07:17:00",
+  "minutes": 4
+ },
+ {
+  "domain": "wsj.com",
+  "category": "News",
+  "start": "2026-09-11T07:20:00",
+  "minutes": 8
+ },
+ {
+  "domain": "cbc.ca",
+  "category": "News",
+  "start": "2026-09-11T07:27:00",
+  "minutes": 4
+ },
+ {
+  "domain": "translate.google.com",
+  "category": "Reference",
+  "start": "2026-09-11T08:14:00",
+  "minutes": 3
+ },
+ {
+  "domain": "feedly.com",
+  "category": "Reading",
+  "start": "2026-09-11T08:16:00",
+  "minutes": 11
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-11T08:49:00",
+  "minutes": 13
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-11T09:03:00",
+  "minutes": 13
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-11T09:46:00",
+  "minutes": 11
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-11T09:49:00",
+  "minutes": 6
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-11T10:03:00",
+  "minutes": 9
+ },
+ {
+  "domain": "loom.com",
+  "category": "Work",
+  "start": "2026-09-11T10:42:00",
+  "minutes": 9
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-11T11:10:00",
+  "minutes": 8
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-11T11:22:00",
+  "minutes": 5
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-11T11:27:00",
+  "minutes": 7
+ },
+ {
+  "domain": "zoom.us",
+  "category": "Communication",
+  "start": "2026-09-11T12:10:00",
+  "minutes": 10
+ },
+ {
+  "domain": "vimeo.com",
+  "category": "Video",
+  "start": "2026-09-11T12:14:00",
+  "minutes": 2
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-11T12:24:00",
+  "minutes": 5
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-11T12:24:00",
+  "minutes": 21
+ },
+ {
+  "domain": "amazon.com",
+  "category": "Shopping",
+  "start": "2026-09-11T12:27:00",
+  "minutes": 3
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-11T12:37:00",
+  "minutes": 10
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-11T12:40:00",
+  "minutes": 2
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-11T13:07:00",
+  "minutes": 2
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-11T13:18:00",
+  "minutes": 3
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-11T13:30:00",
+  "minutes": 1
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-11T13:48:00",
+  "minutes": 5
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-11T13:52:00",
+  "minutes": 6
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-11T13:55:00",
+  "minutes": 1
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-11T14:12:00",
+  "minutes": 30
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-11T14:20:00",
+  "minutes": 10
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-11T14:25:00",
+  "minutes": 43
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-11T14:40:00",
+  "minutes": 11
+ },
+ {
+  "domain": "linkedin.com",
+  "category": "Social",
+  "start": "2026-09-11T14:44:00",
+  "minutes": 3
+ },
+ {
+  "domain": "stackoverflow.com",
+  "category": "Reference",
+  "start": "2026-09-11T14:46:00",
+  "minutes": 4
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-11T15:17:00",
+  "minutes": 6
+ },
+ {
+  "domain": "bestbuy.ca",
+  "category": "Shopping",
+  "start": "2026-09-11T15:32:00",
+  "minutes": 5
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work",
+  "start": "2026-09-11T16:49:00",
+  "minutes": 23
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-11T16:50:00",
+  "minutes": 11
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-11T16:57:00",
+  "minutes": 18
+ },
+ {
+  "domain": "amazon.ca",
+  "category": "Shopping",
+  "start": "2026-09-11T17:41:00",
+  "minutes": 3
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-11T17:57:00",
+  "minutes": 8
+ },
+ {
+  "domain": "etsy.com",
+  "category": "Shopping",
+  "start": "2026-09-11T18:18:00",
+  "minutes": 2
+ },
+ {
+  "domain": "aeon.co",
+  "category": "Reading",
+  "start": "2026-09-11T18:28:00",
+  "minutes": 4
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-11T19:00:00",
+  "minutes": 3
+ },
+ {
+  "domain": "twitch.tv",
+  "category": "Video",
+  "start": "2026-09-11T19:18:00",
+  "minutes": 8
+ },
+ {
+  "domain": "discord.com",
+  "category": "Communication",
+  "start": "2026-09-11T19:22:00",
+  "minutes": 3
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-11T19:30:00",
+  "minutes": 5
+ },
+ {
+  "domain": "theatlantic.com",
+  "category": "Reading",
+  "start": "2026-09-11T19:37:00",
+  "minutes": 5
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-11T19:53:00",
+  "minutes": 7
+ },
+ {
+  "domain": "ebay.com",
+  "category": "Shopping",
+  "start": "2026-09-11T20:48:00",
+  "minutes": 3
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-11T20:51:00",
+  "minutes": 26
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-11T21:27:00",
+  "minutes": 5
+ },
+ {
+  "domain": "web.whatsapp.com",
+  "category": "Communication",
+  "start": "2026-09-11T22:31:00",
+  "minutes": 2
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-11T22:33:00",
+  "minutes": 27
+ },
+ {
+  "domain": "feedly.com",
+  "category": "Reading",
+  "start": "2026-09-12T07:16:00",
+  "minutes": 11
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-12T07:35:00",
+  "minutes": 12
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-12T08:07:00",
+  "minutes": 1
+ },
+ {
+  "domain": "cbc.ca",
+  "category": "News",
+  "start": "2026-09-12T08:50:00",
+  "minutes": 2
+ },
+ {
+  "domain": "amazon.ca",
+  "category": "Shopping",
+  "start": "2026-09-12T08:57:00",
+  "minutes": 3
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-12T09:03:00",
+  "minutes": 6
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-12T09:04:00",
+  "minutes": 4
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-12T09:26:00",
+  "minutes": 2
+ },
+ {
+  "domain": "maps.google.com",
+  "category": "Reference",
+  "start": "2026-09-12T09:26:00",
+  "minutes": 2
+ },
+ {
+  "domain": "amazon.com",
+  "category": "Shopping",
+  "start": "2026-09-12T09:57:00",
+  "minutes": 5
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-12T10:40:00",
+  "minutes": 8
+ },
+ {
+  "domain": "stackoverflow.com",
+  "category": "Reference",
+  "start": "2026-09-12T12:25:00",
+  "minutes": 1
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-12T12:57:00",
+  "minutes": 6
+ },
+ {
+  "domain": "maps.google.com",
+  "category": "Reference",
+  "start": "2026-09-12T13:39:00",
+  "minutes": 3
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-12T14:02:00",
+  "minutes": 16
+ },
+ {
+  "domain": "web.whatsapp.com",
+  "category": "Communication",
+  "start": "2026-09-12T14:10:00",
+  "minutes": 2
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-12T14:15:00",
+  "minutes": 3
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-12T16:31:00",
+  "minutes": 12
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-12T17:04:00",
+  "minutes": 2
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-12T17:30:00",
+  "minutes": 7
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-12T17:45:00",
+  "minutes": 7
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work",
+  "start": "2026-09-12T18:08:00",
+  "minutes": 2
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-12T18:14:00",
+  "minutes": 8
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-12T18:17:00",
+  "minutes": 3
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-12T19:00:00",
+  "minutes": 7
+ },
+ {
+  "domain": "newyorker.com",
+  "category": "Reading",
+  "start": "2026-09-12T19:17:00",
+  "minutes": 4
+ },
+ {
+  "domain": "aeon.co",
+  "category": "Reading",
+  "start": "2026-09-12T19:49:00",
+  "minutes": 2
+ },
+ {
+  "domain": "ebay.com",
+  "category": "Shopping",
+  "start": "2026-09-12T20:24:00",
+  "minutes": 4
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-12T21:23:00",
+  "minutes": 31
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-12T22:49:00",
+  "minutes": 7
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-12T23:05:00",
+  "minutes": 22
+ },
+ {
+  "domain": "cbc.ca",
+  "category": "News",
+  "start": "2026-09-13T06:47:00",
+  "minutes": 5
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-13T07:00:00",
+  "minutes": 8
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-13T07:13:00",
+  "minutes": 11
+ },
+ {
+  "domain": "wsj.com",
+  "category": "News",
+  "start": "2026-09-13T08:16:00",
+  "minutes": 1
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-13T08:20:00",
+  "minutes": 8
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-13T08:24:00",
+  "minutes": 15
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-13T08:25:00",
+  "minutes": 6
+ },
+ {
+  "domain": "developer.mozilla.org",
+  "category": "Reference",
+  "start": "2026-09-13T08:35:00",
+  "minutes": 1
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-13T09:40:00",
+  "minutes": 4
+ },
+ {
+  "domain": "stackoverflow.com",
+  "category": "Reference",
+  "start": "2026-09-13T09:57:00",
+  "minutes": 1
+ },
+ {
+  "domain": "amazon.com",
+  "category": "Shopping",
+  "start": "2026-09-13T10:07:00",
+  "minutes": 6
+ },
+ {
+  "domain": "maps.google.com",
+  "category": "Reference",
+  "start": "2026-09-13T11:54:00",
+  "minutes": 1
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-13T12:14:00",
+  "minutes": 4
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-13T12:16:00",
+  "minutes": 9
+ },
+ {
+  "domain": "amazon.ca",
+  "category": "Shopping",
+  "start": "2026-09-13T12:20:00",
+  "minutes": 7
+ },
+ {
+  "domain": "facebook.com",
+  "category": "Social",
+  "start": "2026-09-13T13:32:00",
+  "minutes": 5
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-13T13:58:00",
+  "minutes": 6
+ },
+ {
+  "domain": "vimeo.com",
+  "category": "Video",
+  "start": "2026-09-13T15:08:00",
+  "minutes": 1
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-13T15:34:00",
+  "minutes": 2
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-13T17:09:00",
+  "minutes": 2
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work",
+  "start": "2026-09-13T17:54:00",
+  "minutes": 1
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-13T18:25:00",
+  "minutes": 6
+ },
+ {
+  "domain": "twitch.tv",
+  "category": "Video",
+  "start": "2026-09-13T18:37:00",
+  "minutes": 10
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-13T19:35:00",
+  "minutes": 4
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-13T19:37:00",
+  "minutes": 9
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-13T19:47:00",
+  "minutes": 3
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-13T20:23:00",
+  "minutes": 5
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-13T20:53:00",
+  "minutes": 38
+ },
+ {
+  "domain": "discord.com",
+  "category": "Communication",
+  "start": "2026-09-13T21:24:00",
+  "minutes": 6
+ },
+ {
+  "domain": "newyorker.com",
+  "category": "Reading",
+  "start": "2026-09-13T21:50:00",
+  "minutes": 3
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-13T22:07:00",
+  "minutes": 13
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-13T22:08:00",
+  "minutes": 11
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-13T23:51:00",
+  "minutes": 17
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-14T07:51:00",
+  "minutes": 22
+ },
+ {
+  "domain": "web.whatsapp.com",
+  "category": "Communication",
+  "start": "2026-09-14T07:52:00",
+  "minutes": 7
+ },
+ {
+  "domain": "vimeo.com",
+  "category": "Video",
+  "start": "2026-09-14T08:03:00",
+  "minutes": 1
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-14T08:07:00",
+  "minutes": 9
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-14T10:03:00",
+  "minutes": 15
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-14T10:05:00",
+  "minutes": 9
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-14T10:05:00",
+  "minutes": 4
+ },
+ {
+  "domain": "miro.com",
+  "category": "Work",
+  "start": "2026-09-14T10:16:00",
+  "minutes": 6
+ },
+ {
+  "domain": "linkedin.com",
+  "category": "Social",
+  "start": "2026-09-14T11:25:00",
+  "minutes": 3
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-14T12:21:00",
+  "minutes": 5
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-14T12:49:00",
+  "minutes": 2
+ },
+ {
+  "domain": "bestbuy.ca",
+  "category": "Shopping",
+  "start": "2026-09-14T12:49:00",
+  "minutes": 2
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-14T13:23:00",
+  "minutes": 4
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-14T13:53:00",
+  "minutes": 7
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-14T14:28:00",
+  "minutes": 16
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-14T15:05:00",
+  "minutes": 5
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-14T15:18:00",
+  "minutes": 3
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-14T15:21:00",
+  "minutes": 4
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work",
+  "start": "2026-09-14T15:28:00",
+  "minutes": 19
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-14T15:38:00",
+  "minutes": 15
+ },
+ {
+  "domain": "zoom.us",
+  "category": "Communication",
+  "start": "2026-09-14T15:46:00",
+  "minutes": 15
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-14T16:04:00",
+  "minutes": 7
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-14T16:07:00",
+  "minutes": 9
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-14T16:09:00",
+  "minutes": 6
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-14T16:34:00",
+  "minutes": 11
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-14T17:13:00",
+  "minutes": 3
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-14T17:24:00",
+  "minutes": 2
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-14T18:06:00",
+  "minutes": 4
+ },
+ {
+  "domain": "amazon.ca",
+  "category": "Shopping",
+  "start": "2026-09-14T19:29:00",
+  "minutes": 8
+ },
+ {
+  "domain": "facebook.com",
+  "category": "Social",
+  "start": "2026-09-14T19:40:00",
+  "minutes": 2
+ },
+ {
+  "domain": "twitch.tv",
+  "category": "Video",
+  "start": "2026-09-14T20:13:00",
+  "minutes": 2
+ },
+ {
+  "domain": "aeon.co",
+  "category": "Reading",
+  "start": "2026-09-14T20:56:00",
+  "minutes": 4
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-14T21:05:00",
+  "minutes": 13
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-14T21:07:00",
+  "minutes": 28
+ },
+ {
+  "domain": "ebay.com",
+  "category": "Shopping",
+  "start": "2026-09-14T21:18:00",
+  "minutes": 4
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-14T21:24:00",
+  "minutes": 4
+ },
+ {
+  "domain": "disneyplus.com",
+  "category": "Video",
+  "start": "2026-09-14T22:57:00",
+  "minutes": 5
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-15T07:07:00",
+  "minutes": 9
+ },
+ {
+  "domain": "wsj.com",
+  "category": "News",
+  "start": "2026-09-15T07:59:00",
+  "minutes": 4
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-15T08:49:00",
+  "minutes": 7
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-15T08:54:00",
+  "minutes": 11
+ },
+ {
+  "domain": "developer.mozilla.org",
+  "category": "Reference",
+  "start": "2026-09-15T10:01:00",
+  "minutes": 6
+ },
+ {
+  "domain": "stackoverflow.com",
+  "category": "Reference",
+  "start": "2026-09-15T10:06:00",
+  "minutes": 3
+ },
+ {
+  "domain": "miro.com",
+  "category": "Work",
+  "start": "2026-09-15T10:20:00",
+  "minutes": 4
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-15T10:39:00",
+  "minutes": 8
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-15T11:46:00",
+  "minutes": 10
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-15T12:05:00",
+  "minutes": 40
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-15T12:06:00",
+  "minutes": 6
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-15T13:14:00",
+  "minutes": 29
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work",
+  "start": "2026-09-15T13:23:00",
+  "minutes": 8
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-15T13:36:00",
+  "minutes": 6
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-15T13:46:00",
+  "minutes": 7
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-15T13:52:00",
+  "minutes": 3
+ },
+ {
+  "domain": "facebook.com",
+  "category": "Social",
+  "start": "2026-09-15T14:00:00",
+  "minutes": 1
+ },
+ {
+  "domain": "amazon.ca",
+  "category": "Shopping",
+  "start": "2026-09-15T14:15:00",
+  "minutes": 4
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-15T14:34:00",
+  "minutes": 4
+ },
+ {
+  "domain": "vimeo.com",
+  "category": "Video",
+  "start": "2026-09-15T14:40:00",
+  "minutes": 3
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-15T14:43:00",
+  "minutes": 9
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-15T15:58:00",
+  "minutes": 4
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-15T16:06:00",
+  "minutes": 3
+ },
+ {
+  "domain": "zoom.us",
+  "category": "Communication",
+  "start": "2026-09-15T16:28:00",
+  "minutes": 6
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-15T16:38:00",
+  "minutes": 6
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-15T16:52:00",
+  "minutes": 5
+ },
+ {
+  "domain": "disneyplus.com",
+  "category": "Video",
+  "start": "2026-09-15T18:27:00",
+  "minutes": 4
+ },
+ {
+  "domain": "discord.com",
+  "category": "Communication",
+  "start": "2026-09-15T19:04:00",
+  "minutes": 5
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-15T19:16:00",
+  "minutes": 6
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-15T19:36:00",
+  "minutes": 7
+ },
+ {
+  "domain": "aeon.co",
+  "category": "Reading",
+  "start": "2026-09-15T19:57:00",
+  "minutes": 1
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-15T20:07:00",
+  "minutes": 15
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-15T22:55:00",
+  "minutes": 17
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-15T23:03:00",
+  "minutes": 18
+ },
+ {
+  "domain": "twitch.tv",
+  "category": "Video",
+  "start": "2026-09-15T23:20:00",
+  "minutes": 9
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-16T06:34:00",
+  "minutes": 4
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-16T06:34:00",
+  "minutes": 14
+ },
+ {
+  "domain": "wsj.com",
+  "category": "News",
+  "start": "2026-09-16T06:49:00",
+  "minutes": 1
+ },
+ {
+  "domain": "cbc.ca",
+  "category": "News",
+  "start": "2026-09-16T07:08:00",
+  "minutes": 3
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-16T07:16:00",
+  "minutes": 10
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-16T07:53:00",
+  "minutes": 5
+ },
+ {
+  "domain": "feedly.com",
+  "category": "Reading",
+  "start": "2026-09-16T08:39:00",
+  "minutes": 4
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-16T09:02:00",
+  "minutes": 1
+ },
+ {
+  "domain": "bestbuy.ca",
+  "category": "Shopping",
+  "start": "2026-09-16T09:09:00",
+  "minutes": 3
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-16T09:20:00",
+  "minutes": 4
+ },
+ {
+  "domain": "developer.mozilla.org",
+  "category": "Reference",
+  "start": "2026-09-16T09:24:00",
+  "minutes": 2
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-16T09:27:00",
+  "minutes": 24
+ },
+ {
+  "domain": "amazon.com",
+  "category": "Shopping",
+  "start": "2026-09-16T09:33:00",
+  "minutes": 5
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work",
+  "start": "2026-09-16T09:49:00",
+  "minutes": 6
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-16T10:29:00",
+  "minutes": 8
+ },
+ {
+  "domain": "zoom.us",
+  "category": "Communication",
+  "start": "2026-09-16T11:13:00",
+  "minutes": 8
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-16T11:27:00",
+  "minutes": 27
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-16T11:30:00",
+  "minutes": 7
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-16T14:14:00",
+  "minutes": 12
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-16T14:29:00",
+  "minutes": 3
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-16T14:40:00",
+  "minutes": 4
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-16T15:01:00",
+  "minutes": 6
+ },
+ {
+  "domain": "linear.app",
+  "category": "Work",
+  "start": "2026-09-16T15:31:00",
+  "minutes": 8
+ },
+ {
+  "domain": "theatlantic.com",
+  "category": "Reading",
+  "start": "2026-09-16T15:32:00",
+  "minutes": 8
+ },
+ {
+  "domain": "translate.google.com",
+  "category": "Reference",
+  "start": "2026-09-16T15:34:00",
+  "minutes": 2
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-16T15:46:00",
+  "minutes": 3
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-16T16:29:00",
+  "minutes": 4
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-16T16:42:00",
+  "minutes": 11
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-16T17:13:00",
+  "minutes": 6
+ },
+ {
+  "domain": "discord.com",
+  "category": "Communication",
+  "start": "2026-09-16T18:23:00",
+  "minutes": 9
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-16T18:40:00",
+  "minutes": 20
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-16T20:29:00",
+  "minutes": 18
+ },
+ {
+  "domain": "ebay.com",
+  "category": "Shopping",
+  "start": "2026-09-16T20:33:00",
+  "minutes": 3
+ },
+ {
+  "domain": "newyorker.com",
+  "category": "Reading",
+  "start": "2026-09-16T21:03:00",
+  "minutes": 4
+ },
+ {
+  "domain": "archive.org",
+  "category": "Other",
+  "start": "2026-09-16T21:08:00",
+  "minutes": 2
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-16T21:20:00",
+  "minutes": 18
+ },
+ {
+  "domain": "disneyplus.com",
+  "category": "Video",
+  "start": "2026-09-16T21:32:00",
+  "minutes": 9
+ },
+ {
+  "domain": "twitch.tv",
+  "category": "Video",
+  "start": "2026-09-16T22:37:00",
+  "minutes": 5
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-17T07:32:00",
+  "minutes": 7
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-17T08:02:00",
+  "minutes": 5
+ },
+ {
+  "domain": "cbc.ca",
+  "category": "News",
+  "start": "2026-09-17T08:11:00",
+  "minutes": 4
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-17T08:13:00",
+  "minutes": 2
+ },
+ {
+  "domain": "feedly.com",
+  "category": "Reading",
+  "start": "2026-09-17T08:21:00",
+  "minutes": 4
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-17T08:35:00",
+  "minutes": 1
+ },
+ {
+  "domain": "amazon.ca",
+  "category": "Shopping",
+  "start": "2026-09-17T08:35:00",
+  "minutes": 2
+ },
+ {
+  "domain": "linear.app",
+  "category": "Work",
+  "start": "2026-09-17T09:09:00",
+  "minutes": 3
+ },
+ {
+  "domain": "stackoverflow.com",
+  "category": "Reference",
+  "start": "2026-09-17T09:19:00",
+  "minutes": 12
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work",
+  "start": "2026-09-17T09:41:00",
+  "minutes": 5
+ },
+ {
+  "domain": "theatlantic.com",
+  "category": "Reading",
+  "start": "2026-09-17T09:48:00",
+  "minutes": 4
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-17T10:17:00",
+  "minutes": 2
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-17T11:03:00",
+  "minutes": 2
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-17T11:30:00",
+  "minutes": 2
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-17T11:58:00",
+  "minutes": 3
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-17T12:14:00",
+  "minutes": 7
+ },
+ {
+  "domain": "developer.mozilla.org",
+  "category": "Reference",
+  "start": "2026-09-17T12:39:00",
+  "minutes": 2
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-17T12:42:00",
+  "minutes": 16
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-17T12:51:00",
+  "minutes": 63
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-17T12:53:00",
+  "minutes": 9
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-17T13:04:00",
+  "minutes": 8
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-17T13:09:00",
+  "minutes": 13
+ },
+ {
+  "domain": "vimeo.com",
+  "category": "Video",
+  "start": "2026-09-17T13:26:00",
+  "minutes": 1
+ },
+ {
+  "domain": "zoom.us",
+  "category": "Communication",
+  "start": "2026-09-17T13:51:00",
+  "minutes": 8
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-17T14:15:00",
+  "minutes": 2
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-17T14:23:00",
+  "minutes": 5
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-17T15:36:00",
+  "minutes": 5
+ },
+ {
+  "domain": "loom.com",
+  "category": "Work",
+  "start": "2026-09-17T15:57:00",
+  "minutes": 5
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-17T17:04:00",
+  "minutes": 2
+ },
+ {
+  "domain": "bestbuy.ca",
+  "category": "Shopping",
+  "start": "2026-09-17T17:12:00",
+  "minutes": 2
+ },
+ {
+  "domain": "amazon.com",
+  "category": "Shopping",
+  "start": "2026-09-17T17:55:00",
+  "minutes": 2
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-17T18:23:00",
+  "minutes": 2
+ },
+ {
+  "domain": "facebook.com",
+  "category": "Social",
+  "start": "2026-09-17T19:01:00",
+  "minutes": 4
+ },
+ {
+  "domain": "newyorker.com",
+  "category": "Reading",
+  "start": "2026-09-17T19:02:00",
+  "minutes": 12
+ },
+ {
+  "domain": "web.whatsapp.com",
+  "category": "Communication",
+  "start": "2026-09-17T19:26:00",
+  "minutes": 5
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-17T19:45:00",
+  "minutes": 3
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-17T19:52:00",
+  "minutes": 16
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-17T19:56:00",
+  "minutes": 55
+ },
+ {
+  "domain": "disneyplus.com",
+  "category": "Video",
+  "start": "2026-09-17T20:20:00",
+  "minutes": 4
+ },
+ {
+  "domain": "strava.com",
+  "category": "Other",
+  "start": "2026-09-17T21:23:00",
+  "minutes": 2
+ },
+ {
+  "domain": "twitch.tv",
+  "category": "Video",
+  "start": "2026-09-17T23:17:00",
+  "minutes": 2
+ },
+ {
+  "domain": "discord.com",
+  "category": "Communication",
+  "start": "2026-09-17T23:29:00",
+  "minutes": 12
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-18T06:33:00",
+  "minutes": 12
+ },
+ {
+  "domain": "cbc.ca",
+  "category": "News",
+  "start": "2026-09-18T07:07:00",
+  "minutes": 3
+ },
+ {
+  "domain": "weather.gc.ca",
+  "category": "Other",
+  "start": "2026-09-18T07:23:00",
+  "minutes": 1
+ },
+ {
+  "domain": "feedly.com",
+  "category": "Reading",
+  "start": "2026-09-18T07:55:00",
+  "minutes": 10
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-18T08:18:00",
+  "minutes": 7
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-18T08:28:00",
+  "minutes": 4
+ },
+ {
+  "domain": "wsj.com",
+  "category": "News",
+  "start": "2026-09-18T08:32:00",
+  "minutes": 4
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work",
+  "start": "2026-09-18T09:26:00",
+  "minutes": 5
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-18T09:51:00",
+  "minutes": 48
+ },
+ {
+  "domain": "miro.com",
+  "category": "Work",
+  "start": "2026-09-18T11:06:00",
+  "minutes": 2
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-18T11:22:00",
+  "minutes": 3
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-18T11:23:00",
+  "minutes": 7
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-18T12:12:00",
+  "minutes": 5
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-18T12:23:00",
+  "minutes": 2
+ },
+ {
+  "domain": "facebook.com",
+  "category": "Social",
+  "start": "2026-09-18T12:27:00",
+  "minutes": 2
+ },
+ {
+  "domain": "developer.mozilla.org",
+  "category": "Reference",
+  "start": "2026-09-18T13:00:00",
+  "minutes": 2
+ },
+ {
+  "domain": "linear.app",
+  "category": "Work",
+  "start": "2026-09-18T13:12:00",
+  "minutes": 7
+ },
+ {
+  "domain": "zoom.us",
+  "category": "Communication",
+  "start": "2026-09-18T14:31:00",
+  "minutes": 10
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-18T14:41:00",
+  "minutes": 10
+ },
+ {
+  "domain": "amazon.ca",
+  "category": "Shopping",
+  "start": "2026-09-18T14:43:00",
+  "minutes": 2
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-18T15:01:00",
+  "minutes": 7
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-18T15:01:00",
+  "minutes": 16
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-18T15:19:00",
+  "minutes": 5
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-18T16:26:00",
+  "minutes": 4
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-18T16:28:00",
+  "minutes": 12
+ },
+ {
+  "domain": "stackoverflow.com",
+  "category": "Reference",
+  "start": "2026-09-18T16:35:00",
+  "minutes": 8
+ },
+ {
+  "domain": "web.whatsapp.com",
+  "category": "Communication",
+  "start": "2026-09-18T18:04:00",
+  "minutes": 5
+ },
+ {
+  "domain": "twitch.tv",
+  "category": "Video",
+  "start": "2026-09-18T18:06:00",
+  "minutes": 3
+ },
+ {
+  "domain": "theatlantic.com",
+  "category": "Reading",
+  "start": "2026-09-18T18:06:00",
+  "minutes": 2
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-18T18:09:00",
+  "minutes": 12
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-18T18:18:00",
+  "minutes": 26
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-18T18:25:00",
+  "minutes": 5
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-18T18:30:00",
+  "minutes": 7
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-18T18:43:00",
+  "minutes": 4
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-18T19:09:00",
+  "minutes": 18
+ },
+ {
+  "domain": "aeon.co",
+  "category": "Reading",
+  "start": "2026-09-18T19:11:00",
+  "minutes": 3
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-18T19:25:00",
+  "minutes": 13
+ },
+ {
+  "domain": "discord.com",
+  "category": "Communication",
+  "start": "2026-09-18T19:30:00",
+  "minutes": 4
+ },
+ {
+  "domain": "newyorker.com",
+  "category": "Reading",
+  "start": "2026-09-18T19:51:00",
+  "minutes": 2
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-18T20:09:00",
+  "minutes": 8
+ },
+ {
+  "domain": "etsy.com",
+  "category": "Shopping",
+  "start": "2026-09-18T20:25:00",
+  "minutes": 4
+ },
+ {
+  "domain": "disneyplus.com",
+  "category": "Video",
+  "start": "2026-09-18T22:05:00",
+  "minutes": 4
+ },
+ {
+  "domain": "wsj.com",
+  "category": "News",
+  "start": "2026-09-19T06:37:00",
+  "minutes": 2
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-19T06:48:00",
+  "minutes": 8
+ },
+ {
+  "domain": "web.whatsapp.com",
+  "category": "Communication",
+  "start": "2026-09-19T07:35:00",
+  "minutes": 2
+ },
+ {
+  "domain": "weather.gc.ca",
+  "category": "Other",
+  "start": "2026-09-19T07:45:00",
+  "minutes": 2
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-19T08:14:00",
+  "minutes": 2
+ },
+ {
+  "domain": "facebook.com",
+  "category": "Social",
+  "start": "2026-09-19T08:16:00",
+  "minutes": 1
+ },
+ {
+  "domain": "feedly.com",
+  "category": "Reading",
+  "start": "2026-09-19T08:22:00",
+  "minutes": 3
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-19T09:03:00",
+  "minutes": 5
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-19T09:10:00",
+  "minutes": 2
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-19T09:47:00",
+  "minutes": 2
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-19T12:21:00",
+  "minutes": 11
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-19T14:16:00",
+  "minutes": 1
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-19T14:29:00",
+  "minutes": 6
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-19T14:51:00",
+  "minutes": 3
+ },
+ {
+  "domain": "amazon.com",
+  "category": "Shopping",
+  "start": "2026-09-19T15:24:00",
+  "minutes": 8
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-19T16:04:00",
+  "minutes": 1
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-19T16:56:00",
+  "minutes": 2
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-19T17:45:00",
+  "minutes": 6
+ },
+ {
+  "domain": "stackoverflow.com",
+  "category": "Reference",
+  "start": "2026-09-19T17:52:00",
+  "minutes": 6
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-19T18:06:00",
+  "minutes": 28
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-19T18:21:00",
+  "minutes": 8
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-19T18:47:00",
+  "minutes": 3
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-19T18:53:00",
+  "minutes": 3
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-19T18:54:00",
+  "minutes": 3
+ },
+ {
+  "domain": "developer.mozilla.org",
+  "category": "Reference",
+  "start": "2026-09-19T19:35:00",
+  "minutes": 3
+ },
+ {
+  "domain": "theatlantic.com",
+  "category": "Reading",
+  "start": "2026-09-19T19:39:00",
+  "minutes": 7
+ },
+ {
+  "domain": "strava.com",
+  "category": "Other",
+  "start": "2026-09-19T20:24:00",
+  "minutes": 2
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-19T21:31:00",
+  "minutes": 14
+ },
+ {
+  "domain": "ebay.com",
+  "category": "Shopping",
+  "start": "2026-09-19T22:07:00",
+  "minutes": 3
+ },
+ {
+  "domain": "discord.com",
+  "category": "Communication",
+  "start": "2026-09-19T22:31:00",
+  "minutes": 1
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-19T23:15:00",
+  "minutes": 43
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-20T06:46:00",
+  "minutes": 11
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-20T06:51:00",
+  "minutes": 11
+ },
+ {
+  "domain": "feedly.com",
+  "category": "Reading",
+  "start": "2026-09-20T07:09:00",
+  "minutes": 7
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-20T08:13:00",
+  "minutes": 2
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-20T08:59:00",
+  "minutes": 9
+ },
+ {
+  "domain": "amazon.ca",
+  "category": "Shopping",
+  "start": "2026-09-20T10:15:00",
+  "minutes": 8
+ },
+ {
+  "domain": "web.whatsapp.com",
+  "category": "Communication",
+  "start": "2026-09-20T10:24:00",
+  "minutes": 7
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-20T11:29:00",
+  "minutes": 2
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-20T11:49:00",
+  "minutes": 4
+ },
+ {
+  "domain": "translate.google.com",
+  "category": "Reference",
+  "start": "2026-09-20T12:11:00",
+  "minutes": 2
+ },
+ {
+  "domain": "facebook.com",
+  "category": "Social",
+  "start": "2026-09-20T12:27:00",
+  "minutes": 1
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-20T13:38:00",
+  "minutes": 15
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-20T14:04:00",
+  "minutes": 4
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-20T14:10:00",
+  "minutes": 2
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-20T14:28:00",
+  "minutes": 14
+ },
+ {
+  "domain": "linear.app",
+  "category": "Work",
+  "start": "2026-09-20T15:11:00",
+  "minutes": 3
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-20T15:33:00",
+  "minutes": 29
+ },
+ {
+  "domain": "theatlantic.com",
+  "category": "Reading",
+  "start": "2026-09-20T16:17:00",
+  "minutes": 7
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work",
+  "start": "2026-09-20T17:16:00",
+  "minutes": 4
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-20T17:17:00",
+  "minutes": 6
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-20T17:35:00",
+  "minutes": 1
+ },
+ {
+  "domain": "stackoverflow.com",
+  "category": "Reference",
+  "start": "2026-09-20T17:35:00",
+  "minutes": 3
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-20T17:49:00",
+  "minutes": 10
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-20T18:03:00",
+  "minutes": 5
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-20T18:30:00",
+  "minutes": 3
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-20T18:34:00",
+  "minutes": 1
+ },
+ {
+  "domain": "twitch.tv",
+  "category": "Video",
+  "start": "2026-09-20T18:56:00",
+  "minutes": 10
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-20T18:57:00",
+  "minutes": 2
+ },
+ {
+  "domain": "amazon.com",
+  "category": "Shopping",
+  "start": "2026-09-20T18:59:00",
+  "minutes": 2
+ },
+ {
+  "domain": "etsy.com",
+  "category": "Shopping",
+  "start": "2026-09-20T19:02:00",
+  "minutes": 1
+ },
+ {
+  "domain": "strava.com",
+  "category": "Other",
+  "start": "2026-09-20T19:14:00",
+  "minutes": 6
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-20T19:44:00",
+  "minutes": 4
+ },
+ {
+  "domain": "archive.org",
+  "category": "Other",
+  "start": "2026-09-20T19:52:00",
+  "minutes": 3
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-20T19:59:00",
+  "minutes": 31
+ },
+ {
+  "domain": "ebay.com",
+  "category": "Shopping",
+  "start": "2026-09-20T20:22:00",
+  "minutes": 7
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-20T20:55:00",
+  "minutes": 50
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-20T21:04:00",
+  "minutes": 4
+ },
+ {
+  "domain": "strava.com",
+  "category": "Other",
+  "start": "2026-09-20T21:47:00",
+  "minutes": 4
+ },
+ {
+  "domain": "discord.com",
+  "category": "Communication",
+  "start": "2026-09-20T22:09:00",
+  "minutes": 27
+ },
+ {
+  "domain": "disneyplus.com",
+  "category": "Video",
+  "start": "2026-09-20T22:16:00",
+  "minutes": 10
+ },
+ {
+  "domain": "strava.com",
+  "category": "Other",
+  "start": "2026-09-20T22:18:00",
+  "minutes": 3
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-20T22:20:00",
+  "minutes": 18
+ },
+ {
+  "domain": "aeon.co",
+  "category": "Reading",
+  "start": "2026-09-20T22:36:00",
+  "minutes": 2
+ },
+ {
+  "domain": "newyorker.com",
+  "category": "Reading",
+  "start": "2026-09-20T22:40:00",
+  "minutes": 5
+ },
+ {
+  "domain": "wsj.com",
+  "category": "News",
+  "start": "2026-09-21T06:58:00",
+  "minutes": 12
+ },
+ {
+  "domain": "feedly.com",
+  "category": "Reading",
+  "start": "2026-09-21T07:02:00",
+  "minutes": 4
+ },
+ {
+  "domain": "cbc.ca",
+  "category": "News",
+  "start": "2026-09-21T07:40:00",
+  "minutes": 2
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-21T08:06:00",
+  "minutes": 4
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-21T08:07:00",
+  "minutes": 8
+ },
+ {
+  "domain": "amazon.com",
+  "category": "Shopping",
+  "start": "2026-09-21T08:16:00",
+  "minutes": 5
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-21T08:20:00",
+  "minutes": 3
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-21T08:29:00",
+  "minutes": 2
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-21T09:02:00",
+  "minutes": 11
+ },
+ {
+  "domain": "web.whatsapp.com",
+  "category": "Communication",
+  "start": "2026-09-21T09:23:00",
+  "minutes": 4
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-21T09:24:00",
+  "minutes": 11
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-21T09:51:00",
+  "minutes": 41
+ },
+ {
+  "domain": "web.whatsapp.com",
+  "category": "Communication",
+  "start": "2026-09-21T09:52:00",
+  "minutes": 9
+ },
+ {
+  "domain": "miro.com",
+  "category": "Work",
+  "start": "2026-09-21T10:30:00",
+  "minutes": 2
+ },
+ {
+  "domain": "zoom.us",
+  "category": "Communication",
+  "start": "2026-09-21T10:46:00",
+  "minutes": 8
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-21T11:04:00",
+  "minutes": 5
+ },
+ {
+  "domain": "vimeo.com",
+  "category": "Video",
+  "start": "2026-09-21T11:05:00",
+  "minutes": 5
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-21T11:20:00",
+  "minutes": 9
+ },
+ {
+  "domain": "stackoverflow.com",
+  "category": "Reference",
+  "start": "2026-09-21T12:01:00",
+  "minutes": 2
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-21T12:46:00",
+  "minutes": 23
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-21T12:59:00",
+  "minutes": 7
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-21T13:08:00",
+  "minutes": 36
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-21T13:39:00",
+  "minutes": 5
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-21T14:38:00",
+  "minutes": 2
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-21T15:09:00",
+  "minutes": 7
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-21T15:21:00",
+  "minutes": 4
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work",
+  "start": "2026-09-21T15:43:00",
+  "minutes": 2
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-21T15:50:00",
+  "minutes": 12
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-21T16:06:00",
+  "minutes": 8
+ },
+ {
+  "domain": "linkedin.com",
+  "category": "Social",
+  "start": "2026-09-21T16:47:00",
+  "minutes": 2
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-21T17:02:00",
+  "minutes": 3
+ },
+ {
+  "domain": "amazon.ca",
+  "category": "Shopping",
+  "start": "2026-09-21T18:06:00",
+  "minutes": 1
+ },
+ {
+  "domain": "twitch.tv",
+  "category": "Video",
+  "start": "2026-09-21T18:13:00",
+  "minutes": 2
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-21T18:23:00",
+  "minutes": 11
+ },
+ {
+  "domain": "discord.com",
+  "category": "Communication",
+  "start": "2026-09-21T18:24:00",
+  "minutes": 8
+ },
+ {
+  "domain": "strava.com",
+  "category": "Other",
+  "start": "2026-09-21T18:42:00",
+  "minutes": 2
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-21T19:27:00",
+  "minutes": 7
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-21T20:30:00",
+  "minutes": 7
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-21T21:10:00",
+  "minutes": 39
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-21T22:14:00",
+  "minutes": 9
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-21T23:23:00",
+  "minutes": 14
+ },
+ {
+  "domain": "feedly.com",
+  "category": "Reading",
+  "start": "2026-09-22T07:43:00",
+  "minutes": 3
+ },
+ {
+  "domain": "cbc.ca",
+  "category": "News",
+  "start": "2026-09-22T08:08:00",
+  "minutes": 6
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-22T08:23:00",
+  "minutes": 8
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-22T08:24:00",
+  "minutes": 6
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-22T08:39:00",
+  "minutes": 11
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-22T09:04:00",
+  "minutes": 5
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-22T09:11:00",
+  "minutes": 8
+ },
+ {
+  "domain": "amazon.ca",
+  "category": "Shopping",
+  "start": "2026-09-22T09:41:00",
+  "minutes": 7
+ },
+ {
+  "domain": "amazon.com",
+  "category": "Shopping",
+  "start": "2026-09-22T10:25:00",
+  "minutes": 2
+ },
+ {
+  "domain": "loom.com",
+  "category": "Work",
+  "start": "2026-09-22T11:04:00",
+  "minutes": 3
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-22T11:40:00",
+  "minutes": 9
+ },
+ {
+  "domain": "stackoverflow.com",
+  "category": "Reference",
+  "start": "2026-09-22T11:50:00",
+  "minutes": 7
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-22T12:14:00",
+  "minutes": 5
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-22T13:17:00",
+  "minutes": 10
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-22T13:32:00",
+  "minutes": 7
+ },
+ {
+  "domain": "linear.app",
+  "category": "Work",
+  "start": "2026-09-22T13:38:00",
+  "minutes": 3
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work",
+  "start": "2026-09-22T14:06:00",
+  "minutes": 6
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-22T15:05:00",
+  "minutes": 4
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-22T15:14:00",
+  "minutes": 22
+ },
+ {
+  "domain": "zoom.us",
+  "category": "Communication",
+  "start": "2026-09-22T15:31:00",
+  "minutes": 17
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-22T15:39:00",
+  "minutes": 56
+ },
+ {
+  "domain": "bestbuy.ca",
+  "category": "Shopping",
+  "start": "2026-09-22T16:41:00",
+  "minutes": 1
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-22T16:57:00",
+  "minutes": 11
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-22T17:07:00",
+  "minutes": 4
+ },
+ {
+  "domain": "facebook.com",
+  "category": "Social",
+  "start": "2026-09-22T17:32:00",
+  "minutes": 4
+ },
+ {
+  "domain": "archive.org",
+  "category": "Other",
+  "start": "2026-09-22T18:02:00",
+  "minutes": 2
+ },
+ {
+  "domain": "discord.com",
+  "category": "Communication",
+  "start": "2026-09-22T18:10:00",
+  "minutes": 1
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-22T18:13:00",
+  "minutes": 6
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-22T18:23:00",
+  "minutes": 3
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-22T18:27:00",
+  "minutes": 20
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-22T18:31:00",
+  "minutes": 3
+ },
+ {
+  "domain": "maps.google.com",
+  "category": "Reference",
+  "start": "2026-09-22T19:38:00",
+  "minutes": 2
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-22T21:15:00",
+  "minutes": 12
+ },
+ {
+  "domain": "etsy.com",
+  "category": "Shopping",
+  "start": "2026-09-22T22:17:00",
+  "minutes": 1
+ },
+ {
+  "domain": "newyorker.com",
+  "category": "Reading",
+  "start": "2026-09-22T22:28:00",
+  "minutes": 3
+ },
+ {
+  "domain": "twitch.tv",
+  "category": "Video",
+  "start": "2026-09-22T22:55:00",
+  "minutes": 6
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-22T23:05:00",
+  "minutes": 8
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-22T23:14:00",
+  "minutes": 4
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-23T06:38:00",
+  "minutes": 4
+ },
+ {
+  "domain": "feedly.com",
+  "category": "Reading",
+  "start": "2026-09-23T06:52:00",
+  "minutes": 2
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-23T07:11:00",
+  "minutes": 3
+ },
+ {
+  "domain": "wsj.com",
+  "category": "News",
+  "start": "2026-09-23T07:16:00",
+  "minutes": 2
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-23T08:17:00",
+  "minutes": 9
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-23T08:53:00",
+  "minutes": 12
+ },
+ {
+  "domain": "zoom.us",
+  "category": "Communication",
+  "start": "2026-09-23T09:01:00",
+  "minutes": 16
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-23T09:29:00",
+  "minutes": 2
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-23T10:12:00",
+  "minutes": 4
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-23T10:15:00",
+  "minutes": 2
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-23T10:25:00",
+  "minutes": 6
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-23T10:34:00",
+  "minutes": 5
+ },
+ {
+  "domain": "facebook.com",
+  "category": "Social",
+  "start": "2026-09-23T11:47:00",
+  "minutes": 2
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work",
+  "start": "2026-09-23T11:58:00",
+  "minutes": 8
+ },
+ {
+  "domain": "amazon.ca",
+  "category": "Shopping",
+  "start": "2026-09-23T12:05:00",
+  "minutes": 4
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-23T12:40:00",
+  "minutes": 7
+ },
+ {
+  "domain": "linear.app",
+  "category": "Work",
+  "start": "2026-09-23T12:49:00",
+  "minutes": 5
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-23T13:09:00",
+  "minutes": 6
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-23T13:45:00",
+  "minutes": 26
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-23T14:06:00",
+  "minutes": 1
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-23T14:28:00",
+  "minutes": 45
+ },
+ {
+  "domain": "theatlantic.com",
+  "category": "Reading",
+  "start": "2026-09-23T15:19:00",
+  "minutes": 5
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-23T16:17:00",
+  "minutes": 18
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-23T16:38:00",
+  "minutes": 7
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-23T16:44:00",
+  "minutes": 4
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-23T17:01:00",
+  "minutes": 7
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-23T17:12:00",
+  "minutes": 6
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-23T17:46:00",
+  "minutes": 3
+ },
+ {
+  "domain": "disneyplus.com",
+  "category": "Video",
+  "start": "2026-09-23T18:24:00",
+  "minutes": 5
+ },
+ {
+  "domain": "discord.com",
+  "category": "Communication",
+  "start": "2026-09-23T18:37:00",
+  "minutes": 9
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-23T19:13:00",
+  "minutes": 22
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-23T19:48:00",
+  "minutes": 5
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-23T19:48:00",
+  "minutes": 21
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-23T20:14:00",
+  "minutes": 31
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-23T21:51:00",
+  "minutes": 3
+ },
+ {
+  "domain": "ebay.com",
+  "category": "Shopping",
+  "start": "2026-09-23T22:55:00",
+  "minutes": 2
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-23T22:59:00",
+  "minutes": 2
+ },
+ {
+  "domain": "twitch.tv",
+  "category": "Video",
+  "start": "2026-09-23T22:59:00",
+  "minutes": 11
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-24T07:02:00",
+  "minutes": 20
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-24T07:23:00",
+  "minutes": 10
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-24T07:52:00",
+  "minutes": 3
+ },
+ {
+  "domain": "feedly.com",
+  "category": "Reading",
+  "start": "2026-09-24T07:55:00",
+  "minutes": 8
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-24T07:56:00",
+  "minutes": 2
+ },
+ {
+  "domain": "cbc.ca",
+  "category": "News",
+  "start": "2026-09-24T08:07:00",
+  "minutes": 6
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-24T08:16:00",
+  "minutes": 11
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work",
+  "start": "2026-09-24T09:23:00",
+  "minutes": 36
+ },
+ {
+  "domain": "linkedin.com",
+  "category": "Social",
+  "start": "2026-09-24T09:49:00",
+  "minutes": 2
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-24T10:05:00",
+  "minutes": 11
+ },
+ {
+  "domain": "zoom.us",
+  "category": "Communication",
+  "start": "2026-09-24T10:05:00",
+  "minutes": 19
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-24T10:08:00",
+  "minutes": 15
+ },
+ {
+  "domain": "linear.app",
+  "category": "Work",
+  "start": "2026-09-24T10:14:00",
+  "minutes": 5
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-24T10:32:00",
+  "minutes": 11
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-24T10:46:00",
+  "minutes": 8
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-24T10:50:00",
+  "minutes": 13
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-24T10:53:00",
+  "minutes": 5
+ },
+ {
+  "domain": "loom.com",
+  "category": "Work",
+  "start": "2026-09-24T11:14:00",
+  "minutes": 2
+ },
+ {
+  "domain": "developer.mozilla.org",
+  "category": "Reference",
+  "start": "2026-09-24T11:14:00",
+  "minutes": 4
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-24T12:16:00",
+  "minutes": 2
+ },
+ {
+  "domain": "developer.mozilla.org",
+  "category": "Reference",
+  "start": "2026-09-24T12:33:00",
+  "minutes": 4
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-24T12:47:00",
+  "minutes": 12
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-24T13:06:00",
+  "minutes": 15
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-24T13:08:00",
+  "minutes": 6
+ },
+ {
+  "domain": "maps.google.com",
+  "category": "Reference",
+  "start": "2026-09-24T13:56:00",
+  "minutes": 6
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-24T14:04:00",
+  "minutes": 4
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-24T15:03:00",
+  "minutes": 22
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-24T15:32:00",
+  "minutes": 12
+ },
+ {
+  "domain": "vimeo.com",
+  "category": "Video",
+  "start": "2026-09-24T16:20:00",
+  "minutes": 2
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-24T16:33:00",
+  "minutes": 5
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-24T16:47:00",
+  "minutes": 10
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-24T16:55:00",
+  "minutes": 5
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-24T17:03:00",
+  "minutes": 3
+ },
+ {
+  "domain": "amazon.com",
+  "category": "Shopping",
+  "start": "2026-09-24T18:09:00",
+  "minutes": 2
+ },
+ {
+  "domain": "twitch.tv",
+  "category": "Video",
+  "start": "2026-09-24T18:30:00",
+  "minutes": 4
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-24T18:50:00",
+  "minutes": 2
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-24T18:51:00",
+  "minutes": 8
+ },
+ {
+  "domain": "newyorker.com",
+  "category": "Reading",
+  "start": "2026-09-24T19:11:00",
+  "minutes": 6
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-24T19:27:00",
+  "minutes": 3
+ },
+ {
+  "domain": "ebay.com",
+  "category": "Shopping",
+  "start": "2026-09-24T20:30:00",
+  "minutes": 2
+ },
+ {
+  "domain": "disneyplus.com",
+  "category": "Video",
+  "start": "2026-09-24T21:30:00",
+  "minutes": 3
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-24T21:32:00",
+  "minutes": 36
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-24T22:09:00",
+  "minutes": 13
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-24T22:36:00",
+  "minutes": 14
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-25T07:25:00",
+  "minutes": 5
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-25T08:00:00",
+  "minutes": 8
+ },
+ {
+  "domain": "cbc.ca",
+  "category": "News",
+  "start": "2026-09-25T08:10:00",
+  "minutes": 2
+ },
+ {
+  "domain": "linear.app",
+  "category": "Work",
+  "start": "2026-09-25T09:04:00",
+  "minutes": 3
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-25T09:35:00",
+  "minutes": 4
+ },
+ {
+  "domain": "developer.mozilla.org",
+  "category": "Reference",
+  "start": "2026-09-25T10:01:00",
+  "minutes": 2
+ },
+ {
+  "domain": "zoom.us",
+  "category": "Communication",
+  "start": "2026-09-25T10:08:00",
+  "minutes": 28
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-25T10:36:00",
+  "minutes": 11
+ },
+ {
+  "domain": "theatlantic.com",
+  "category": "Reading",
+  "start": "2026-09-25T10:51:00",
+  "minutes": 6
+ },
+ {
+  "domain": "web.whatsapp.com",
+  "category": "Communication",
+  "start": "2026-09-25T10:54:00",
+  "minutes": 3
+ },
+ {
+  "domain": "linear.app",
+  "category": "Work",
+  "start": "2026-09-25T11:30:00",
+  "minutes": 2
+ },
+ {
+  "domain": "stackoverflow.com",
+  "category": "Reference",
+  "start": "2026-09-25T12:05:00",
+  "minutes": 6
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-25T12:27:00",
+  "minutes": 24
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-25T13:00:00",
+  "minutes": 7
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-25T13:34:00",
+  "minutes": 8
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-25T14:02:00",
+  "minutes": 8
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-25T14:24:00",
+  "minutes": 8
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-25T14:50:00",
+  "minutes": 6
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-25T15:14:00",
+  "minutes": 5
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-25T15:16:00",
+  "minutes": 7
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-25T15:34:00",
+  "minutes": 4
+ },
+ {
+  "domain": "miro.com",
+  "category": "Work",
+  "start": "2026-09-25T16:13:00",
+  "minutes": 8
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work",
+  "start": "2026-09-25T16:31:00",
+  "minutes": 3
+ },
+ {
+  "domain": "linkedin.com",
+  "category": "Social",
+  "start": "2026-09-25T16:36:00",
+  "minutes": 1
+ },
+ {
+  "domain": "amazon.ca",
+  "category": "Shopping",
+  "start": "2026-09-25T18:26:00",
+  "minutes": 10
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-25T18:28:00",
+  "minutes": 7
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-25T18:32:00",
+  "minutes": 21
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-25T18:42:00",
+  "minutes": 8
+ },
+ {
+  "domain": "bestbuy.ca",
+  "category": "Shopping",
+  "start": "2026-09-25T19:03:00",
+  "minutes": 2
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-25T19:14:00",
+  "minutes": 1
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-25T19:36:00",
+  "minutes": 33
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-25T19:45:00",
+  "minutes": 11
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-25T19:51:00",
+  "minutes": 3
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-25T19:53:00",
+  "minutes": 7
+ },
+ {
+  "domain": "twitch.tv",
+  "category": "Video",
+  "start": "2026-09-25T20:01:00",
+  "minutes": 6
+ },
+ {
+  "domain": "ebay.com",
+  "category": "Shopping",
+  "start": "2026-09-25T20:13:00",
+  "minutes": 2
+ },
+ {
+  "domain": "aeon.co",
+  "category": "Reading",
+  "start": "2026-09-25T20:25:00",
+  "minutes": 4
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-25T20:26:00",
+  "minutes": 11
+ },
+ {
+  "domain": "newyorker.com",
+  "category": "Reading",
+  "start": "2026-09-25T20:56:00",
+  "minutes": 4
+ },
+ {
+  "domain": "etsy.com",
+  "category": "Shopping",
+  "start": "2026-09-25T23:11:00",
+  "minutes": 4
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-25T23:52:00",
+  "minutes": 2
+ },
+ {
+  "domain": "feedly.com",
+  "category": "Reading",
+  "start": "2026-09-26T07:11:00",
+  "minutes": 5
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-26T07:52:00",
+  "minutes": 10
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-26T08:07:00",
+  "minutes": 4
+ },
+ {
+  "domain": "cbc.ca",
+  "category": "News",
+  "start": "2026-09-26T08:12:00",
+  "minutes": 5
+ },
+ {
+  "domain": "theatlantic.com",
+  "category": "Reading",
+  "start": "2026-09-26T08:13:00",
+  "minutes": 3
+ },
+ {
+  "domain": "wsj.com",
+  "category": "News",
+  "start": "2026-09-26T08:14:00",
+  "minutes": 2
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-26T08:30:00",
+  "minutes": 3
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-26T08:59:00",
+  "minutes": 5
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-26T09:56:00",
+  "minutes": 5
+ },
+ {
+  "domain": "bestbuy.ca",
+  "category": "Shopping",
+  "start": "2026-09-26T09:59:00",
+  "minutes": 3
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-26T10:18:00",
+  "minutes": 13
+ },
+ {
+  "domain": "amazon.ca",
+  "category": "Shopping",
+  "start": "2026-09-26T12:22:00",
+  "minutes": 6
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-26T13:20:00",
+  "minutes": 3
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-26T13:57:00",
+  "minutes": 4
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-26T14:09:00",
+  "minutes": 10
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-26T16:16:00",
+  "minutes": 8
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work",
+  "start": "2026-09-26T17:11:00",
+  "minutes": 2
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-26T18:14:00",
+  "minutes": 4
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-26T19:08:00",
+  "minutes": 4
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-26T19:09:00",
+  "minutes": 3
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-26T19:12:00",
+  "minutes": 2
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-26T19:17:00",
+  "minutes": 7
+ },
+ {
+  "domain": "facebook.com",
+  "category": "Social",
+  "start": "2026-09-26T19:27:00",
+  "minutes": 1
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-26T19:55:00",
+  "minutes": 9
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-26T19:59:00",
+  "minutes": 21
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-26T20:00:00",
+  "minutes": 9
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-26T21:03:00",
+  "minutes": 13
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-26T21:12:00",
+  "minutes": 11
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-26T21:21:00",
+  "minutes": 44
+ },
+ {
+  "domain": "disneyplus.com",
+  "category": "Video",
+  "start": "2026-09-26T22:14:00",
+  "minutes": 5
+ },
+ {
+  "domain": "twitch.tv",
+  "category": "Video",
+  "start": "2026-09-26T22:45:00",
+  "minutes": 4
+ },
+ {
+  "domain": "cbc.ca",
+  "category": "News",
+  "start": "2026-09-27T06:31:00",
+  "minutes": 2
+ },
+ {
+  "domain": "wsj.com",
+  "category": "News",
+  "start": "2026-09-27T06:39:00",
+  "minutes": 1
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-27T07:23:00",
+  "minutes": 14
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-27T07:57:00",
+  "minutes": 13
+ },
+ {
+  "domain": "feedly.com",
+  "category": "Reading",
+  "start": "2026-09-27T08:00:00",
+  "minutes": 4
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-27T08:07:00",
+  "minutes": 8
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-27T08:16:00",
+  "minutes": 3
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-27T08:42:00",
+  "minutes": 14
+ },
+ {
+  "domain": "developer.mozilla.org",
+  "category": "Reference",
+  "start": "2026-09-27T08:42:00",
+  "minutes": 2
+ },
+ {
+  "domain": "amazon.ca",
+  "category": "Shopping",
+  "start": "2026-09-27T09:18:00",
+  "minutes": 7
+ },
+ {
+  "domain": "amazon.com",
+  "category": "Shopping",
+  "start": "2026-09-27T09:19:00",
+  "minutes": 4
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-27T11:03:00",
+  "minutes": 9
+ },
+ {
+  "domain": "vimeo.com",
+  "category": "Video",
+  "start": "2026-09-27T11:04:00",
+  "minutes": 3
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work",
+  "start": "2026-09-27T11:34:00",
+  "minutes": 2
+ },
+ {
+  "domain": "translate.google.com",
+  "category": "Reference",
+  "start": "2026-09-27T12:11:00",
+  "minutes": 2
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-27T12:17:00",
+  "minutes": 8
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-27T12:39:00",
+  "minutes": 8
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-27T12:40:00",
+  "minutes": 20
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-27T14:23:00",
+  "minutes": 3
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-27T14:45:00",
+  "minutes": 3
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-27T14:53:00",
+  "minutes": 9
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-27T16:35:00",
+  "minutes": 14
+ },
+ {
+  "domain": "discord.com",
+  "category": "Communication",
+  "start": "2026-09-27T18:10:00",
+  "minutes": 13
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-27T18:13:00",
+  "minutes": 50
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-27T18:14:00",
+  "minutes": 3
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-27T18:38:00",
+  "minutes": 2
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-27T18:42:00",
+  "minutes": 2
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-27T19:09:00",
+  "minutes": 2
+ },
+ {
+  "domain": "stackoverflow.com",
+  "category": "Reference",
+  "start": "2026-09-27T19:19:00",
+  "minutes": 3
+ },
+ {
+  "domain": "disneyplus.com",
+  "category": "Video",
+  "start": "2026-09-27T19:43:00",
+  "minutes": 8
+ },
+ {
+  "domain": "newyorker.com",
+  "category": "Reading",
+  "start": "2026-09-27T19:51:00",
+  "minutes": 7
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-27T21:54:00",
+  "minutes": 32
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-27T22:41:00",
+  "minutes": 16
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-27T23:08:00",
+  "minutes": 6
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-28T07:05:00",
+  "minutes": 10
+ },
+ {
+  "domain": "cbc.ca",
+  "category": "News",
+  "start": "2026-09-28T07:34:00",
+  "minutes": 3
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-28T08:47:00",
+  "minutes": 5
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-28T09:03:00",
+  "minutes": 7
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-28T09:14:00",
+  "minutes": 3
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-28T09:20:00",
+  "minutes": 33
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-28T10:01:00",
+  "minutes": 13
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work",
+  "start": "2026-09-28T10:53:00",
+  "minutes": 5
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-28T10:58:00",
+  "minutes": 23
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-28T12:32:00",
+  "minutes": 12
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-28T12:39:00",
+  "minutes": 7
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-28T12:54:00",
+  "minutes": 6
+ },
+ {
+  "domain": "miro.com",
+  "category": "Work",
+  "start": "2026-09-28T13:26:00",
+  "minutes": 1
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-28T13:44:00",
+  "minutes": 17
+ },
+ {
+  "domain": "amazon.ca",
+  "category": "Shopping",
+  "start": "2026-09-28T14:13:00",
+  "minutes": 5
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-28T14:18:00",
+  "minutes": 8
+ },
+ {
+  "domain": "bestbuy.ca",
+  "category": "Shopping",
+  "start": "2026-09-28T14:23:00",
+  "minutes": 2
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-28T14:45:00",
+  "minutes": 10
+ },
+ {
+  "domain": "maps.google.com",
+  "category": "Reference",
+  "start": "2026-09-28T15:04:00",
+  "minutes": 2
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-28T15:22:00",
+  "minutes": 9
+ },
+ {
+  "domain": "loom.com",
+  "category": "Work",
+  "start": "2026-09-28T15:38:00",
+  "minutes": 3
+ },
+ {
+  "domain": "zoom.us",
+  "category": "Communication",
+  "start": "2026-09-28T15:42:00",
+  "minutes": 6
+ },
+ {
+  "domain": "stackoverflow.com",
+  "category": "Reference",
+  "start": "2026-09-28T15:46:00",
+  "minutes": 6
+ },
+ {
+  "domain": "linkedin.com",
+  "category": "Social",
+  "start": "2026-09-28T16:17:00",
+  "minutes": 1
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-28T16:23:00",
+  "minutes": 14
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-28T17:42:00",
+  "minutes": 5
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-28T17:42:00",
+  "minutes": 10
+ },
+ {
+  "domain": "amazon.com",
+  "category": "Shopping",
+  "start": "2026-09-28T18:05:00",
+  "minutes": 9
+ },
+ {
+  "domain": "web.whatsapp.com",
+  "category": "Communication",
+  "start": "2026-09-28T18:10:00",
+  "minutes": 1
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-28T18:15:00",
+  "minutes": 3
+ },
+ {
+  "domain": "aeon.co",
+  "category": "Reading",
+  "start": "2026-09-28T18:35:00",
+  "minutes": 5
+ },
+ {
+  "domain": "newyorker.com",
+  "category": "Reading",
+  "start": "2026-09-28T18:53:00",
+  "minutes": 3
+ },
+ {
+  "domain": "etsy.com",
+  "category": "Shopping",
+  "start": "2026-09-28T19:09:00",
+  "minutes": 2
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-28T19:25:00",
+  "minutes": 1
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-28T19:39:00",
+  "minutes": 9
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-28T20:24:00",
+  "minutes": 11
+ },
+ {
+  "domain": "twitch.tv",
+  "category": "Video",
+  "start": "2026-09-28T20:28:00",
+  "minutes": 1
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-28T20:47:00",
+  "minutes": 5
+ },
+ {
+  "domain": "discord.com",
+  "category": "Communication",
+  "start": "2026-09-28T21:17:00",
+  "minutes": 4
+ },
+ {
+  "domain": "strava.com",
+  "category": "Other",
+  "start": "2026-09-28T21:31:00",
+  "minutes": 2
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-28T21:36:00",
+  "minutes": 4
+ },
+ {
+  "domain": "disneyplus.com",
+  "category": "Video",
+  "start": "2026-09-28T22:55:00",
+  "minutes": 7
+ },
+ {
+  "domain": "ebay.com",
+  "category": "Shopping",
+  "start": "2026-09-28T23:04:00",
+  "minutes": 1
+ },
+ {
+  "domain": "wsj.com",
+  "category": "News",
+  "start": "2026-09-29T06:33:00",
+  "minutes": 3
+ },
+ {
+  "domain": "feedly.com",
+  "category": "Reading",
+  "start": "2026-09-29T06:39:00",
+  "minutes": 5
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-29T06:56:00",
+  "minutes": 5
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-29T07:24:00",
+  "minutes": 18
+ },
+ {
+  "domain": "weather.gc.ca",
+  "category": "Other",
+  "start": "2026-09-29T07:59:00",
+  "minutes": 1
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-29T08:37:00",
+  "minutes": 4
+ },
+ {
+  "domain": "translate.google.com",
+  "category": "Reference",
+  "start": "2026-09-29T08:45:00",
+  "minutes": 3
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-29T09:01:00",
+  "minutes": 9
+ },
+ {
+  "domain": "linkedin.com",
+  "category": "Social",
+  "start": "2026-09-29T09:17:00",
+  "minutes": 2
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-29T09:26:00",
+  "minutes": 10
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-29T10:02:00",
+  "minutes": 12
+ },
+ {
+  "domain": "linear.app",
+  "category": "Work",
+  "start": "2026-09-29T10:03:00",
+  "minutes": 11
+ },
+ {
+  "domain": "stackoverflow.com",
+  "category": "Reference",
+  "start": "2026-09-29T10:33:00",
+  "minutes": 7
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-29T10:53:00",
+  "minutes": 6
+ },
+ {
+  "domain": "theatlantic.com",
+  "category": "Reading",
+  "start": "2026-09-29T11:35:00",
+  "minutes": 2
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work",
+  "start": "2026-09-29T11:38:00",
+  "minutes": 14
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-29T11:52:00",
+  "minutes": 10
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-29T12:08:00",
+  "minutes": 17
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-29T12:14:00",
+  "minutes": 5
+ },
+ {
+  "domain": "zoom.us",
+  "category": "Communication",
+  "start": "2026-09-29T12:25:00",
+  "minutes": 16
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-29T12:29:00",
+  "minutes": 4
+ },
+ {
+  "domain": "miro.com",
+  "category": "Work",
+  "start": "2026-09-29T12:57:00",
+  "minutes": 7
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-29T13:24:00",
+  "minutes": 12
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-29T13:41:00",
+  "minutes": 2
+ },
+ {
+  "domain": "amazon.ca",
+  "category": "Shopping",
+  "start": "2026-09-29T14:39:00",
+  "minutes": 3
+ },
+ {
+  "domain": "stackoverflow.com",
+  "category": "Reference",
+  "start": "2026-09-29T14:44:00",
+  "minutes": 4
+ },
+ {
+  "domain": "developer.mozilla.org",
+  "category": "Reference",
+  "start": "2026-09-29T15:09:00",
+  "minutes": 3
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-29T15:11:00",
+  "minutes": 6
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-29T18:32:00",
+  "minutes": 33
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-29T18:40:00",
+  "minutes": 15
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-29T19:07:00",
+  "minutes": 7
+ },
+ {
+  "domain": "amazon.com",
+  "category": "Shopping",
+  "start": "2026-09-29T19:18:00",
+  "minutes": 3
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-29T19:37:00",
+  "minutes": 17
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-29T19:50:00",
+  "minutes": 24
+ },
+ {
+  "domain": "vimeo.com",
+  "category": "Video",
+  "start": "2026-09-29T19:50:00",
+  "minutes": 2
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-29T19:55:00",
+  "minutes": 3
+ },
+ {
+  "domain": "web.whatsapp.com",
+  "category": "Communication",
+  "start": "2026-09-29T20:53:00",
+  "minutes": 5
+ },
+ {
+  "domain": "aeon.co",
+  "category": "Reading",
+  "start": "2026-09-29T21:28:00",
+  "minutes": 3
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-29T21:51:00",
+  "minutes": 6
+ },
+ {
+  "domain": "discord.com",
+  "category": "Communication",
+  "start": "2026-09-29T22:28:00",
+  "minutes": 2
+ },
+ {
+  "domain": "disneyplus.com",
+  "category": "Video",
+  "start": "2026-09-29T22:55:00",
+  "minutes": 5
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-29T23:19:00",
+  "minutes": 4
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-29T23:27:00",
+  "minutes": 6
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-30T06:30:00",
+  "minutes": 7
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading",
+  "start": "2026-09-30T06:31:00",
+  "minutes": 12
+ },
+ {
+  "domain": "wsj.com",
+  "category": "News",
+  "start": "2026-09-30T06:50:00",
+  "minutes": 6
+ },
+ {
+  "domain": "feedly.com",
+  "category": "Reading",
+  "start": "2026-09-30T07:21:00",
+  "minutes": 5
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-30T07:33:00",
+  "minutes": 6
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-30T07:39:00",
+  "minutes": 14
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News",
+  "start": "2026-09-30T08:14:00",
+  "minutes": 8
+ },
+ {
+  "domain": "theatlantic.com",
+  "category": "Reading",
+  "start": "2026-09-30T08:38:00",
+  "minutes": 7
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-30T09:10:00",
+  "minutes": 9
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work",
+  "start": "2026-09-30T10:12:00",
+  "minutes": 6
+ },
+ {
+  "domain": "figma.com",
+  "category": "Work",
+  "start": "2026-09-30T10:23:00",
+  "minutes": 86
+ },
+ {
+  "domain": "zoom.us",
+  "category": "Communication",
+  "start": "2026-09-30T10:26:00",
+  "minutes": 9
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-30T10:27:00",
+  "minutes": 2
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-30T10:34:00",
+  "minutes": 3
+ },
+ {
+  "domain": "linear.app",
+  "category": "Work",
+  "start": "2026-09-30T10:35:00",
+  "minutes": 9
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social",
+  "start": "2026-09-30T10:36:00",
+  "minutes": 13
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-30T10:40:00",
+  "minutes": 2
+ },
+ {
+  "domain": "linear.app",
+  "category": "Work",
+  "start": "2026-09-30T11:08:00",
+  "minutes": 5
+ },
+ {
+  "domain": "miro.com",
+  "category": "Work",
+  "start": "2026-09-30T11:46:00",
+  "minutes": 3
+ },
+ {
+  "domain": "web.whatsapp.com",
+  "category": "Communication",
+  "start": "2026-09-30T11:49:00",
+  "minutes": 1
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-30T11:56:00",
+  "minutes": 11
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-30T12:17:00",
+  "minutes": 6
+ },
+ {
+  "domain": "stackoverflow.com",
+  "category": "Reference",
+  "start": "2026-09-30T12:46:00",
+  "minutes": 6
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other",
+  "start": "2026-09-30T12:48:00",
+  "minutes": 23
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-30T13:31:00",
+  "minutes": 6
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-30T13:34:00",
+  "minutes": 6
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work",
+  "start": "2026-09-30T13:41:00",
+  "minutes": 20
+ },
+ {
+  "domain": "linear.app",
+  "category": "Work",
+  "start": "2026-09-30T14:02:00",
+  "minutes": 6
+ },
+ {
+  "domain": "stackoverflow.com",
+  "category": "Reference",
+  "start": "2026-09-30T14:25:00",
+  "minutes": 4
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-30T14:32:00",
+  "minutes": 7
+ },
+ {
+  "domain": "developer.mozilla.org",
+  "category": "Reference",
+  "start": "2026-09-30T14:46:00",
+  "minutes": 4
+ },
+ {
+  "domain": "github.com",
+  "category": "Work",
+  "start": "2026-09-30T15:17:00",
+  "minutes": 18
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work",
+  "start": "2026-09-30T15:42:00",
+  "minutes": 12
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-30T16:13:00",
+  "minutes": 11
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication",
+  "start": "2026-09-30T16:32:00",
+  "minutes": 10
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News",
+  "start": "2026-09-30T16:40:00",
+  "minutes": 10
+ },
+ {
+  "domain": "linkedin.com",
+  "category": "Social",
+  "start": "2026-09-30T16:46:00",
+  "minutes": 2
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading",
+  "start": "2026-09-30T16:47:00",
+  "minutes": 6
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News",
+  "start": "2026-09-30T16:52:00",
+  "minutes": 10
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work",
+  "start": "2026-09-30T17:17:00",
+  "minutes": 10
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication",
+  "start": "2026-09-30T17:47:00",
+  "minutes": 12
+ },
+ {
+  "domain": "vimeo.com",
+  "category": "Video",
+  "start": "2026-09-30T18:43:00",
+  "minutes": 1
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-30T18:44:00",
+  "minutes": 24
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-30T19:02:00",
+  "minutes": 28
+ },
+ {
+  "domain": "web.whatsapp.com",
+  "category": "Communication",
+  "start": "2026-09-30T19:17:00",
+  "minutes": 10
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference",
+  "start": "2026-09-30T19:47:00",
+  "minutes": 2
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video",
+  "start": "2026-09-30T20:16:00",
+  "minutes": 31
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video",
+  "start": "2026-09-30T20:31:00",
+  "minutes": 12
+ },
+ {
+  "domain": "discord.com",
+  "category": "Communication",
+  "start": "2026-09-30T21:01:00",
+  "minutes": 7
+ },
+ {
+  "domain": "strava.com",
+  "category": "Other",
+  "start": "2026-09-30T21:09:00",
+  "minutes": 3
+ },
+ {
+  "domain": "newyorker.com",
+  "category": "Reading",
+  "start": "2026-09-30T21:27:00",
+  "minutes": 10
+ },
+ {
+  "domain": "x.com",
+  "category": "Social",
+  "start": "2026-09-30T21:48:00",
+  "minutes": 2
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social",
+  "start": "2026-09-30T21:50:00",
+  "minutes": 4
+ },
+ {
+  "domain": "twitch.tv",
+  "category": "Video",
+  "start": "2026-09-30T22:22:00",
+  "minutes": 8
+ },
+ {
+  "domain": "etsy.com",
+  "category": "Shopping",
+  "start": "2026-09-30T22:36:00",
+  "minutes": 4
+ }
+]

@@ -1,0 +1,27 @@
+[
+ {
+  "id": "social-cap-2026-03",
+  "label": "Social under 5 hours a week",
+  "category": "Social",
+  "type": "cap",
+  "limitMinutesPerWeek": 300,
+  "startDate": "2026-03-01"
+ },
+ {
+  "id": "news-cap-2026-06",
+  "label": "News under 30 minutes a day",
+  "category": "News",
+  "type": "cap",
+  "limitMinutesPerDay": 30,
+  "startDate": "2026-06-01"
+ },
+ {
+  "id": "reading-up-q4-2026",
+  "label": "Reading up 20 percent in Q4",
+  "category": "Reading",
+  "type": "increase",
+  "targetPercent": 20,
+  "startDate": "2026-10-01",
+  "baselineNote": "Baseline is the Q3 2026 daily average."
+ }
+]

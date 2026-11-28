@@ -14,10 +14,11 @@ and no account system here.
 
 ## Prototype plan
 
-1. Scaffold (this state): Vite + React + TypeScript shell with the six
-   report views as tabs, deployed to GitHub Pages.
-2. Synthetic dataset: one fictional persona, 12 months of session-level
-   browsing, generated with a fixed seed.
+1. Scaffold: Vite + React + TypeScript shell with the six report views as
+   tabs, deployed to GitHub Pages. UI is Tailwind CSS v4 + shadcn/ui.
+2. Synthetic dataset (this state): one fictional persona, 12 months of
+   session-level browsing, generated with a fixed seed. See
+   `src/data/README.md` for the dataset and the story baked into it.
 3. Aggregation library: sessions to rollups, period math, intention grading.
 4. Dashboard, Daily, and Weekly reports.
 5. Monthly, Quarterly, and Annual reports.

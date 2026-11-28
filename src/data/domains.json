@@ -1,0 +1,198 @@
+[
+ {
+  "domain": "figma.com",
+  "category": "Work"
+ },
+ {
+  "domain": "notion.so",
+  "category": "Work"
+ },
+ {
+  "domain": "github.com",
+  "category": "Work"
+ },
+ {
+  "domain": "linear.app",
+  "category": "Work"
+ },
+ {
+  "domain": "docs.google.com",
+  "category": "Work"
+ },
+ {
+  "domain": "miro.com",
+  "category": "Work"
+ },
+ {
+  "domain": "loom.com",
+  "category": "Work"
+ },
+ {
+  "domain": "claude.ai",
+  "category": "Work"
+ },
+ {
+  "domain": "chatgpt.com",
+  "category": "Work"
+ },
+ {
+  "domain": "mail.google.com",
+  "category": "Communication"
+ },
+ {
+  "domain": "slack.com",
+  "category": "Communication"
+ },
+ {
+  "domain": "zoom.us",
+  "category": "Communication"
+ },
+ {
+  "domain": "discord.com",
+  "category": "Communication"
+ },
+ {
+  "domain": "web.whatsapp.com",
+  "category": "Communication"
+ },
+ {
+  "domain": "x.com",
+  "category": "Social"
+ },
+ {
+  "domain": "instagram.com",
+  "category": "Social"
+ },
+ {
+  "domain": "reddit.com",
+  "category": "Social"
+ },
+ {
+  "domain": "facebook.com",
+  "category": "Social"
+ },
+ {
+  "domain": "linkedin.com",
+  "category": "Social"
+ },
+ {
+  "domain": "youtube.com",
+  "category": "Video"
+ },
+ {
+  "domain": "netflix.com",
+  "category": "Video"
+ },
+ {
+  "domain": "twitch.tv",
+  "category": "Video"
+ },
+ {
+  "domain": "vimeo.com",
+  "category": "Video"
+ },
+ {
+  "domain": "disneyplus.com",
+  "category": "Video"
+ },
+ {
+  "domain": "nytimes.com",
+  "category": "News"
+ },
+ {
+  "domain": "theguardian.com",
+  "category": "News"
+ },
+ {
+  "domain": "bbc.com",
+  "category": "News"
+ },
+ {
+  "domain": "cbc.ca",
+  "category": "News"
+ },
+ {
+  "domain": "wsj.com",
+  "category": "News"
+ },
+ {
+  "domain": "medium.com",
+  "category": "Reading"
+ },
+ {
+  "domain": "substack.com",
+  "category": "Reading"
+ },
+ {
+  "domain": "theatlantic.com",
+  "category": "Reading"
+ },
+ {
+  "domain": "newyorker.com",
+  "category": "Reading"
+ },
+ {
+  "domain": "feedly.com",
+  "category": "Reading"
+ },
+ {
+  "domain": "aeon.co",
+  "category": "Reading"
+ },
+ {
+  "domain": "amazon.ca",
+  "category": "Shopping"
+ },
+ {
+  "domain": "amazon.com",
+  "category": "Shopping"
+ },
+ {
+  "domain": "ebay.com",
+  "category": "Shopping"
+ },
+ {
+  "domain": "etsy.com",
+  "category": "Shopping"
+ },
+ {
+  "domain": "bestbuy.ca",
+  "category": "Shopping"
+ },
+ {
+  "domain": "stackoverflow.com",
+  "category": "Reference"
+ },
+ {
+  "domain": "developer.mozilla.org",
+  "category": "Reference"
+ },
+ {
+  "domain": "wikipedia.org",
+  "category": "Reference"
+ },
+ {
+  "domain": "maps.google.com",
+  "category": "Reference"
+ },
+ {
+  "domain": "translate.google.com",
+  "category": "Reference"
+ },
+ {
+  "domain": "open.spotify.com",
+  "category": "Other"
+ },
+ {
+  "domain": "strava.com",
+  "category": "Other"
+ },
+ {
+  "domain": "weather.gc.ca",
+  "category": "Other"
+ },
+ {
+  "domain": "archive.org",
+  "category": "Other"
+ }
+]
