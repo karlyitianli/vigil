@@ -8,6 +8,7 @@ import {
   bookends,
   dailySeries,
   gradeWeeklyCapForWeek,
+  monthlySeries,
   type Intention,
   type Session,
   type Summary,
@@ -95,6 +96,61 @@ export function weeklyNarrative(current: Summary, previous: Summary, sessions: S
     sentences.push(
       `${mover.domain} moved the most, ${mover.deltaMinutes > 0 ? "up" : "down"} ${fmtDuration(Math.abs(mover.deltaMinutes))}.`
     );
+  }
+  return sentences;
+}
+
+export function annualNarrative(
+  year: Summary,
+  sessions: Session[],
+  intentions: Intention[],
+  today: string
+): string[] {
+  const sentences: string[] = [];
+  const fullDays = Math.round(year.totalMinutes / 1440);
+  sentences.push(
+    `You spent ${fmtDuration(year.totalMinutes)} online this year, about ${fullDays} full days, across ${year.activeDays} active days.`
+  );
+  const topSite = year.byDomain[0];
+  const topCategory = year.byCategory[0];
+  if (topSite && topCategory) {
+    sentences.push(
+      `${topCategory.category} was your biggest category, and ${topSite.domain} your biggest site at ${fmtDuration(topSite.minutes)}.`
+    );
+  }
+  const days = dailySeries(sessions, year.range);
+  const mid = Math.floor(days.length / 2);
+  const firstHalf = days.slice(0, mid).reduce((sum, d) => sum + d.minutes, 0);
+  const secondHalf = days.slice(mid).reduce((sum, d) => sum + d.minutes, 0);
+  if (firstHalf > 0) {
+    sentences.push(
+      `The second half of the year ran ${changePhrase(secondHalf, firstHalf)} the first half.`
+    );
+  }
+  const months = monthlySeries(sessions, year.range);
+  const quietest = [...months].sort((a, b) => a.minutes - b.minutes)[0];
+  if (quietest) {
+    const [qy, qm] = quietest.month.split("-").map(Number);
+    sentences.push(
+      `${MONTH_NAMES[qm - 1]} ${qy} was the quietest month at ${fmtDuration(quietest.minutes)}.`
+    );
+  }
+  for (const intention of intentions) {
+    if (intention.type === "cap" && intention.limitMinutesPerWeek != null) {
+      const mondays: string[] = [];
+      for (let m = startOfWeek(intention.startDate); m <= year.range.end; m = addDays(m, 7)) {
+        mondays.push(m);
+      }
+      const grades = mondays
+        .map((m) => gradeWeeklyCapForWeek(intention, sessions, m, today))
+        .filter((g) => g.status === "met" || g.status === "missed");
+      if (grades.length > 0) {
+        const met = grades.filter((g) => g.status === "met").length;
+        sentences.push(
+          `Since setting the ${intention.category} intention in March, you kept it under ${(intention.limitMinutesPerWeek / 60).toFixed(0)} hours in ${met} of ${grades.length} completed weeks.`
+        );
+      }
+    }
   }
   return sentences;
 }

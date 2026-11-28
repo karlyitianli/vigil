@@ -11,7 +11,7 @@ import { Stat } from "../components/report/Stat";
 import { TopSites } from "../components/report/TopSites";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-export function DailyReport() {
+export function DailyReport({ onSelectSite }: { onSelectSite: (domain: string) => void }) {
   const [date, setDate] = useState("2026-11-29");
   const range = rangeForDay(date);
   const daySessions = inRange(SESSIONS, range);
@@ -73,7 +73,7 @@ export function DailyReport() {
             <CardTitle className="text-lg">Top sites</CardTitle>
           </CardHeader>
           <CardContent>
-            <TopSites summary={summary} />
+            <TopSites summary={summary} onSelect={onSelectSite} />
           </CardContent>
         </Card>
         <Card>

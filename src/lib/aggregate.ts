@@ -230,6 +230,42 @@ export function topMovers(current: Summary, previous: Summary, limit = 5): Mover
     .slice(0, limit);
 }
 
+// ---------- Site detail ----------
+
+export interface SiteStats {
+  domain: string;
+  category: string;
+  totalMinutes: number;
+  sessionCount: number;
+  activeDays: number;
+  shareOfAll: number; // 0..1 of every session in the given set
+  firstSeen: DateKey | null;
+  lastSeen: DateKey | null;
+  longestSession: Session | null;
+  medianSessionMinutes: number;
+}
+
+export function siteStats(sessions: Session[], domain: string): SiteStats {
+  const mine = sessions.filter((s) => s.domain === domain);
+  const all = totalMinutes(sessions);
+  const days = new Set(mine.map((s) => dayKeyOf(s)));
+  const sorted = [...mine].sort((a, b) => (a.start < b.start ? -1 : 1));
+  const lengths = mine.map((s) => s.minutes).sort((a, b) => a - b);
+  const mid = Math.floor(lengths.length / 2);
+  return {
+    domain,
+    category: mine[0]?.category ?? "",
+    totalMinutes: totalMinutes(mine),
+    sessionCount: mine.length,
+    activeDays: days.size,
+    shareOfAll: all > 0 ? totalMinutes(mine) / all : 0,
+    firstSeen: sorted[0] ? dayKeyOf(sorted[0]) : null,
+    lastSeen: sorted.length ? dayKeyOf(sorted[sorted.length - 1]) : null,
+    longestSession: mine.length ? mine.reduce((a, b) => (b.minutes > a.minutes ? b : a)) : null,
+    medianSessionMinutes: lengths.length ? (lengths.length % 2 === 1 ? lengths[mid] : (lengths[mid - 1] + lengths[mid]) / 2) : 0,
+  };
+}
+
 // ---------- Intention grading ----------
 
 export type IntentionStatus = "met" | "missed" | "on-track" | "at-risk" | "not-started";

@@ -27,6 +27,31 @@ export function scorecardRows(
   const rows: Row[] = [];
   for (const intention of intentions) {
     if (intention.type === "cap" && intention.limitMinutesPerWeek != null) {
+      if (diffDays(range.start, range.end) > 40) {
+        // Long periods (quarter, year): collapse the weekly grades into one
+        // summary row instead of a dozen near-identical lines.
+        const grades = [];
+        for (let monday = startOfWeek(range.start); monday <= range.end; monday = addDays(monday, 7)) {
+          grades.push(gradeWeeklyCapForWeek(intention, sessions, monday, today));
+        }
+        const completed = grades.filter((g) => g.status === "met" || g.status === "missed");
+        if (completed.length > 0) {
+          const met = completed.filter((g) => g.status === "met").length;
+          rows.push({
+            key: intention.id,
+            label: intention.label,
+            grade: {
+              intention,
+              status: met > completed.length / 2 ? "met" : "missed",
+              periodLabel: `${range.start} to ${range.end}`,
+              actualMinutes: completed.reduce((sum, g) => sum + g.actualMinutes, 0),
+              targetMinutes: intention.limitMinutesPerWeek,
+              detail: `Kept under ${(intention.limitMinutesPerWeek / 60).toFixed(0)} hours in ${met} of ${completed.length} completed weeks in this period.`,
+            },
+          });
+        }
+        continue;
+      }
       for (let monday = startOfWeek(range.start); monday <= range.end; monday = addDays(monday, 7)) {
         const grade = gradeWeeklyCapForWeek(intention, sessions, monday, today);
         const baseline = endOfWeek(monday) < intention.startDate;

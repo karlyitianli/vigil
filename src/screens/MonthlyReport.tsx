@@ -29,7 +29,7 @@ function shiftMonth(monthKey: string, n: number): string {
   return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
-export function MonthlyReport() {
+export function MonthlyReport({ onSelectSite }: { onSelectSite: (domain: string) => void }) {
   const [month, setMonth] = useState("2026-11");
   const range = rangeForMonth(`${month}-15`);
   const prevRange = rangeForMonth(addDays(range.start, -1));
@@ -80,7 +80,7 @@ export function MonthlyReport() {
             <CardTitle className="text-lg">Top sites</CardTitle>
           </CardHeader>
           <CardContent>
-            <TopSites summary={summary} />
+            <TopSites summary={summary} onSelect={onSelectSite} />
           </CardContent>
         </Card>
         <Card>

@@ -2,7 +2,15 @@ import type { Summary } from "../../lib/aggregate";
 import { fmtDuration, fmtPct } from "../../lib/format";
 import { CATEGORY_COLORS } from "../charts/chart-colors";
 
-export function TopSites({ summary, limit = 8 }: { summary: Summary; limit?: number }) {
+export function TopSites({
+  summary,
+  limit = 8,
+  onSelect,
+}: {
+  summary: Summary;
+  limit?: number;
+  onSelect?: (domain: string) => void;
+}) {
   const top = summary.byDomain.slice(0, limit);
   const max = top[0]?.minutes ?? 1;
   return (
@@ -11,7 +19,17 @@ export function TopSites({ summary, limit = 8 }: { summary: Summary; limit?: num
         <li key={d.domain}>
           <div className="flex items-baseline gap-2 text-sm">
             <span className="text-muted-foreground w-5">{i + 1}.</span>
-            <span className="font-medium">{d.domain}</span>
+            {onSelect ? (
+              <button
+                type="button"
+                onClick={() => onSelect(d.domain)}
+                className="font-medium underline-offset-4 hover:underline"
+              >
+                {d.domain}
+              </button>
+            ) : (
+              <span className="font-medium">{d.domain}</span>
+            )}
             <span className="text-muted-foreground text-xs">{d.category}</span>
             <span className="flex-1" />
             <span>{fmtDuration(d.minutes)}</span>
