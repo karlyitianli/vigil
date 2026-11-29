@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AnnualReport } from "./screens/AnnualReport";
 import { DailyReport } from "./screens/DailyReport";
-import { Dashboard } from "./screens/Dashboard";
 import { DataDebug } from "./screens/DataDebug";
 import { MonthlyReport } from "./screens/MonthlyReport";
 import { QuarterlyReport } from "./screens/QuarterlyReport";
@@ -51,7 +50,6 @@ export default function App() {
       ) : (
         <Tabs defaultValue="day">
           <TabsList aria-label="Report period" className="max-w-full overflow-x-auto [&>*]:flex-none">
-            <TabsTrigger value="dashboard">Today</TabsTrigger>
             <TabsTrigger value="day">Day</TabsTrigger>
             <TabsTrigger value="week">Week</TabsTrigger>
             <TabsTrigger value="month">Month</TabsTrigger>
@@ -60,9 +58,6 @@ export default function App() {
             <TabsTrigger value="data">Data</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="dashboard">
-            <Dashboard onSelectSite={setSite} />
-          </TabsContent>
           <TabsContent value="day">
             <DailyReport onSelectSite={setSite} />
           </TabsContent>

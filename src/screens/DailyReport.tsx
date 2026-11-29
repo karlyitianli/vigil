@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { DATA_END, DATA_START, SESSIONS } from "../data/load";
+import { DATA_END, DATA_START, INTENTIONS, SESSIONS, TODAY } from "../data/load";
 import { bookends, hourlyTotals, inRange, medianDailyTotal, summarize } from "../lib/aggregate";
-import { addDays, formatDay, rangeForDay } from "../lib/dates";
+import { addDays, formatDay, rangeForDay, rangeForWeek } from "../lib/dates";
 import { fmtDelta, fmtDuration } from "../lib/format";
 import { dailyNarrative } from "../lib/narrative";
 import { CategoryDonut } from "../components/charts/CategoryDonut";
 import { SessionTimeline } from "../components/charts/SessionTimeline";
+import { IntentionScorecard } from "../components/report/IntentionScorecard";
 import { PeriodNav } from "../components/report/PeriodNav";
 import { usePeriodKeys } from "../lib/use-period-keys";
 import { Stat } from "../components/report/Stat";
@@ -14,7 +15,7 @@ import { TopSites } from "../components/report/TopSites";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export function DailyReport({ onSelectSite }: { onSelectSite: (domain: string) => void }) {
-  const [date, setDate] = useState("2026-11-29");
+  const [date, setDate] = useState(TODAY);
   const range = rangeForDay(date);
   const daySessions = inRange(SESSIONS, range);
   const summary = summarize(SESSIONS, range);
@@ -72,6 +73,18 @@ export function DailyReport({ onSelectSite }: { onSelectSite: (domain: string) =
         </CardHeader>
         <CardContent>
           <WeekStrip sessions={SESSIONS} date={date} onSelect={setDate} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Intention pace</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <IntentionScorecard intentions={INTENTIONS} sessions={SESSIONS} range={rangeForWeek(date)} today={date} />
+          <p className="text-muted-foreground mt-2 text-xs">
+            Pace for the week containing this day, graded as of this day.
+          </p>
         </CardContent>
       </Card>
 
