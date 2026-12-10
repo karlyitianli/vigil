@@ -1,0 +1,57 @@
+# Vigil — PROJECT_STATUS
+
+Last updated: December 9, 2026 (late evening PT)
+
+Keeping watch over your screen time. A screen-time dashboard designed as a browser
+new-tab experience, built from Karl's Figma frame (file `A4CsGQTAvsSevONxVLFbNj`,
+node `69:7245`). Live at https://karls.design/vigil.
+
+## Stack
+
+- Vite + React + TypeScript, Tailwind v4, shadcn/ui (repo's existing primitives)
+- IBM Plex Sans throughout
+- Vitest (14 passing)
+- Deploy: `main` → GitHub Actions → `gh-pages` → karls.design/vigil
+- Data: generated dataset in `src/data/load.ts` (365 days of sessions), aggregated by `src/lib/aggregate.ts`
+
+## Milestones
+
+1. **Frontend rebuild from the Figma frame.** Replaced the repo's previous screens with
+   the new-tab dashboard: period selector (Today / Week / Month / Quarter / Year),
+   time card, top-sites table (Rank, Website, Category, Time spent, Share) with
+   rows-per-page pagination (10/25/50).
+2. **Typography one-to-one.** IBM Plex Sans matched to the frame: digits 80/600,
+   tab labels 20/500, "Top sites" 18/500, table rows 14, header row 12.
+3. **shadcn/ui alignment.** Rebuilt on the repo's existing shadcn primitives
+   (Tabs, Card, Table, Badge, Button) instead of hand-rolled markup.
+4. **Digit overflow fix.** Digit-pair columns hold the frame's fixed 112px and grow
+   only when 3-digit hours need it; 2-digit views stay pixel-identical. Table rows
+   tightened to the frame's 34px.
+5. **Tab interaction: sliding pill.** Labels are fixed; the active pill background
+   slides under the active tab (200ms ease). Pill sits 24px from neighbor labels
+   (frame specifies 32; tuned per Karl, the design counterpart).
+6. **Favicon.** Solid cobalt `#1F53FF` circle (`public/favicon.svg`).
+7. **Live timer.** Seconds tick up from each period's total from page load; one
+   shared clock across tab switches. Colons pulse on a 1s cycle
+   (`prefers-reduced-motion` respected).
+
+## Tasks
+
+### Done
+- [x] Replace the existing frontend with the Figma frame; deploy to karls.design/vigil
+- [x] IBM Plex Sans, type scale matched one-to-one to the frame
+- [x] Rebuild on shadcn primitives
+- [x] Fix hour digits bleeding into the colon (grow-on-demand columns)
+- [x] Fix tab jumpiness (fixed labels + sliding pill)
+- [x] Tune pill-to-neighbor gap to 24px
+- [x] Cobalt #1F53FF circle favicon
+- [x] Blinking colons + live seconds accrual
+- [x] PROJECT_STATUS.md (this file)
+
+### Open
+- [ ] Design call: >99h periods run wider than the frame's fixed digit columns —
+      shrink the digits vs let columns grow (pending Karl)
+- [ ] Brave extension scaffold: manifest + `chrome_url_overrides.newtab` pointing at
+      this build, loaded unpacked via `brave://extensions`
+- [ ] Real browsing data behind the dashboard (currently a generated dataset)
+- [ ] Dark mode (theme-color metas already cover both schemes; page styles are light-only)
