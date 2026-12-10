@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, ArrowsDownUp } from "@phosphor-icons/react";
+import { ArrowDown, ArrowUp } from "@phosphor-icons/react";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -112,18 +112,18 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
         </colgroup>
         <TableHeader>
           <TableRow className="h-[38px] border-b border-[#E4E4E7] bg-[#FAFAFA] hover:bg-[#FAFAFA]">
-            <SortHead label="Rank" className={`${HEAD_CELL} pl-4`} sortKey="rank" sort={sort} onSort={setSort} />
+            <SortHead label="Rank" className={HEAD_CELL} pad="pl-4" sortKey="rank" sort={sort} onSort={setSort} />
             <SortHead label="Website" className={HEAD_CELL} sortKey="website" sort={sort} onSort={setSort} />
             <SortHead label="Category" className={HEAD_CELL} sortKey="category" sort={sort} onSort={setSort} />
             <SortHead
               label="Time spent"
-              className={`${HEAD_CELL} text-right`}
+              className={HEAD_CELL}
               align="right"
               sortKey="minutes"
               sort={sort}
               onSort={setSort}
             />
-            <SortHead label="Share" className={`${HEAD_CELL} pl-8`} sortKey="share" sort={sort} onSort={setSort} />
+            <SortHead label="Share" className={HEAD_CELL} pad="pl-8" sortKey="share" sort={sort} onSort={setSort} />
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -245,29 +245,30 @@ function fmtDurationShort(minutes: number): string {
 interface SortHeadProps {
   label: string;
   className: string;
+  pad?: string;
   sortKey: SortKey;
   align?: "left" | "right";
   sort: SortState | null;
   onSort: (next: SortState | null) => void;
 }
 
-function SortHead({ label, className, sortKey, align = "left", sort, onSort }: SortHeadProps) {
+function SortHead({ label, className, pad = "", sortKey, align = "left", sort, onSort }: SortHeadProps) {
   const active = sort !== null && sort.key === sortKey;
-  const Icon = active ? (sort.dir === "asc" ? ArrowUp : ArrowDown) : ArrowsDownUp;
+  const Icon = active ? (sort.dir === "asc" ? ArrowUp : ArrowDown) : null;
   return (
     <TableHead className={className}>
       <button
         type="button"
         onClick={() => onSort(nextSort(sort, sortKey))}
         aria-label={`Sort by ${label.toLowerCase()}`}
-        className={`flex w-fit items-center gap-1 ${align === "right" ? "ml-auto" : ""}`}
+        className={`flex h-full w-full cursor-pointer items-center gap-1 hover:bg-[#EEEEF0] ${pad} ${
+          align === "right" ? "justify-end" : ""
+        }`}
       >
         {label}
-        <Icon
-          size={12}
-          className={active ? "text-[#18181B]" : "text-[#18181B]/50"}
-          aria-hidden="true"
-        />
+        {Icon !== null && (
+          <Icon size={12} className="text-[#18181B]" aria-hidden="true" />
+        )}
       </button>
     </TableHead>
   );
