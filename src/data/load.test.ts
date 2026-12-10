@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+
+import { localDayKey, sessionsFromTracker } from "./load";
+
+describe("sessionsFromTracker", () => {
+  it("converts tracker buckets into categorized sessions", () => {
+    const sessions = sessionsFromTracker({
+      "2026-12-10": { "github.com": 3600, "some-unknown.site": 120 },
+      "2026-12-09": { "figma.com": 60 },
+    });
+
+    expect(sessions).toHaveLength(3);
+    const byDomain = new Map(sessions.map((s) => [s.domain, s]));
+    expect(byDomain.get("github.com")).toMatchObject({
+      category: "Work",
+      start: "2026-12-10T00:00:00",
+      minutes: 60,
+    });
+    // Unknown domains fall back to the Other category.
+    expect(byDomain.get("some-unknown.site")?.category).toBe("Other");
+    // Seconds keep sub-minute precision in the minutes field.
+    expect(byDomain.get("some-unknown.site")?.minutes).toBe(2);
+  });
+
+  it("skips malformed days and empty or non-numeric buckets", () => {
+    const sessions = sessionsFromTracker({
+      "not-a-day": { "github.com": 60 },
+      "2026-12-10": { "github.com": 0, "figma.com": "oops" },
+    } as unknown as Record<string, Record<string, number>>);
+
+    expect(sessions).toHaveLength(0);
+  });
+});
+
+describe("localDayKey", () => {
+  it("formats the local calendar day with zero padding", () => {
+    expect(localDayKey(new Date(2026, 11, 10, 23, 59))).toBe("2026-12-10");
+    expect(localDayKey(new Date(2026, 0, 5, 0, 0))).toBe("2026-01-05");
+  });
+});

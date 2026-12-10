@@ -24,13 +24,21 @@ interface Props {
   showDays?: boolean;
   /** Today resets to 00:00:00 once the local day rolls over. */
   resetAtMidnight?: boolean;
+  /** The base minutes already update live (extension tracker); skip the
+      page-load accrual so the clock shows the tracker's true value. */
+  live?: boolean;
 }
 
 function pad(n: number): string {
   return String(n).padStart(2, "0");
 }
 
-export default function TimeCard({ minutes, showDays = false, resetAtMidnight = false }: Props) {
+export default function TimeCard({
+  minutes,
+  showDays = false,
+  resetAtMidnight = false,
+  live = false,
+}: Props) {
   // Accrual anchors to the page load; when the local day flips under a
   // daily-reset period, it re-anchors to that midnight so the clock rolls
   // back to 00:00:00 and starts the new day from zero.
@@ -54,7 +62,7 @@ export default function TimeCard({ minutes, showDays = false, resetAtMidnight = 
 
   const dayFlipped = resetAtMidnight && anchor.day !== LOAD_DAY;
   const baseSeconds = dayFlipped ? 0 : minutes * 60;
-  const totalSeconds = baseSeconds + accruedSeconds;
+  const totalSeconds = baseSeconds + (live ? 0 : accruedSeconds);
 
   const days = showDays ? Math.floor(totalSeconds / 86400) : 0;
   const rest = totalSeconds % 86400;

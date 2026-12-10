@@ -1,9 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import PeriodSelector from "@/components/newtab/PeriodSelector";
 import TimeCard from "@/components/newtab/TimeCard";
 import TopSites from "@/components/newtab/TopSites";
-import { SESSIONS, TODAY } from "@/data/load";
+import { loadDataset, readTrackedMinutes, type Dataset } from "@/data/load";
 import { summarize } from "@/lib/aggregate";
 import {
   rangeForDay,
@@ -15,33 +15,94 @@ import {
 
 export type PeriodId = "today" | "week" | "month" | "quarter" | "year";
 
-const PERIODS: { id: PeriodId; label: string; range: { start: string; end: string } }[] = [
-  { id: "today", label: "Today", range: rangeForDay(TODAY) },
-  { id: "week", label: "Week", range: rangeForWeek(TODAY) },
-  { id: "month", label: "Month", range: rangeForMonth(TODAY) },
-  { id: "quarter", label: "Quarter", range: rangeForQuarter(TODAY) },
-  { id: "year", label: "Year", range: rangeForYear(TODAY) },
-];
-
 export default function App() {
+  const [data, setData] = useState<Dataset | null>(null);
   const [period, setPeriod] = useState<PeriodId>("today");
-  const active = PERIODS.find((p) => p.id === period) ?? PERIODS[0];
-  const summary = useMemo(() => summarize(SESSIONS, active.range), [active]);
+
+  // One read at startup picks the data source: the extension serves the
+  // tracker's real sessions, the web keeps the sample fixtures.
+  useEffect(() => {
+    let alive = true;
+    loadDataset().then((loaded) => {
+      if (alive) setData(loaded);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const today = data?.today ?? null;
+  const periods = useMemo(() => {
+    if (!today) return null;
+    return [
+      { id: "today" as const, label: "Today", range: rangeForDay(today) },
+      { id: "week" as const, label: "Week", range: rangeForWeek(today) },
+      { id: "month" as const, label: "Month", range: rangeForMonth(today) },
+      {
+        id: "quarter" as const,
+        label: "Quarter",
+        range: rangeForQuarter(today),
+      },
+      { id: "year" as const, label: "Year", range: rangeForYear(today) },
+    ];
+  }, [today]);
+
+  const active = periods?.find((p) => p.id === period) ?? periods?.[0] ?? null;
+  const summary = useMemo(
+    () => (data && active ? summarize(data.sessions, active.range) : null),
+    [data, active],
+  );
+
+  // In the extension the Today clock reads the tracker's live total: it
+  // grows while other tabs are in focus and holds the true value while the
+  // dashboard itself is focused (the tracker does not count the dashboard).
+  const isExtension = data?.source === "extension";
+  const [liveMinutes, setLiveMinutes] = useState<number | null>(null);
+  useEffect(() => {
+    if (!isExtension || !today) {
+      setLiveMinutes(null);
+      return;
+    }
+    let alive = true;
+    const poll = () => {
+      readTrackedMinutes(today).then((minutes) => {
+        if (alive && minutes !== null) setLiveMinutes(minutes);
+      });
+    };
+    poll();
+    const id = window.setInterval(poll, 1000);
+    return () => {
+      alive = false;
+      window.clearInterval(id);
+    };
+  }, [isExtension, today]);
+
+  if (!data || !active || !summary) {
+    return <main className="min-h-screen bg-white" />;
+  }
+
+  const minutes =
+    isExtension && period === "today" && liveMinutes !== null
+      ? liveMinutes
+      : summary.totalMinutes;
 
   return (
     <main className="min-h-screen bg-white text-[#18181B]">
       <div className="mx-auto flex w-full max-w-[1024px] flex-col gap-6 px-5 pb-5 pt-14">
         <PeriodSelector
-          periods={PERIODS.map(({ id, label }) => ({ id, label }))}
+          periods={periods!.map(({ id, label }) => ({ id, label }))}
           value={period}
           onChange={(id: string) => setPeriod(id as PeriodId)}
         />
         <TimeCard
-          minutes={summary.totalMinutes}
+          minutes={minutes}
           showDays={period !== "today"}
           resetAtMidnight={period === "today"}
+          live={isExtension && period === "today"}
         />
-        <h2 className="text-[18px] font-medium leading-[18px] text-[#1A1A1A]">Top sites</h2>
+        <h2 className="text-[18px] font-medium leading-[18px] text-[#1A1A1A]">
+          Top sites
+        </h2>
         <TopSites rollups={summary.byDomain} />
       </div>
     </main>

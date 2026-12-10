@@ -6,6 +6,7 @@
 // extension's storage, behind the same Session shape.
 
 import type { Intention, Session } from "../lib/aggregate";
+import type { DateKey } from "../lib/dates";
 import domainsJson from "./domains.json";
 import intentionsJson from "./intentions.json";
 import s202512 from "./sessions-2025-12.json";
@@ -45,3 +46,95 @@ export const DATA_END = "2026-11-30";
 
 /** The prototype's "today": the last day in the dataset. */
 export const TODAY = DATA_END;
+
+export interface Dataset {
+  sessions: Session[];
+  today: DateKey;
+  source: "extension" | "fixtures";
+}
+
+/** Local calendar day key, matching the tracker's storage buckets. */
+export function localDayKey(d: Date): DateKey {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+/** Tracker buckets -> Session rows, categorized via the domains map. */
+export function sessionsFromTracker(
+  tracker: Record<string, Record<string, number>>,
+): Session[] {
+  const categoryOf = new Map(DOMAINS.map((d) => [d.domain, d.category]));
+  const sessions: Session[] = [];
+  for (const [day, domains] of Object.entries(tracker)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) continue;
+    for (const [domain, seconds] of Object.entries(domains)) {
+      if (typeof seconds !== "number" || !(seconds > 0)) continue;
+      sessions.push({
+        domain,
+        category: categoryOf.get(domain) ?? "Other",
+        start: `${day}T00:00:00`,
+        minutes: seconds / 60,
+      });
+    }
+  }
+  return sessions;
+}
+
+type TrackerStorage = {
+  chrome?: {
+    storage?: {
+      local?: { get: (key: string) => Promise<{ tracker?: unknown }> };
+    };
+  };
+};
+
+function trackerStorage() {
+  return (globalThis as TrackerStorage).chrome?.storage?.local;
+}
+
+/**
+ * In the extension, serve the tracker's real data; on the web, the fixtures.
+ * The tracker keys time by the day it happened, so "today" is the device's
+ * local day rather than the dataset's last day. Empty extension data renders
+ * the honest empty state rather than sample numbers.
+ */
+export async function loadDataset(): Promise<Dataset> {
+  const storage = trackerStorage();
+  if (storage) {
+    try {
+      const { tracker } = await storage.get("tracker");
+      if (tracker && typeof tracker === "object") {
+        return {
+          sessions: sessionsFromTracker(
+            tracker as Record<string, Record<string, number>>,
+          ),
+          today: localDayKey(new Date()),
+          source: "extension",
+        };
+      }
+    } catch {
+      // Storage read failed (built page opened outside the extension):
+      // fall through to the fixtures.
+    }
+  }
+  return { sessions: SESSIONS, today: TODAY, source: "fixtures" };
+}
+
+/** Minutes tracked so far for a local day, or null outside the extension. */
+export async function readTrackedMinutes(day: DateKey): Promise<number | null> {
+  const storage = trackerStorage();
+  if (!storage) return null;
+  try {
+    const { tracker } = await storage.get("tracker");
+    const domains =
+      (tracker as Record<string, Record<string, number>> | undefined)?.[day];
+    if (!domains) return 0;
+    const seconds = Object.values(domains).reduce(
+      (sum, value) => sum + (typeof value === "number" ? value : 0),
+      0,
+    );
+    return seconds / 60;
+  } catch {
+    return null;
+  }
+}

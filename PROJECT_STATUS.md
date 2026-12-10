@@ -74,6 +74,21 @@ node `69:7245`). Live at https://karls.design/vigil.
       resources, so the new-tab page silently fell back to system-ui.
       Bundled woff2 files render identically in the web app and the extension,
       offline included.
+- [x] Background tracker (MV3 service worker, public/background.js): records
+      seconds per domain per local day in chrome.storage.local under
+      "tracker". Tab switches, URL changes, window focus, and idle state
+      (60s threshold; locked also pauses) close and re-open the session;
+      time crossing local midnight splits into the day it happened in; a
+      1-minute alarm bounds loss if the worker is suspended. Manifest gains
+      tabs/idle/storage permissions. Only http/https counts: chrome:// pages
+      and Vigil's own new tab never accrue.
+- [x] Data seam (load.ts): loadDataset() serves the tracker's real sessions
+      in the extension (categories via the domains map, "Other" fallback)
+      and the sample fixtures on the web; "today" is the device's local day
+      in the extension, so periods key off real dates. The Today clock reads
+      the tracker's live total every second and skips page-load accrual, so
+      the number is the tracker's truth rather than dashboard dwell time.
+      Empty data renders the existing empty state.
 - [x] Chrome MV3 extension shell for testing in Brave: root manifest.json
       (new-tab override), `npm run build:extension` -> dist-extension/ with
       relative paths; README "Test as an extension in Brave" section with
@@ -87,5 +102,5 @@ node `69:7245`). Live at https://karls.design/vigil.
 ### Open
 - [ ] Design call: >99h periods run wider than the frame's fixed digit columns —
       shrink the digits vs let columns grow (pending Karl)
-- [ ] Real browsing data behind the dashboard (currently a generated dataset)
+- [ ] Historical backfill for the tracker (it records from install forward; no history before that)
 - [ ] Dark mode (theme-color metas already cover both schemes; page styles are light-only)
