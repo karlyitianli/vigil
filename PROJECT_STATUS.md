@@ -123,6 +123,15 @@ node `69:7245`). Live at https://karls.design/vigil.
       gitignored tmp-view/.
 - [x] README: added the karls.design/vigil sample-data preview line to the
       install section (install steps for a friend were already documented).
+- [x] Gust interaction ported from Karl's blue-gust.html: a flame-wrap
+      wrapper takes a pointer-driven shiver (layered-sine tip jitter, a
+      slight scaleY duck, halo flare via filter brightness) whose strength
+      follows proximity and pointer speed and eases back on leave; a tap
+      on the flame gives one sharp gust. Motion keyframes updated to the
+      file's versions: uneven 4.7s height breathing, jittered 6s sway,
+      new 3.1s brightness flicker, halo now breathes over 4s instead of
+      strobing. Skipped entirely under prefers-reduced-motion. Scale-
+      compensated rim/melt-pool weights kept.
 - [x] Candle detail weights scale-compensated: at the 80px downscale the
       2px top rim and soft melt pool fell below a pixel, so the top read
       soft instead of flat. Rim bumped to 10px #CFCFD4, top ellipse edge
