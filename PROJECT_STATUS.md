@@ -148,8 +148,9 @@ node `69:7245`). Live at https://karls.design/vigil.
       and dropped.
 - [x] Extension icon: manifest.json had no icons key, so brave://extensions
       showed the generic letter tile. Added icon-16/32/48/128.png in public/
-      (resized from the flame favicon) and the icons block in manifest.json;
-      the new-tab page and card now show the flame.
+      (resized from the flame favicon) and the icons block in manifest.json
+      (the first push missed the manifest edit; this commit adds it); the
+      new-tab page and card now show the flame.
 - [x] Favicon is Karl's blue flame mark: 512px favicon.png plus a 180px
       apple-touch-icon in public/, the old favicon.svg removed. index.html
       links both (relative ./ paths, so the web build under /vigil/ and the
