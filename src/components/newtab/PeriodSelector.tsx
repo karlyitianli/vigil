@@ -40,7 +40,7 @@ export default function PeriodSelector({ periods, value, onChange }: Props) {
 
   return (
     <Tabs value={value} onValueChange={onChange}>
-      <TabsList ref={listRef} className="relative h-auto w-full justify-center gap-0 rounded-none bg-transparent p-0">
+      <TabsList ref={listRef} className="relative h-auto w-full justify-center gap-2 rounded-none bg-transparent p-0">
         <span
           aria-hidden="true"
           className="absolute left-0 top-0 h-11 rounded-full bg-[#1A1A1A]/10"
