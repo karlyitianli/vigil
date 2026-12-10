@@ -62,7 +62,10 @@ export default function TimeCard({
 
   const dayFlipped = resetAtMidnight && anchor.day !== LOAD_DAY;
   const baseSeconds = dayFlipped ? 0 : minutes * 60;
-  const totalSeconds = baseSeconds + (live ? 0 : accruedSeconds);
+  // Tracker minutes carry sub-second precision (seconds / 60); floor once
+  // here so every segment renders a whole number instead of 44.57 or a
+  // float artifact like 15.700000000000003 overflowing the card.
+  const totalSeconds = Math.floor(baseSeconds + (live ? 0 : accruedSeconds));
 
   const days = showDays ? Math.floor(totalSeconds / 86400) : 0;
   const rest = totalSeconds % 86400;
