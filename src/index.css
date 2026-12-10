@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* IBM Plex Sans is the design font; the system stack is only a fallback.
+   Declared at the Tailwind theme level so the html preflight rule and any
+   font-sans utility resolve to Plex first, matching the body rule below. */
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 :root {

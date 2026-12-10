@@ -105,6 +105,12 @@ node `69:7245`). Live at https://karls.design/vigil.
       Share-of-time columns, keeping Rank / Website / Time spent, and the
       period tabs and timer digits shrink so nothing overflows at 390px;
       the rows-per-page control hides on phones (page count + arrows stay)
+- [x] IBM Plex Sans promoted to the primary font at the Tailwind theme
+      level: --font-sans was still the system stack, so the html preflight
+      rule and any font-sans utility resolved to system fonts even though
+      the body rule carried Plex. The theme variable is now
+      "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif, so Plex is
+      primary and the system stack is only a fallback everywhere.
 - [x] Whole-second clock: the tracker hands the dashboard fractional minutes
       (seconds / 60), which TimeCard split into segments without flooring, so
       Today rendered 44.57 and could render a float artifact
