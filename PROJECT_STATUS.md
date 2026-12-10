@@ -36,7 +36,10 @@ node `69:7245`). Live at https://karls.design/vigil.
    applies the column's natural direction (numbers big-to-small, words a-to-z), then
    toggles, then back to default. Rank shows each site's true rank; pagination resets
    on sort; the share bar scale stays anchored to the busiest site.
-8. **Live timer.** Seconds tick up from each period's total from page load; one
+8. **Row hover.** Hovering a row tints it `#EEEEF0`; hovering the website cell
+   underlines the domain with a dotted gray (`#A1A1AA`, 2px) underline and shows the
+   pointer cursor, per frame "Vigil / 02 · Domain hover".
+9. **Live timer.** Seconds tick up from each period's total from page load; one
    shared clock across tab switches. Colons pulse on a 1s cycle
    (`prefers-reduced-motion` respected).
 
@@ -52,6 +55,7 @@ node `69:7245`). Live at https://karls.design/vigil.
 - [x] Cobalt #1F53FF circle favicon
 - [x] Blinking colons + live seconds accrual
 - [x] Sortable column headers (Phosphor sort icons)
+- [x] Row hover: row tint + dotted underline on the website cell
 - [x] PROJECT_STATUS.md (this file)
 
 ### Open

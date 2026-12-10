@@ -130,13 +130,13 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
           {visible.map((row) => (
             <TableRow
               key={row.domain}
-              className="h-[34px] border-b border-[#E4E4E7] hover:bg-transparent"
+              className="group h-[34px] border-b border-[#E4E4E7] hover:bg-[#EEEEF0]"
             >
               <TableCell className={`${BODY_CELL} pl-4`}>{row.rank + 1}</TableCell>
-              <TableCell className="px-0 py-0">
+              <TableCell className="group/cell cursor-pointer px-0 py-0">
                 <span className="flex items-center gap-2">
                   <Favicon domain={row.domain} />
-                  <span className="truncate text-[14px] font-medium leading-5 text-[#18181B]">
+                  <span className="truncate text-[14px] font-medium leading-5 text-[#18181B] group-hover/cell:underline group-hover/cell:decoration-2 group-hover/cell:decoration-dotted group-hover/cell:decoration-[#A1A1AA] group-hover/cell:underline-offset-2">
                     {row.domain}
                   </span>
                 </span>
