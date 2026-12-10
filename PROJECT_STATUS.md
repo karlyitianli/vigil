@@ -118,6 +118,10 @@ node `69:7245`). Live at https://karls.design/vigil.
       all hardcoded light utilities moved onto the shadcn tokens, .dark
       pinned in main.tsx (no OS sniffing), theme-color meta set to #111114.
       Light :root tokens kept for the future toggle.
+- [x] Candle pseudo-element fix: the ported CSS set position:absolute but
+      not content:"" on the ::before/::after rules (the original demo got it
+      from a wildcard), so the top ellipse, melt-pool shadow, flame glow
+      ring and glow core never rendered. content:"" added to all four.
 - [x] Animated candle component above the tabs (Karl's candle pen: white
       wax, blue flame), CSS in index.css under the .vigil-candle prefix,
       scaled to an 80px slot with a bottom-anchored transform, animations
