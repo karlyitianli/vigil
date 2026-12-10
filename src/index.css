@@ -99,7 +99,7 @@
   }
 }
 
-/* Timer colons pulse once per second, synced with the live seconds tick. */
+/* Timer colons blink once per second (hard on/off), synced with the live seconds tick. */
 @keyframes colon-blink {
   0%,
   100% {
@@ -111,7 +111,7 @@
 }
 
 .colon-blink {
-  animation: colon-blink 1s ease-in-out infinite;
+  animation: colon-blink 1s steps(1, end) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

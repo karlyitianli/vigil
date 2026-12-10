@@ -58,7 +58,7 @@ export default function PeriodSelector({ periods, value, onChange }: Props) {
           <TabsTrigger
             key={p.id}
             value={p.id}
-            className="relative h-11 flex-none rounded-full border-0 bg-transparent px-4 py-0 text-[20px] font-medium leading-7 text-[#1A1A1A]/20 shadow-none hover:text-[#1A1A1A]/40 data-[state=active]:bg-transparent data-[state=active]:text-[#1A1A1A] data-[state=active]:shadow-none"
+            className="relative h-11 flex-none rounded-full border-0 bg-transparent px-4 py-0 text-[20px] font-medium leading-7 text-[#1A1A1A]/20 shadow-none transition-colors duration-150 hover:bg-[#1A1A1A]/10 hover:text-[#1A1A1A] data-[state=active]:bg-transparent data-[state=active]:text-[#1A1A1A] data-[state=active]:shadow-none"
           >
             {p.label}
           </TabsTrigger>
