@@ -20,7 +20,6 @@ interface Props {
 export default function PeriodSelector({ periods, value, onChange }: Props) {
   const listRef = useRef<HTMLDivElement>(null);
   const [pill, setPill] = useState<{ left: number; width: number } | null>(null);
-  const measured = useRef(false);
 
   const measure = () => {
     const list = listRef.current;
@@ -30,7 +29,6 @@ export default function PeriodSelector({ periods, value, onChange }: Props) {
     );
     if (!active) return;
     setPill({ left: active.offsetLeft, width: active.offsetWidth });
-    measured.current = true;
   };
 
   useLayoutEffect(measure, [value, periods]);
@@ -45,15 +43,13 @@ export default function PeriodSelector({ periods, value, onChange }: Props) {
       <TabsList ref={listRef} className="relative h-auto w-full justify-center gap-0 rounded-none bg-transparent p-0">
         <span
           aria-hidden="true"
-          className="absolute top-0 h-11 rounded-full bg-[#1A1A1A]/10"
+          className="absolute left-0 top-0 h-11 rounded-full bg-[#1A1A1A]/10"
           style={
             pill
               ? {
                   width: pill.width,
                   transform: `translateX(${pill.left}px)`,
-                  transition: measured.current
-                    ? "transform 200ms ease, width 200ms ease"
-                    : undefined,
+                  transition: "transform 200ms ease, width 200ms ease",
                 }
               : { display: "none" }
           }
