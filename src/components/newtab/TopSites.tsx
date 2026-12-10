@@ -22,7 +22,7 @@ const ROWS_PER_PAGE_OPTIONS = [10, 25, 50];
 const TOP_BAR_FILL_PCT = 61.27;
 
 const HEAD_CELL = "h-[38px] px-0 text-[12px] font-medium leading-4 text-[#18181B]";
-const BODY_CELL = "px-0 text-[14px] font-normal leading-5 text-[#18181B]";
+const BODY_CELL = "px-0 py-0 text-[14px] font-normal leading-5 text-[#18181B]";
 
 export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
   const [rowsPerPage, setRowsPerPage] = useState(10);
