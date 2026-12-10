@@ -28,7 +28,7 @@ export default function TimeCard({ minutes }: Props) {
 
 function Segment({ value, label }: { value: string; label: string }) {
   return (
-    <div className="flex w-[112px] flex-col items-center gap-[2px]">
+    <div className="flex min-w-[112px] flex-col items-center gap-[2px]">
       <span className="text-[80px] font-semibold leading-[97px] text-[#1A1A1A]">{value}</span>
       <span className="text-[13px] font-medium uppercase leading-[18px] tracking-[1.5px] text-[#1A1A1A]/50">
         {label}
