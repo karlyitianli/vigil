@@ -1,4 +1,9 @@
+import { useEffect, useState } from "react";
+
 import { Card, CardContent } from "@/components/ui/card";
+
+/** Captured once per page load so accrued time stays continuous across period switches. */
+const PAGE_LOAD_MS = Date.now();
 
 interface Props {
   /** Total tracked minutes for the period. */
@@ -10,8 +15,21 @@ function pad(n: number): string {
 }
 
 export default function TimeCard({ minutes }: Props) {
-  const hours = Math.floor(minutes / 60);
-  const mins = minutes % 60;
+  const [accruedSeconds, setAccruedSeconds] = useState(() =>
+    Math.floor((Date.now() - PAGE_LOAD_MS) / 1000)
+  );
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setAccruedSeconds(Math.floor((Date.now() - PAGE_LOAD_MS) / 1000));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const totalSeconds = minutes * 60 + accruedSeconds;
+  const hours = Math.floor(totalSeconds / 3600);
+  const mins = Math.floor((totalSeconds % 3600) / 60);
+  const secs = totalSeconds % 60;
 
   return (
     <Card className="rounded-lg border-[#E4E4E7] bg-[#FAFAFA] py-6 shadow-none">
@@ -20,7 +38,7 @@ export default function TimeCard({ minutes }: Props) {
         <Colon />
         <Segment value={pad(mins)} label="Minutes" />
         <Colon />
-        <Segment value="00" label="Seconds" />
+        <Segment value={pad(secs)} label="Seconds" />
       </CardContent>
     </Card>
   );
@@ -39,7 +57,10 @@ function Segment({ value, label }: { value: string; label: string }) {
 
 function Colon() {
   return (
-    <span className="w-[31px] text-center text-[80px] font-normal leading-[97px] text-[#1A1A1A]" aria-hidden="true">
+    <span
+      className="colon-blink w-[31px] text-center text-[80px] font-normal leading-[97px] text-[#1A1A1A]"
+      aria-hidden="true"
+    >
       :
     </span>
   );

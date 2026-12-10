@@ -98,3 +98,24 @@
     -webkit-font-smoothing: antialiased;
   }
 }
+
+/* Timer colons pulse once per second, synced with the live seconds tick. */
+@keyframes colon-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.15;
+  }
+}
+
+.colon-blink {
+  animation: colon-blink 1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .colon-blink {
+    animation: none;
+  }
+}
