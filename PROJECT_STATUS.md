@@ -118,6 +118,9 @@ node `69:7245`). Live at https://karls.design/vigil.
       all hardcoded light utilities moved onto the shadcn tokens, .dark
       pinned in main.tsx (no OS sniffing), theme-color meta set to #111114.
       Light :root tokens kept for the future toggle.
+- [x] Repo hygiene: the candle zoom screenshot used for visual verification
+      was accidentally committed with the README change; removed it and
+      gitignored tmp-view/.
 - [x] README: added the karls.design/vigil sample-data preview line to the
       install section (install steps for a friend were already documented).
 - [x] Candle detail weights scale-compensated: at the 80px downscale the
