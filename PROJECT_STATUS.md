@@ -146,6 +146,10 @@ node `69:7245`). Live at https://karls.design/vigil.
       find the user idle or locked drop the session rather than credit time we
       cannot vouch for; sessions older than 2 minutes (laptop sleep) are stale
       and dropped.
+- [x] Favicon is Karl's blue flame mark: 512px favicon.png plus a 180px
+      apple-touch-icon in public/, the old favicon.svg removed. index.html
+      links both (relative ./ paths, so the web build under /vigil/ and the
+      extension new tab both resolve); extension manifest icons unchanged.
 - [x] dist-extension removed from git and gitignored: it is build output, and
       committed hashes kept colliding with local builds on pull (checkout +
       clean of the folder fixes any clone stuck on the old conflict). Clone
