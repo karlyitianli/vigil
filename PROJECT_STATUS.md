@@ -56,6 +56,9 @@ node `69:7245`). Live at https://karls.design/vigil.
 - [x] Blinking colons + live seconds accrual
 - [x] Sortable column headers (Phosphor sort icons)
 - [x] Row hover: row tint + dotted underline on the website cell
+- [x] Header sort v2: no default icon, full-cell hover fill (#EEEEF0), full-width click target
+- [x] Cell padding pass: 16px insets on Rank/Website/Category/Time spent; Share column
+      content now sums to exactly its 220px width (was overflowing 16px, pressing the edge)
 - [x] PROJECT_STATUS.md (this file)
 
 ### Open

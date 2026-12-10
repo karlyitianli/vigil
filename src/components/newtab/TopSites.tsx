@@ -113,17 +113,18 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
         <TableHeader>
           <TableRow className="h-[38px] border-b border-[#E4E4E7] bg-[#FAFAFA] hover:bg-[#FAFAFA]">
             <SortHead label="Rank" className={HEAD_CELL} pad="pl-4" sortKey="rank" sort={sort} onSort={setSort} />
-            <SortHead label="Website" className={HEAD_CELL} sortKey="website" sort={sort} onSort={setSort} />
-            <SortHead label="Category" className={HEAD_CELL} sortKey="category" sort={sort} onSort={setSort} />
+            <SortHead label="Website" className={HEAD_CELL} pad="pl-4" sortKey="website" sort={sort} onSort={setSort} />
+            <SortHead label="Category" className={HEAD_CELL} pad="pl-4" sortKey="category" sort={sort} onSort={setSort} />
             <SortHead
               label="Time spent"
               className={HEAD_CELL}
+              pad="pr-4"
               align="right"
               sortKey="minutes"
               sort={sort}
               onSort={setSort}
             />
-            <SortHead label="Share" className={HEAD_CELL} pad="pl-8" sortKey="share" sort={sort} onSort={setSort} />
+            <SortHead label="Share" className={HEAD_CELL} pad="pl-4" sortKey="share" sort={sort} onSort={setSort} />
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -133,7 +134,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
               className="group h-[34px] border-b border-[#E4E4E7] hover:bg-[#EEEEF0]"
             >
               <TableCell className={`${BODY_CELL} pl-4`}>{row.rank + 1}</TableCell>
-              <TableCell className="group/cell cursor-pointer px-0 py-0">
+              <TableCell className="group/cell cursor-pointer px-0 py-0 pl-4">
                 <span className="flex items-center gap-2">
                   <Favicon domain={row.domain} />
                   <span className="truncate text-[14px] font-medium leading-5 text-[#18181B] group-hover/cell:underline group-hover/cell:decoration-2 group-hover/cell:decoration-dotted group-hover/cell:decoration-[#A1A1AA] group-hover/cell:underline-offset-2">
@@ -141,16 +142,16 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
                   </span>
                 </span>
               </TableCell>
-              <TableCell className="px-0 py-0">
+              <TableCell className="px-0 py-0 pl-4">
                 <Badge className="h-[22px] rounded-md border-0 bg-[#F4F4F5] px-2 py-0 text-[12px] font-medium leading-4 text-[#18181B]">
                   {row.category}
                 </Badge>
               </TableCell>
-              <TableCell className={`${BODY_CELL} text-right`}>
+              <TableCell className={`${BODY_CELL} text-right pr-4`}>
                 {fmtDurationShort(row.minutes)}
               </TableCell>
               <TableCell className="px-0 py-0 pr-4">
-                <span className="flex items-center gap-3 pl-8">
+                <span className="flex items-center gap-3 pl-4">
                   <span className="h-1.5 w-32 shrink-0 overflow-hidden rounded-[3px] bg-[#F4F4F5]">
                     <span
                       className="block h-full rounded-[3px] bg-[#233E96]"
