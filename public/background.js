@@ -13,9 +13,16 @@
 
 const IDLE_SECONDS = 60;
 const ALARM_NAME = "vigil-flush";
+// Separate key so the dashboard's "tracker" reads stay untouched.
+const SESSION_KEY = "activeSession";
+// A persisted session older than this is stale (laptop sleep, a missed
+// cycle) and gets dropped rather than credited.
+const SESSION_MAX_AGE_MS = 120_000;
 
-// In-memory state. A suspended service worker loses it; the alarm below
-// bounds that loss to under a minute of unrecorded time.
+// In-memory state. A suspended service worker loses it, so every armed
+// session is mirrored to storage: a later wake adopts the persisted one
+// and closes it, which keeps time parked on a single site from being
+// lost between alarm wakes.
 let active = null; // { domain, startedAt } for the tab accruing right now
 
 function localDayKey(ms) {
@@ -80,9 +87,26 @@ async function accrueAndClose(now) {
 
 // Start accruing the currently focused tab, if the user is active.
 async function arm() {
-  if (!(await userIsActive())) return;
+  if (!(await userIsActive())) {
+    active = null;
+    await persistSession();
+    return;
+  }
   const domain = await activeTabDomain();
-  if (domain) active = { domain, startedAt: Date.now() };
+  if (domain) {
+    active = { domain, startedAt: Date.now() };
+  } else {
+    active = null;
+  }
+  await persistSession();
+}
+
+async function persistSession() {
+  if (active) {
+    await chrome.storage.local.set({ [SESSION_KEY]: active });
+  } else {
+    await chrome.storage.local.remove(SESSION_KEY);
+  }
 }
 
 // Ask Chrome for the live idle state at every wake instead of trusting an
@@ -97,7 +121,27 @@ async function userIsActive() {
   }
 }
 
-async function restart() {
+async function restart(idleTransition = false) {
+  if (!(await userIsActive()) && !idleTransition) {
+    // Woke up idle or locked (an alarm after a suspension, say): time we
+    // cannot vouch for stays uncounted, so drop the persisted session.
+    active = null;
+    await persistSession();
+    return;
+  }
+  if (!active) {
+    // The worker was suspended and lost the in-memory session; adopt the
+    // persisted one so the parked minutes since it started still land.
+    const store = await chrome.storage.local.get(SESSION_KEY);
+    const saved = store[SESSION_KEY];
+    if (
+      saved?.domain &&
+      saved?.startedAt &&
+      Date.now() - saved.startedAt < SESSION_MAX_AGE_MS
+    ) {
+      active = saved;
+    }
+  }
   await accrueAndClose(Date.now());
   await arm();
 }
@@ -110,7 +154,7 @@ function setUp() {
 chrome.runtime.onInstalled.addListener(setUp);
 chrome.runtime.onStartup.addListener(setUp);
 
-chrome.idle.onStateChanged.addListener(() => restart());
+chrome.idle.onStateChanged.addListener(() => restart(true));
 
 chrome.tabs.onActivated.addListener(restart);
 chrome.tabs.onUpdated.addListener((_tabId, changeInfo) => {

@@ -1,6 +1,6 @@
 # Vigil — PROJECT_STATUS
 
-Last updated: December 10, 2026 (morning PT)
+Last updated: December 10, 2026 (afternoon PT)
 
 Keeping watch over your screen time. A screen-time dashboard designed as a browser
 new-tab experience, built from Karl's Figma frame (file `A4CsGQTAvsSevONxVLFbNj`,
@@ -10,7 +10,7 @@ node `69:7245`). Live at https://karls.design/vigil.
 
 - Vite + React + TypeScript, Tailwind v4, shadcn/ui (repo's existing primitives)
 - IBM Plex Sans throughout
-- Vitest (14 passing)
+- Vitest (17 passing)
 - Deploy: `main` → GitHub Actions → `gh-pages` → karls.design/vigil
 - Data: generated dataset in `src/data/load.ts` (365 days of sessions), aggregated by `src/lib/aggregate.ts`
 
@@ -130,6 +130,22 @@ node `69:7245`). Live at https://karls.design/vigil.
       the in-memory flag is gone.
 - [x] Manifest description updated to "Helping you stay watchful of your
       internet time." (Karl's wording)
+- [x] Today clock ticks again: the Today card read only the tracker's stored
+      minutes, which change only when the service worker flushes, so its seconds
+      stood still while the Week/Month/Quarter/Year cards ticked off a local
+      page-load stopwatch. The live clock now accrues locally, anchored to the
+      timestamp of each changed tracker read (no double-counting), and only
+      while the dashboard tab does not have focus, matching the tracker's rule
+      that Vigil's own new tab never counts. Wall-clock deltas (not tick
+      counts) keep throttled background tabs accurate.
+- [x] Parked-time fix in the tracker: the armed session lived only in service
+      worker memory, so while the user stayed on one site the suspended worker
+      lost it at every wake and the alarm re-armed from zero, recording almost
+      nothing. The armed session is now mirrored to chrome.storage
+      (activeSession); a wake adopts it, closes it, and re-arms. Wakes that
+      find the user idle or locked drop the session rather than credit time we
+      cannot vouch for; sessions older than 2 minutes (laptop sleep) are stale
+      and dropped.
 - [x] dist-extension removed from git and gitignored: it is build output, and
       committed hashes kept colliding with local builds on pull (checkout +
       clean of the folder fixes any clone stuck on the old conflict). Clone

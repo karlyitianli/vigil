@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -24,9 +24,14 @@ interface Props {
   showDays?: boolean;
   /** Today resets to 00:00:00 once the local day rolls over. */
   resetAtMidnight?: boolean;
-  /** The base minutes already update live (extension tracker); skip the
-      page-load accrual so the clock shows the tracker's true value. */
+  /** The base minutes already update live (extension tracker); accrue
+      locally from `asOfMs` while the dashboard is not the focused tab
+      (the tracker never counts the dashboard itself, so the clock holds
+      while it has focus and ticks while you are elsewhere). */
   live?: boolean;
+  /** Timestamp of the tracker read behind `minutes`. The live clock
+      accrues locally from it; the next changed read re-anchors. */
+  asOfMs?: number;
 }
 
 function pad(n: number): string {
@@ -38,34 +43,72 @@ export default function TimeCard({
   showDays = false,
   resetAtMidnight = false,
   live = false,
+  asOfMs,
 }: Props) {
   // Accrual anchors to the page load; when the local day flips under a
   // daily-reset period, it re-anchors to that midnight so the clock rolls
   // back to 00:00:00 and starts the new day from zero.
   const [anchor, setAnchor] = useState(() => ({ day: LOAD_DAY, ms: PAGE_LOAD_MS }));
-  const [accruedSeconds, setAccruedSeconds] = useState(0);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  // Seconds earned locally since the last tracker read, counted only while
+  // the dashboard tab does not have focus: while it is focused the tracker
+  // accrues nothing (its own new tab is excluded), so the clock holds.
+  const [earnedSeconds, setEarnedSeconds] = useState(0);
+  const focusedRef = useRef(true);
+  const lastTickRef = useRef(Date.now());
+
+  useEffect(() => {
+    const sync = () => {
+      focusedRef.current = document.hasFocus();
+    };
+    sync();
+    window.addEventListener("focus", sync);
+    window.addEventListener("blur", sync);
+    return () => {
+      window.removeEventListener("focus", sync);
+      window.removeEventListener("blur", sync);
+    };
+  }, []);
+
+  // A changed tracker read absorbs the locally accrued time; start over.
+  useEffect(() => {
+    setEarnedSeconds(0);
+    lastTickRef.current = Date.now();
+  }, [asOfMs]);
 
   useEffect(() => {
     const id = window.setInterval(() => {
-      const now = new Date();
+      const now = Date.now();
       if (resetAtMidnight) {
-        const day = localDayKey(now);
+        const day = localDayKey(new Date(now));
         if (day !== anchor.day) {
-          setAnchor({ day, ms: localMidnightMs(now) });
+          setAnchor({ day, ms: localMidnightMs(new Date(now)) });
+          setEarnedSeconds(0);
+          lastTickRef.current = now;
           return;
         }
       }
-      setAccruedSeconds(Math.floor((now.getTime() - anchor.ms) / 1000));
+      // Wall-clock delta, not tick count: a throttled background tab still
+      // earns the full elapsed span on its next wake.
+      const delta = Math.max(0, Math.floor((now - lastTickRef.current) / 1000));
+      lastTickRef.current = now;
+      if (live && !focusedRef.current && delta > 0) {
+        setEarnedSeconds((seconds) => seconds + delta);
+      }
+      setNowMs(now);
     }, 1000);
     return () => window.clearInterval(id);
-  }, [anchor, resetAtMidnight]);
+  }, [anchor, resetAtMidnight, live]);
 
   const dayFlipped = resetAtMidnight && anchor.day !== LOAD_DAY;
   const baseSeconds = dayFlipped ? 0 : minutes * 60;
+  const elapsedSeconds = Math.floor((nowMs - anchor.ms) / 1000);
   // Tracker minutes carry sub-second precision (seconds / 60); floor once
   // here so every segment renders a whole number instead of 44.57 or a
   // float artifact like 15.700000000000003 overflowing the card.
-  const totalSeconds = Math.floor(baseSeconds + (live ? 0 : accruedSeconds));
+  const totalSeconds = dayFlipped
+    ? elapsedSeconds
+    : Math.floor(baseSeconds + (live ? earnedSeconds : elapsedSeconds));
 
   const days = showDays ? Math.floor(totalSeconds / 86400) : 0;
   const rest = totalSeconds % 86400;

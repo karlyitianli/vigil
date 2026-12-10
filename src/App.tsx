@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import PeriodSelector from "@/components/newtab/PeriodSelector";
 import TimeCard from "@/components/newtab/TimeCard";
@@ -58,15 +58,27 @@ export default function App() {
   // dashboard itself is focused (the tracker does not count the dashboard).
   const isExtension = data?.source === "extension";
   const [liveMinutes, setLiveMinutes] = useState<number | null>(null);
+  const [liveAsOfMs, setLiveAsOfMs] = useState<number | null>(null);
+  const lastLiveRef = useRef<number | null>(null);
   useEffect(() => {
     if (!isExtension || !today) {
       setLiveMinutes(null);
+      setLiveAsOfMs(null);
+      lastLiveRef.current = null;
       return;
     }
     let alive = true;
     const poll = () => {
       readTrackedMinutes(today).then((minutes) => {
-        if (alive && minutes !== null) setLiveMinutes(minutes);
+        if (!alive || minutes === null) return;
+        // Re-anchor only when the stored value changed: the new total
+        // already includes everything up to now, so the clock's local
+        // accrual restarts from this read instead of double-counting.
+        if (lastLiveRef.current !== minutes) {
+          lastLiveRef.current = minutes;
+          setLiveMinutes(minutes);
+          setLiveAsOfMs(Date.now());
+        }
       });
     };
     poll();
@@ -99,6 +111,7 @@ export default function App() {
           showDays={period !== "today"}
           resetAtMidnight={period === "today"}
           live={isExtension && period === "today"}
+          asOfMs={liveAsOfMs ?? undefined}
         />
         <h2 className="text-[18px] font-medium leading-[18px] text-[#1A1A1A]">
           Top sites
