@@ -113,6 +113,10 @@ node `69:7245`). Live at https://karls.design/vigil.
       the in-memory flag is gone.
 - [x] Manifest description updated to "Helping you stay watchful of your
       internet time." (Karl's wording)
+- [x] dist-extension removed from git and gitignored: it is build output, and
+      committed hashes kept colliding with local builds on pull (checkout +
+      clean of the folder fixes any clone stuck on the old conflict). Clone
+      users build it with `npm run build:extension` per the README.
 
 ### Open
 - [ ] Design call: >99h periods run wider than the frame's fixed digit columns —
