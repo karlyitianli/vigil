@@ -22,8 +22,8 @@ const ROWS_PER_PAGE_OPTIONS = [10, 25, 50];
 /** The mockup's longest bar fills 78.43px of the 128px track (61.27%). */
 const TOP_BAR_FILL_PCT = 61.27;
 
-const HEAD_CELL = "h-[38px] px-0 text-[12px] font-medium leading-4 text-[#18181B]";
-const BODY_CELL = "px-0 py-0 text-[14px] font-normal leading-5 text-[#18181B]";
+const HEAD_CELL = "h-[38px] px-0 text-[12px] font-medium leading-4 text-muted-foreground";
+const BODY_CELL = "px-0 py-0 text-[14px] font-normal leading-5 text-foreground";
 
 type SortKey = "rank" | "website" | "category" | "minutes" | "share";
 type SortDir = "asc" | "desc";
@@ -92,8 +92,8 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
 
   if (rollups.length === 0) {
     return (
-      <Card className="rounded-lg border-[#E4E4E7] bg-white py-0 shadow-none">
-        <div className="py-16 text-center text-[14px] text-[#52525B]">
+      <Card className="rounded-lg border-border bg-card py-0 shadow-none">
+        <div className="py-16 text-center text-[14px] text-muted-foreground">
           No browsing recorded for this period.
         </div>
       </Card>
@@ -101,7 +101,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
   }
 
   return (
-    <Card className="gap-0 overflow-hidden rounded-lg border-[#E4E4E7] bg-white py-0 shadow-none">
+    <Card className="gap-0 overflow-hidden rounded-lg border-border bg-card py-0 shadow-none">
       <Table>
         <colgroup>
           <col className="w-[62px]" />
@@ -111,7 +111,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
           <col className="hidden w-[220px] md:table-column" />
         </colgroup>
         <TableHeader>
-          <TableRow className="h-[38px] border-b border-[#E4E4E7] bg-[#FAFAFA] hover:bg-[#FAFAFA]">
+          <TableRow className="h-[38px] border-b border-border bg-muted hover:bg-muted">
             <SortHead label="Rank" className={HEAD_CELL} pad="pl-4" sortKey="rank" sort={sort} onSort={setSort} />
             <SortHead label="Website" className={HEAD_CELL} pad="pl-4" sortKey="website" sort={sort} onSort={setSort} />
             <SortHead label="Category" className={`${HEAD_CELL} hidden md:table-cell`} pad="pl-4" sortKey="category" sort={sort} onSort={setSort} />
@@ -131,19 +131,19 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
           {visible.map((row) => (
             <TableRow
               key={row.domain}
-              className="group h-[34px] border-b border-[#E4E4E7] hover:bg-[#EEEEF0]"
+              className="group h-[34px] border-b border-border hover:bg-muted"
             >
               <TableCell className={`${BODY_CELL} pl-4`}>{row.rank + 1}</TableCell>
               <TableCell className="group/cell cursor-pointer px-0 py-0 pl-4">
                 <span className="flex items-center gap-2">
                   <Favicon domain={row.domain} />
-                  <span className="truncate text-[14px] font-medium leading-5 text-[#18181B] group-hover/cell:underline group-hover/cell:decoration-2 group-hover/cell:decoration-dotted group-hover/cell:decoration-[#A1A1AA] group-hover/cell:underline-offset-2">
+                  <span className="truncate text-[14px] font-medium leading-5 text-foreground group-hover/cell:underline group-hover/cell:decoration-2 group-hover/cell:decoration-dotted group-hover/cell:decoration-muted-foreground group-hover/cell:underline-offset-2">
                     {row.domain}
                   </span>
                 </span>
               </TableCell>
               <TableCell className="hidden px-0 py-0 pl-4 md:table-cell">
-                <Badge className="h-[22px] rounded-md border-0 bg-[#F4F4F5] px-2 py-0 text-[12px] font-medium leading-4 text-[#18181B]">
+                <Badge className="h-[22px] rounded-md border-0 bg-accent px-2 py-0 text-[12px] font-medium leading-4 text-foreground">
                   {row.category}
                 </Badge>
               </TableCell>
@@ -152,15 +152,15 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
               </TableCell>
               <TableCell className="hidden px-0 py-0 pr-4 md:table-cell">
                 <span className="flex items-center gap-1 pl-4">
-                  <span className="h-1.5 w-32 shrink-0 overflow-hidden rounded-[3px] bg-[#F4F4F5]">
+                  <span className="h-1.5 w-32 shrink-0 overflow-hidden rounded-[3px] bg-muted">
                     <span
-                      className="block h-full rounded-[3px] bg-[#233E96]"
+                      className="block h-full rounded-[3px] bg-chart-1"
                       style={{
                         width: `${topMinutes > 0 ? (row.minutes / topMinutes) * TOP_BAR_FILL_PCT : 0}%`,
                       }}
                     />
                   </span>
-                  <span className="w-12 text-right text-[14px] font-normal leading-5 tabular-nums text-[#18181B]">
+                  <span className="w-12 text-right text-[14px] font-normal leading-5 tabular-nums text-foreground">
                     {fmtPct(row.share)}
                   </span>
                 </span>
@@ -170,14 +170,14 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
         </TableBody>
       </Table>
 
-      <div className="flex h-[52px] shrink-0 items-center justify-between border-t border-[#E4E4E7] bg-[#FAFAFA] px-4">
-        <label className="hidden items-center gap-2 text-[12px] md:flex font-normal leading-4 text-[#52525B]">
+      <div className="flex h-[52px] shrink-0 items-center justify-between border-t border-border bg-muted px-4">
+        <label className="hidden items-center gap-2 text-[12px] md:flex font-normal leading-4 text-muted-foreground">
           Rows per page
           <span className="relative block h-7 w-[54px]">
             <select
               value={rowsPerPage}
               onChange={(e) => setRowsPerPage(Number(e.target.value))}
-              className="h-full w-full appearance-none rounded-md border border-[#E4E4E7] bg-white pl-2 pr-1 text-[12px] font-medium leading-4 text-[#18181B] outline-none"
+              className="h-full w-full appearance-none rounded-md border border-border bg-card pl-2 pr-1 text-[12px] font-medium leading-4 text-foreground outline-none"
             >
               {ROWS_PER_PAGE_OPTIONS.map((n) => (
                 <option key={n} value={n}>
@@ -185,12 +185,12 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
                 </option>
               ))}
             </select>
-            <ChevronDown className="pointer-events-none absolute right-1 top-1/2 size-4 -translate-y-1/2 text-[#52525B]" />
+            <ChevronDown className="pointer-events-none absolute right-1 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           </span>
         </label>
 
         <div className="flex items-center gap-4">
-          <span className="text-[12px] font-normal leading-4 text-[#52525B]">
+          <span className="text-[12px] font-normal leading-4 text-muted-foreground">
             {start + 1}-{Math.min(start + rowsPerPage, rollups.length)} of {rollups.length}
           </span>
           <div className="flex items-center gap-1.5">
@@ -200,7 +200,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
               aria-label="Previous page"
               disabled={page === 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="h-7 w-7 rounded-md p-0 text-[#1A1A1A] hover:bg-black/5"
+              className="h-7 w-7 rounded-md p-0 text-foreground hover:bg-foreground/5"
             >
               <ChevronLeft />
             </Button>
@@ -212,8 +212,8 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
                 aria-current={n === page ? "page" : undefined}
                 className={
                   n === page
-                    ? "flex h-7 w-7 items-center justify-center rounded-md bg-[#E9EEFF] text-[12px] font-medium leading-4 text-[#18181B]"
-                    : "flex h-7 w-7 items-center justify-center rounded-md text-[12px] font-medium leading-4 text-[#18181B]"
+                    ? "flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-foreground text-[12px] font-medium leading-4"
+                    : "flex h-7 w-7 items-center justify-center rounded-md text-[12px] font-medium leading-4 text-foreground"
                 }
               >
                 {n}
@@ -225,7 +225,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
               aria-label="Next page"
               disabled={page === pageCount}
               onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
-              className="h-7 w-7 rounded-md p-0 text-[#1A1A1A] hover:bg-black/5"
+              className="h-7 w-7 rounded-md p-0 text-foreground hover:bg-foreground/5"
             >
               <ChevronRight />
             </Button>
@@ -262,13 +262,13 @@ function SortHead({ label, className, pad = "", sortKey, align = "left", sort, o
         type="button"
         onClick={() => onSort(nextSort(sort, sortKey))}
         aria-label={`Sort by ${label.toLowerCase()}`}
-        className={`flex h-full w-full cursor-pointer items-center gap-1 hover:bg-[#EEEEF0] ${pad} ${
+        className={`flex h-full w-full cursor-pointer items-center gap-1 hover:bg-muted ${pad} ${
           align === "right" ? "justify-end" : ""
         }`}
       >
         {label}
         {Icon !== null && (
-          <Icon size={12} className="text-[#18181B]" aria-hidden="true" />
+          <Icon size={12} className="text-foreground" aria-hidden="true" />
         )}
       </button>
     </TableHead>

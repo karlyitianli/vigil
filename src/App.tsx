@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import PeriodSelector from "@/components/newtab/PeriodSelector";
+import Candle from "@/components/newtab/Candle";
 import TimeCard from "@/components/newtab/TimeCard";
 import TopSites from "@/components/newtab/TopSites";
 import { loadDataset, readTrackedMinutes, type Dataset } from "@/data/load";
@@ -112,8 +113,9 @@ export default function App() {
       : summary.totalMinutes;
 
   return (
-    <main className="min-h-screen bg-white text-[#18181B]">
+    <main className="min-h-screen bg-background text-foreground">
       <div className="mx-auto flex w-full max-w-[1024px] flex-col gap-6 px-5 pb-5 pt-14 md:px-14 lg:px-5">
+        <Candle />
         <PeriodSelector
           periods={periods!.map(({ id, label }) => ({ id, label }))}
           value={period}
@@ -126,7 +128,7 @@ export default function App() {
           live={isExtension}
           asOfMs={liveAsOfMs ?? undefined}
         />
-        <h2 className="text-[18px] font-medium leading-[18px] text-[#1A1A1A]">
+        <h2 className="text-[18px] font-medium leading-[18px] text-foreground">
           Top sites
         </h2>
         <TopSites rollups={summary.byDomain} />

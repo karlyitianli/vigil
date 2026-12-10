@@ -111,6 +111,17 @@ node `69:7245`). Live at https://karls.design/vigil.
       the body rule carried Plex. The theme variable is now
       "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif, so Plex is
       primary and the system stack is only a fallback everywhere.
+- [x] Dark mode by default per the Figma frame (node 86-2): the .dark
+      palette replaced with the frame's charcoal set (#111114 field, #1C1C20
+      cards, #2E2E34 borders, #F2F2F4 text, #8A8A93 muted, #262A3A active
+      tab pill, #8B9CF5 periwinkle share bars, #2D3A6B active page button),
+      all hardcoded light utilities moved onto the shadcn tokens, .dark
+      pinned in main.tsx (no OS sniffing), theme-color meta set to #111114.
+      Light :root tokens kept for the future toggle.
+- [x] Animated candle component above the tabs (Karl's candle pen: white
+      wax, blue flame), CSS in index.css under the .vigil-candle prefix,
+      scaled to an 80px slot with a bottom-anchored transform, animations
+      disabled under prefers-reduced-motion.
 - [x] All five period clocks share the tracker's focus rule: Week/Month/
       Quarter/Year still ran the old unconditional page-load stopwatch, so
       they ticked even while the dashboard was focused. They now accrue from

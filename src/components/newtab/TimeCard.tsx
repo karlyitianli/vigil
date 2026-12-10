@@ -117,7 +117,7 @@ export default function TimeCard({
   const secs = rest % 60;
 
   return (
-    <Card className="rounded-lg border-[#E4E4E7] bg-[#FAFAFA] py-6 shadow-none">
+    <Card className="rounded-lg border-border bg-card py-6 shadow-none">
       <CardContent className="flex items-start justify-center p-0">
         {showDays ? (
           <>
@@ -138,8 +138,8 @@ export default function TimeCard({
 function Segment({ value, label }: { value: string; label: string }) {
   return (
     <div className="flex min-w-0 flex-col items-center gap-[2px] md:min-w-[112px]">
-      <span className="text-[56px] font-semibold leading-[68px] text-[#1A1A1A] md:text-[80px] md:leading-[97px]">{value}</span>
-      <span className="text-[13px] font-medium uppercase leading-[18px] tracking-[1.5px] text-[#1A1A1A]/50">
+      <span className="text-[56px] font-semibold leading-[68px] text-foreground md:text-[80px] md:leading-[97px]">{value}</span>
+      <span className="text-[13px] font-medium uppercase leading-[18px] tracking-[1.5px] text-muted-foreground">
         {label}
       </span>
     </div>
@@ -149,7 +149,7 @@ function Segment({ value, label }: { value: string; label: string }) {
 function Colon() {
   return (
     <span
-      className="colon-blink w-4 text-center text-[56px] font-normal leading-[68px] text-[#1A1A1A] md:w-[31px] md:text-[80px] md:leading-[97px]"
+      className="colon-blink w-4 text-center text-[56px] font-normal leading-[68px] text-foreground md:w-[31px] md:text-[80px] md:leading-[97px]"
       aria-hidden="true"
     >
       :

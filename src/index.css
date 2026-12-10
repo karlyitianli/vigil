@@ -39,25 +39,27 @@
 
 .dark {
   color-scheme: dark;
-  --background: #141311;
-  --foreground: #f0ede6;
-  --card: #1e1d1a;
-  --card-foreground: #f0ede6;
-  --popover: #1e1d1a;
-  --popover-foreground: #f0ede6;
-  --primary: #d4af37;
-  --primary-foreground: #141311;
-  --secondary: #26241f;
-  --secondary-foreground: #1a1a1a;
-  --muted: #26241f;
-  --muted-foreground: #a39c8f;
-  --accent: #26241f;
-  --accent-foreground: #1a1a1a;
+  /* Dark-by-default palette from the Figma frame (node 86-2): charcoal
+     field, lifted cards, periwinkle accent. */
+  --background: #111114;
+  --foreground: #f2f2f4;
+  --card: #1c1c20;
+  --card-foreground: #f2f2f4;
+  --popover: #1c1c20;
+  --popover-foreground: #f2f2f4;
+  --primary: #2d3a6b;
+  --primary-foreground: #ffffff;
+  --secondary: #262a3a;
+  --secondary-foreground: #f2f2f4;
+  --muted: #26262b;
+  --muted-foreground: #8a8a93;
+  --accent: #2a2a30;
+  --accent-foreground: #f2f2f4;
   --destructive: #e5736b;
-  --border: rgba(255, 255, 255, 0.14);
-  --input: rgba(255, 255, 255, 0.16);
-  --ring: #d4af37;
-  --chart-1: #d4af37;
+  --border: #2e2e34;
+  --input: #2e2e34;
+  --ring: #8b9cf5;
+  --chart-1: #8b9cf5;
   --chart-2: #93bc96;
   --chart-3: #84a8cc;
   --chart-4: #cf8a6d;
@@ -123,6 +125,160 @@
 
 @media (prefers-reduced-motion: reduce) {
   .colon-blink {
+    animation: none;
+  }
+}
+
+/* The animated candle above the tabs (Karl's candle pen: white wax, blue
+   flame). The piece is drawn at its original scale and shrunk into an
+   80px-tall slot with a bottom-anchored transform, so proportions and
+   animations stay exact. All class names are prefixed to stay clear of
+   Tailwind and the shadcn components. */
+.vigil-candle {
+  position: relative;
+  height: 80px;
+}
+
+.vigil-candle .vc-holder {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 150px;
+  height: 400px;
+  transform: translateX(-50%) scale(0.19);
+  transform-origin: 50% 100%;
+}
+
+.vigil-candle .vc-holder div {
+  position: absolute;
+}
+
+.vigil-candle .vc-candle {
+  bottom: 0;
+  width: 150px;
+  height: 300px;
+  border-radius: 150px / 40px;
+  box-shadow: inset 20px -30px 50px 0 rgba(0, 0, 0, 0.15),
+    inset -20px 0 50px 0 rgba(0, 0, 0, 0.15);
+  background: linear-gradient(#ffffff, #f4f4f4, #e6e6e6, #d4d4d4 50%, #c2c2c2);
+}
+
+.vigil-candle .vc-candle::before {
+  position: absolute;
+  width: 100%;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid #d8d8d8;
+  background: radial-gradient(#ffffff, #e8e8e8 45%, #d0d0d0 80%);
+}
+
+.vigil-candle .vc-candle::after {
+  position: absolute;
+  width: 34px;
+  height: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  top: 14px;
+  box-shadow: 0 0 20px 0 rgba(0, 0, 0, 0.5);
+  background: radial-gradient(rgba(0, 0, 0, 0.6), transparent 45%);
+}
+
+.vigil-candle .vc-thread {
+  width: 6px;
+  height: 36px;
+  top: -17px;
+  left: 50%;
+  z-index: 1;
+  border-radius: 40% 40% 0 0;
+  transform: translateX(-50%);
+  background: linear-gradient(#d6994a, #4b232c, #121212, black, #222222 90%);
+}
+
+.vigil-candle .vc-flame {
+  width: 24px;
+  height: 120px;
+  left: 50%;
+  transform-origin: 50% 100%;
+  transform: translateX(-50%);
+  bottom: 100%;
+  border-radius: 50% 50% 20% 20%;
+  background: linear-gradient(white 30%, #c7d6ff 55%, #5a86ff 80%, transparent);
+  animation: vc-move-flame 6s linear infinite, vc-enlarge-flame 5s linear infinite;
+}
+
+.vigil-candle .vc-flame::before {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50% 50% 20% 20%;
+  box-shadow: 0 0 15px 0 rgba(31, 83, 255, 0.4), 0 -6px 4px 0 rgba(31, 83, 255, 0.7);
+}
+
+.vigil-candle .vc-glow {
+  width: 26px;
+  height: 60px;
+  border-radius: 50% 50% 35% 35%;
+  left: 50%;
+  top: -48px;
+  transform: translateX(-50%);
+  background: rgba(31, 83, 255, 0.7);
+  box-shadow: 0 -40px 30px 0 #1f53ff, 0 40px 50px 0 #1f53ff,
+    inset 3px 0 2px 0 rgba(31, 83, 255, 0.6), inset -3px 0 2px 0 rgba(31, 83, 255, 0.6);
+}
+
+.vigil-candle .vc-glow::before {
+  position: absolute;
+  width: 70%;
+  height: 60%;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.vigil-candle .vc-blinking-glow {
+  width: 100px;
+  height: 180px;
+  left: 50%;
+  top: -55%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: #1f53ff;
+  filter: blur(60px);
+  animation: vc-blink 0.1s infinite;
+}
+
+@keyframes vc-move-flame {
+  0%,
+  100% {
+    transform: translateX(-50%) rotate(-2deg);
+  }
+  50% {
+    transform: translateX(-50%) rotate(2deg);
+  }
+}
+
+@keyframes vc-enlarge-flame {
+  0%,
+  100% {
+    height: 120px;
+  }
+  50% {
+    height: 140px;
+  }
+}
+
+@keyframes vc-blink {
+  50% {
+    opacity: 0.8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vigil-candle .vc-flame,
+  .vigil-candle .vc-blinking-glow {
     animation: none;
   }
 }

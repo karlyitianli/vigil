@@ -9,7 +9,7 @@ export default function Favicon({ domain }: Props) {
 
   if (failed) {
     return (
-      <span className="flex h-4 w-4 shrink-0 items-center justify-center bg-[#F4F4F5] text-[9px] font-semibold text-[#52525B]">
+      <span className="flex h-4 w-4 shrink-0 items-center justify-center bg-muted text-[9px] font-semibold text-muted-foreground">
         {domain.replace(/^www\./, "").charAt(0).toUpperCase()}
       </span>
     );
