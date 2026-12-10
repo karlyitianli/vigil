@@ -74,7 +74,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
               className="h-[34px] border-b border-[#E4E4E7] hover:bg-transparent"
             >
               <TableCell className={`${BODY_CELL} pl-4`}>{start + i + 1}</TableCell>
-              <TableCell className="px-0">
+              <TableCell className="px-0 py-0">
                 <span className="flex items-center gap-2">
                   <Favicon domain={row.domain} />
                   <span className="truncate text-[14px] font-medium leading-5 text-[#18181B]">
@@ -82,7 +82,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
                   </span>
                 </span>
               </TableCell>
-              <TableCell className="px-0">
+              <TableCell className="px-0 py-0">
                 <Badge className="h-[22px] rounded-md border-0 bg-[#F4F4F5] px-2 py-0 text-[12px] font-medium leading-4 text-[#18181B]">
                   {row.category}
                 </Badge>
@@ -90,7 +90,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
               <TableCell className={`${BODY_CELL} text-right`}>
                 {fmtDurationShort(row.minutes)}
               </TableCell>
-              <TableCell className="px-0 pr-4">
+              <TableCell className="px-0 py-0 pr-4">
                 <span className="flex items-center gap-3 pl-8">
                   <span className="h-1.5 w-32 shrink-0 overflow-hidden rounded-[3px] bg-[#F4F4F5]">
                     <span
