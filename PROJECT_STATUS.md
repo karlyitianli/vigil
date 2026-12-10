@@ -118,6 +118,8 @@ node `69:7245`). Live at https://karls.design/vigil.
       all hardcoded light utilities moved onto the shadcn tokens, .dark
       pinned in main.tsx (no OS sniffing), theme-color meta set to #111114.
       Light :root tokens kept for the future toggle.
+- [x] README: added the karls.design/vigil sample-data preview line to the
+      install section (install steps for a friend were already documented).
 - [x] Candle detail weights scale-compensated: at the 80px downscale the
       2px top rim and soft melt pool fell below a pixel, so the top read
       soft instead of flat. Rim bumped to 10px #CFCFD4, top ellipse edge

@@ -27,6 +27,9 @@ The repo ships a Chrome MV3 extension (`manifest.json`, new-tab override,
 background service worker) so the dashboard can run as Brave's new tab page
 and track real time. Permissions are `tabs`, `idle`, and `storage`.
 
+Want a look before installing? karls.design/vigil shows the dashboard with
+sample data (nothing is tracked there).
+
 First, get the code onto your machine:
 
 1. From github.com/karlyitianli/vigil, click the green **Code** button and
