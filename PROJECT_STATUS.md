@@ -61,6 +61,8 @@ node `69:7245`). Live at https://karls.design/vigil.
       local day rolls over (accrual re-anchors to midnight); Week/Month/Quarter/
       Year show a days unit up front (DD:HH:MM:SS); weeks now start Sunday
       (dates.ts startOfWeek, tests updated)
+- [x] README extension section now covers getting the code (Download ZIP or
+      clone) and Node/npm install, so it is self-contained for a fresh machine
 - [x] Chrome MV3 extension shell for testing in Brave: root manifest.json
       (new-tab override), `npm run build:extension` -> dist-extension/ with
       relative paths; README "Test as an extension in Brave" section with

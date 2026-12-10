@@ -27,17 +27,26 @@ The repo ships a minimal Chrome MV3 shell (`manifest.json`, new-tab override)
 so the dashboard can run as Brave's new tab page. No permissions beyond the
 override, no background worker yet, data stays the synthetic fixture.
 
-1. Install Node 20+ if you don't have it.
-2. From the repo folder: `npm install` (first time only).
-3. Build the extension bundle: `npm run build:extension`.
+First, get the code onto your machine:
+
+1. From github.com/karlyitianli/vigil, click the green **Code** button and
+   choose **Download ZIP**, then unzip it (or `git clone` it if you have git).
+2. Install Node if you don't have it yet (npm ships with Node): grab the LTS
+   installer from nodejs.org and click through.
+3. In a terminal, `cd` into the folder and run `npm install`. First time
+   only; it takes a minute.
+
+Then build and load it:
+
+4. Build the extension bundle: `npm run build:extension`.
    This builds with relative asset paths into `dist-extension/` and copies
    `manifest.json` into it.
-4. Open Brave and go to `brave://extensions`.
-5. Turn on **Developer mode** (toggle, top right).
-6. Click **Load unpacked** and select the `dist-extension` folder.
-7. Open a new tab (Cmd+T / Ctrl+T): Vigil now replaces Brave's default
+5. Open Brave and go to `brave://extensions`.
+6. Turn on **Developer mode** (toggle, top right).
+7. Click **Load unpacked** and select the `dist-extension` folder.
+8. Open a new tab (Cmd+T / Ctrl+T): Vigil now replaces Brave's default
    new tab. The period selector, clock, and top-sites table all work there.
-8. To stop using it: back on `brave://extensions`, click **Remove** on the
+9. To stop using it: back on `brave://extensions`, click **Remove** on the
    Vigil card.
 
 Notes:
