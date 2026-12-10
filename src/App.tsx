@@ -1,83 +1,47 @@
-import { useState } from "react";
-import { Moon, Sun } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { AnnualReport } from "./screens/AnnualReport";
-import { DailyReport } from "./screens/DailyReport";
-import { DataDebug } from "./screens/DataDebug";
-import { MonthlyReport } from "./screens/MonthlyReport";
-import { QuarterlyReport } from "./screens/QuarterlyReport";
-import { SiteDetail } from "./screens/SiteDetail";
-import { WeeklyReport } from "./screens/WeeklyReport";
+import { useMemo, useState } from "react";
+
+import PeriodSelector from "@/components/newtab/PeriodSelector";
+import TimeCard from "@/components/newtab/TimeCard";
+import TopSites from "@/components/newtab/TopSites";
+import { SESSIONS, TODAY } from "@/data/load";
+import { summarize } from "@/lib/aggregate";
+import {
+  rangeForDay,
+  rangeForMonth,
+  rangeForQuarter,
+  rangeForWeek,
+  rangeForYear,
+} from "@/lib/dates";
+
+export type PeriodId = "today" | "week" | "month" | "quarter" | "year";
+
+const PERIODS: { id: PeriodId; label: string; range: { start: string; end: string } }[] = [
+  { id: "today", label: "Today", range: rangeForDay(TODAY) },
+  { id: "week", label: "Week", range: rangeForWeek(TODAY) },
+  { id: "month", label: "Month", range: rangeForMonth(TODAY) },
+  { id: "quarter", label: "Quarter", range: rangeForQuarter(TODAY) },
+  { id: "year", label: "Year", range: rangeForYear(TODAY) },
+];
 
 export default function App() {
-  const [site, setSite] = useState<string | null>(null);
-  const [dark, setDark] = useState(
-    () => typeof document !== "undefined" && document.documentElement.classList.contains("dark")
-  );
-
-  const toggleTheme = () => {
-    const next = !dark;
-    setDark(next);
-    document.documentElement.classList.toggle("dark", next);
-    localStorage.setItem("vigil:theme", next ? "dark" : "light");
-  };
+  const [period, setPeriod] = useState<PeriodId>("today");
+  const active = PERIODS.find((p) => p.id === period) ?? PERIODS[0];
+  const summary = useMemo(() => summarize(SESSIONS, active.range), [active]);
 
   return (
-    <div className="mx-auto max-w-5xl px-5 py-8 pb-16">
-      <header className="mb-1 flex items-center gap-3">
-        <h1 className="text-[28px] font-semibold tracking-tight">Vigil</h1>
-        <Badge variant="outline" className="border-primary text-primary uppercase tracking-wider">
-          Prototype · sample data
-        </Badge>
-        <span className="flex-1" />
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={toggleTheme}
-          aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-        >
-          {dark ? <Sun /> : <Moon />}
-        </Button>
-      </header>
-      <p className="text-muted-foreground mb-6">
-        Keeping watch over your screen time, so your time stays yours.
-      </p>
-
-      {site ? (
-        <SiteDetail domain={site} onBack={() => setSite(null)} />
-      ) : (
-        <Tabs defaultValue="day">
-          <TabsList aria-label="Report period" className="max-w-full overflow-x-auto [&>*]:flex-none">
-            <TabsTrigger value="day">Day</TabsTrigger>
-            <TabsTrigger value="week">Week</TabsTrigger>
-            <TabsTrigger value="month">Month</TabsTrigger>
-            <TabsTrigger value="quarter">Quarter</TabsTrigger>
-            <TabsTrigger value="year">Year</TabsTrigger>
-            <TabsTrigger value="data">Data</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="day">
-            <DailyReport onSelectSite={setSite} />
-          </TabsContent>
-          <TabsContent value="week">
-            <WeeklyReport />
-          </TabsContent>
-          <TabsContent value="month">
-            <MonthlyReport onSelectSite={setSite} />
-          </TabsContent>
-          <TabsContent value="quarter">
-            <QuarterlyReport />
-          </TabsContent>
-          <TabsContent value="year">
-            <AnnualReport onSelectSite={setSite} />
-          </TabsContent>
-          <TabsContent value="data">
-            <DataDebug />
-          </TabsContent>
-        </Tabs>
-      )}
-    </div>
+    <main className="min-h-screen bg-white font-sans text-[#18181B] antialiased">
+      <div className="mx-auto flex max-w-[920px] flex-col px-6 pb-24 pt-12">
+        <PeriodSelector
+          periods={PERIODS.map(({ id, label }) => ({ id, label }))}
+          value={period}
+          onChange={(id: string) => setPeriod(id as PeriodId)}
+        />
+        <TimeCard minutes={summary.totalMinutes} />
+        <h2 className="mt-12 text-[24px] font-semibold tracking-[-0.01em]">Top sites</h2>
+        <div className="mt-4">
+          <TopSites rollups={summary.byDomain} />
+        </div>
+      </div>
+    </main>
   );
 }
