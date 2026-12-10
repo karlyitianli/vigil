@@ -17,7 +17,6 @@ const ALARM_NAME = "vigil-flush";
 // In-memory state. A suspended service worker loses it; the alarm below
 // bounds that loss to under a minute of unrecorded time.
 let active = null; // { domain, startedAt } for the tab accruing right now
-let isIdle = true; // chrome.idle's last reported state is "active"
 
 function localDayKey(ms) {
   const d = new Date(ms);
@@ -81,9 +80,21 @@ async function accrueAndClose(now) {
 
 // Start accruing the currently focused tab, if the user is active.
 async function arm() {
-  if (!isIdle) return;
+  if (!(await userIsActive())) return;
   const domain = await activeTabDomain();
   if (domain) active = { domain, startedAt: Date.now() };
+}
+
+// Ask Chrome for the live idle state at every wake instead of trusting an
+// in-memory flag: a suspended service worker loses its memory, and assuming
+// "active" after a wake would keep crediting minutes the user spent away.
+async function userIsActive() {
+  try {
+    const state = await chrome.idle.queryState(IDLE_SECONDS);
+    return state === "active";
+  } catch {
+    return false;
+  }
 }
 
 async function restart() {
@@ -99,10 +110,7 @@ function setUp() {
 chrome.runtime.onInstalled.addListener(setUp);
 chrome.runtime.onStartup.addListener(setUp);
 
-chrome.idle.onStateChanged.addListener((state) => {
-  isIdle = state === "active";
-  restart();
-});
+chrome.idle.onStateChanged.addListener(() => restart());
 
 chrome.tabs.onActivated.addListener(restart);
 chrome.tabs.onUpdated.addListener((_tabId, changeInfo) => {

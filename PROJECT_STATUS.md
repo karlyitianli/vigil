@@ -1,6 +1,6 @@
 # Vigil — PROJECT_STATUS
 
-Last updated: December 9, 2026 (late evening PT)
+Last updated: December 10, 2026 (morning PT)
 
 Keeping watch over your screen time. A screen-time dashboard designed as a browser
 new-tab experience, built from Karl's Figma frame (file `A4CsGQTAvsSevONxVLFbNj`,
@@ -105,6 +105,14 @@ node `69:7245`). Live at https://karls.design/vigil.
       Share-of-time columns, keeping Rank / Website / Time spent, and the
       period tabs and timer digits shrink so nothing overflows at 390px;
       the rows-per-page control hides on phones (page count + arrows stay)
+- [x] Tracker idle fix: the worker kept an in-memory "user is active" flag that
+      resets to active every time the suspended service worker wakes, so after
+      its first suspension the 1-minute alarm kept crediting ~60s per wake-up
+      while the user was away. arm() now asks chrome.idle.queryState for the
+      live state at every wake and only arms when the user is genuinely active;
+      the in-memory flag is gone.
+- [x] Manifest description updated to "Helping you stay watchful of your
+      internet time." (Karl's wording)
 
 ### Open
 - [ ] Design call: >99h periods run wider than the frame's fixed digit columns —
