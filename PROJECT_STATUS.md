@@ -68,6 +68,12 @@ node `69:7245`). Live at https://karls.design/vigil.
       included), putting light shadcn foreground text on the pinned white
       layout and washing out the active tab. Dark mode returns only after it
       is designed.
+- [x] Fonts bundled locally: IBM Plex Sans 400/500/600 now ships inside the
+      build via @fontsource/ibm-plex-sans; index.html no longer pulls the
+      Google Fonts stylesheet. MV3 extension pages cannot fetch remote
+      resources, so the new-tab page silently fell back to system-ui.
+      Bundled woff2 files render identically in the web app and the extension,
+      offline included.
 - [x] Chrome MV3 extension shell for testing in Brave: root manifest.json
       (new-tab override), `npm run build:extension` -> dist-extension/ with
       relative paths; README "Test as an extension in Brave" section with
@@ -81,7 +87,5 @@ node `69:7245`). Live at https://karls.design/vigil.
 ### Open
 - [ ] Design call: >99h periods run wider than the frame's fixed digit columns —
       shrink the digits vs let columns grow (pending Karl)
-- [ ] Brave extension scaffold: manifest + `chrome_url_overrides.newtab` pointing at
-      this build, loaded unpacked via `brave://extensions`
 - [ ] Real browsing data behind the dashboard (currently a generated dataset)
 - [ ] Dark mode (theme-color metas already cover both schemes; page styles are light-only)
