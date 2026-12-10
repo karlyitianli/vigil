@@ -3,17 +3,12 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 
-// shadcn dark mode is class-based. A manual choice (header toggle, stored in
-// localStorage) wins; otherwise follow the OS setting, live.
-const scheme = window.matchMedia('(prefers-color-scheme: dark)')
-const storedTheme = () => localStorage.getItem('vigil:theme')
-const applyScheme = () => {
-  const stored = storedTheme()
-  const dark = stored ? stored === 'dark' : scheme.matches
-  document.documentElement.classList.toggle('dark', dark)
-}
-applyScheme()
-scheme.addEventListener('change', applyScheme)
+// Dark mode is not designed yet: the layout pins light backgrounds, so the
+// shadcn dark tokens (light foreground text) render unreadably on them. Until
+// a dark theme is specced, Vigil stays light regardless of the OS setting.
+// (Previously the document followed prefers-color-scheme, which washed out
+// the active tab on dark-mode systems, extension new-tab pages included.)
+document.documentElement.classList.remove('dark')
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

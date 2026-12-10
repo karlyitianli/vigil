@@ -63,6 +63,11 @@ node `69:7245`). Live at https://karls.design/vigil.
       (dates.ts startOfWeek, tests updated)
 - [x] README extension section now covers getting the code (Download ZIP or
       clone) and Node/npm install, so it is self-contained for a fresh machine
+- [x] Theme pinned to light in src/main.tsx: the OS dark preference was
+      flipping the document to .dark on dark-mode systems (Brave new-tab
+      included), putting light shadcn foreground text on the pinned white
+      layout and washing out the active tab. Dark mode returns only after it
+      is designed.
 - [x] Chrome MV3 extension shell for testing in Brave: root manifest.json
       (new-tab override), `npm run build:extension` -> dist-extension/ with
       relative paths; README "Test as an extension in Brave" section with
