@@ -105,6 +105,11 @@ node `69:7245`). Live at https://karls.design/vigil.
       Share-of-time columns, keeping Rank / Website / Time spent, and the
       period tabs and timer digits shrink so nothing overflows at 390px;
       the rows-per-page control hides on phones (page count + arrows stay)
+- [x] Whole-second clock: the tracker hands the dashboard fractional minutes
+      (seconds / 60), which TimeCard split into segments without flooring, so
+      Today rendered 44.57 and could render a float artifact
+      (15.700000000000003) that overflowed the card. The clock now floors its
+      total once, so every segment is a whole number.
 - [x] Service worker crash fix: manifest.json was missing the "alarms"
       permission, so chrome.alarms was undefined and background.js threw at
       load ("Cannot read properties of undefined (reading 'onAlarm')",
