@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowDown, ArrowUp, ArrowsDownUp } from "@phosphor-icons/react";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -24,19 +25,70 @@ const TOP_BAR_FILL_PCT = 61.27;
 const HEAD_CELL = "h-[38px] px-0 text-[12px] font-medium leading-4 text-[#18181B]";
 const BODY_CELL = "px-0 py-0 text-[14px] font-normal leading-5 text-[#18181B]";
 
+type SortKey = "rank" | "website" | "category" | "minutes" | "share";
+type SortDir = "asc" | "desc";
+interface SortState {
+  key: SortKey;
+  dir: SortDir;
+}
+
+/** The direction a column sorts in on first click: numbers big-to-small, words a-to-z. */
+const NATURAL_DIR: Record<SortKey, SortDir> = {
+  rank: "asc",
+  website: "asc",
+  category: "asc",
+  minutes: "desc",
+  share: "desc",
+};
+
+/** null -> natural -> opposite -> null. */
+function nextSort(current: SortState | null, key: SortKey): SortState | null {
+  if (!current || current.key !== key) return { key, dir: NATURAL_DIR[key] };
+  const opposite: SortDir = current.dir === "asc" ? "desc" : "asc";
+  if (current.dir === NATURAL_DIR[key]) return { key, dir: opposite };
+  return null;
+}
+
 export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [page, setPage] = useState(1);
+  const [sort, setSort] = useState<SortState | null>(null);
 
   const pageCount = Math.max(1, Math.ceil(rollups.length / rowsPerPage));
 
   useEffect(() => {
     setPage(1);
-  }, [rollups, rowsPerPage]);
+  }, [rollups, rowsPerPage, sort]);
+
+  // Rank is the site's position in the default (time-descending) order.
+  const sorted = useMemo(() => {
+    const rows = rollups.map((row, rank) => ({ ...row, rank }));
+    if (!sort) return rows;
+    const dir = sort.dir === "asc" ? 1 : -1;
+    rows.sort((a, b) => {
+      switch (sort.key) {
+        case "rank":
+          return dir * (a.rank - b.rank);
+        case "website":
+          return dir * a.domain.localeCompare(b.domain);
+        case "category":
+          return dir * a.category.localeCompare(b.category);
+        case "minutes":
+          return dir * (a.minutes - b.minutes);
+        case "share":
+          return dir * (a.share - b.share);
+      }
+    });
+    return rows;
+  }, [rollups, sort]);
 
   const start = (page - 1) * rowsPerPage;
-  const visible = rollups.slice(start, start + rowsPerPage);
-  const topMinutes = rollups[0]?.minutes ?? 0;
+  const visible = sorted.slice(start, start + rowsPerPage);
+  // Bar scale stays anchored to the busiest site regardless of the active sort.
+  const topMinutes = useMemo(
+    () => rollups.reduce((max, row) => Math.max(max, row.minutes), 0),
+    [rollups]
+  );
 
   if (rollups.length === 0) {
     return (
@@ -60,20 +112,27 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
         </colgroup>
         <TableHeader>
           <TableRow className="h-[38px] border-b border-[#E4E4E7] bg-[#FAFAFA] hover:bg-[#FAFAFA]">
-            <TableHead className={`${HEAD_CELL} pl-4`}>Rank</TableHead>
-            <TableHead className={HEAD_CELL}>Website</TableHead>
-            <TableHead className={HEAD_CELL}>Category</TableHead>
-            <TableHead className={`${HEAD_CELL} text-right`}>Time spent</TableHead>
-            <TableHead className={`${HEAD_CELL} pl-8`}>Share</TableHead>
+            <SortHead label="Rank" className={`${HEAD_CELL} pl-4`} sortKey="rank" sort={sort} onSort={setSort} />
+            <SortHead label="Website" className={HEAD_CELL} sortKey="website" sort={sort} onSort={setSort} />
+            <SortHead label="Category" className={HEAD_CELL} sortKey="category" sort={sort} onSort={setSort} />
+            <SortHead
+              label="Time spent"
+              className={`${HEAD_CELL} text-right`}
+              align="right"
+              sortKey="minutes"
+              sort={sort}
+              onSort={setSort}
+            />
+            <SortHead label="Share" className={`${HEAD_CELL} pl-8`} sortKey="share" sort={sort} onSort={setSort} />
           </TableRow>
         </TableHeader>
         <TableBody>
-          {visible.map((row, i) => (
+          {visible.map((row) => (
             <TableRow
               key={row.domain}
               className="h-[34px] border-b border-[#E4E4E7] hover:bg-transparent"
             >
-              <TableCell className={`${BODY_CELL} pl-4`}>{start + i + 1}</TableCell>
+              <TableCell className={`${BODY_CELL} pl-4`}>{row.rank + 1}</TableCell>
               <TableCell className="px-0 py-0">
                 <span className="flex items-center gap-2">
                   <Favicon domain={row.domain} />
@@ -181,4 +240,35 @@ function fmtDurationShort(minutes: number): string {
   const h = Math.floor(minutes / 60);
   const m = Math.round(minutes % 60);
   return m > 0 ? `${h} h ${m} min` : `${h} h`;
+}
+
+interface SortHeadProps {
+  label: string;
+  className: string;
+  sortKey: SortKey;
+  align?: "left" | "right";
+  sort: SortState | null;
+  onSort: (next: SortState | null) => void;
+}
+
+function SortHead({ label, className, sortKey, align = "left", sort, onSort }: SortHeadProps) {
+  const active = sort !== null && sort.key === sortKey;
+  const Icon = active ? (sort.dir === "asc" ? ArrowUp : ArrowDown) : ArrowsDownUp;
+  return (
+    <TableHead className={className}>
+      <button
+        type="button"
+        onClick={() => onSort(nextSort(sort, sortKey))}
+        aria-label={`Sort by ${label.toLowerCase()}`}
+        className={`flex w-fit items-center gap-1 ${align === "right" ? "ml-auto" : ""}`}
+      >
+        {label}
+        <Icon
+          size={12}
+          className={active ? "text-[#18181B]" : "text-[#18181B]/50"}
+          aria-hidden="true"
+        />
+      </button>
+    </TableHead>
+  );
 }

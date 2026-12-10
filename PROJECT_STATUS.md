@@ -31,7 +31,12 @@ node `69:7245`). Live at https://karls.design/vigil.
    slides under the active tab (200ms ease). Pill sits 24px from neighbor labels
    (frame specifies 32; tuned per Karl, the design counterpart).
 6. **Favicon.** Solid cobalt `#1F53FF` circle (`public/favicon.svg`).
-7. **Live timer.** Seconds tick up from each period's total from page load; one
+7. **Sortable table columns.** Every column header sorts on click (Phosphor
+   `ArrowsDownUp` when unsorted, `ArrowUp`/`ArrowDown` when sorted). First click
+   applies the column's natural direction (numbers big-to-small, words a-to-z), then
+   toggles, then back to default. Rank shows each site's true rank; pagination resets
+   on sort; the share bar scale stays anchored to the busiest site.
+8. **Live timer.** Seconds tick up from each period's total from page load; one
    shared clock across tab switches. Colons pulse on a 1s cycle
    (`prefers-reduced-motion` respected).
 
@@ -46,6 +51,7 @@ node `69:7245`). Live at https://karls.design/vigil.
 - [x] Tune pill-to-neighbor gap to 24px
 - [x] Cobalt #1F53FF circle favicon
 - [x] Blinking colons + live seconds accrual
+- [x] Sortable column headers (Phosphor sort icons)
 - [x] PROJECT_STATUS.md (this file)
 
 ### Open
