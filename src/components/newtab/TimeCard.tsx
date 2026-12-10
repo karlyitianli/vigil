@@ -91,8 +91,8 @@ export default function TimeCard({
 
 function Segment({ value, label }: { value: string; label: string }) {
   return (
-    <div className="flex min-w-[112px] flex-col items-center gap-[2px]">
-      <span className="text-[80px] font-semibold leading-[97px] text-[#1A1A1A]">{value}</span>
+    <div className="flex min-w-0 flex-col items-center gap-[2px] md:min-w-[112px]">
+      <span className="text-[56px] font-semibold leading-[68px] text-[#1A1A1A] md:text-[80px] md:leading-[97px]">{value}</span>
       <span className="text-[13px] font-medium uppercase leading-[18px] tracking-[1.5px] text-[#1A1A1A]/50">
         {label}
       </span>
@@ -103,7 +103,7 @@ function Segment({ value, label }: { value: string; label: string }) {
 function Colon() {
   return (
     <span
-      className="colon-blink w-[31px] text-center text-[80px] font-normal leading-[97px] text-[#1A1A1A]"
+      className="colon-blink w-4 text-center text-[56px] font-normal leading-[68px] text-[#1A1A1A] md:w-[31px] md:text-[80px] md:leading-[97px]"
       aria-hidden="true"
     >
       :

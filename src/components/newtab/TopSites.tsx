@@ -106,15 +106,15 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
         <colgroup>
           <col className="w-[62px]" />
           <col />
-          <col className="w-[180px]" />
+          <col className="hidden w-[180px] md:table-column" />
           <col className="w-[116px]" />
-          <col className="w-[220px]" />
+          <col className="hidden w-[220px] md:table-column" />
         </colgroup>
         <TableHeader>
           <TableRow className="h-[38px] border-b border-[#E4E4E7] bg-[#FAFAFA] hover:bg-[#FAFAFA]">
             <SortHead label="Rank" className={HEAD_CELL} pad="pl-4" sortKey="rank" sort={sort} onSort={setSort} />
             <SortHead label="Website" className={HEAD_CELL} pad="pl-4" sortKey="website" sort={sort} onSort={setSort} />
-            <SortHead label="Category" className={HEAD_CELL} pad="pl-4" sortKey="category" sort={sort} onSort={setSort} />
+            <SortHead label="Category" className={`${HEAD_CELL} hidden md:table-cell`} pad="pl-4" sortKey="category" sort={sort} onSort={setSort} />
             <SortHead
               label="Time spent"
               className={HEAD_CELL}
@@ -124,7 +124,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
               sort={sort}
               onSort={setSort}
             />
-            <SortHead label="Share of time" className={HEAD_CELL} pad="pl-4" sortKey="share" sort={sort} onSort={setSort} />
+            <SortHead label="Share of time" className={`${HEAD_CELL} hidden md:table-cell`} pad="pl-4" sortKey="share" sort={sort} onSort={setSort} />
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -142,7 +142,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
                   </span>
                 </span>
               </TableCell>
-              <TableCell className="px-0 py-0 pl-4">
+              <TableCell className="hidden px-0 py-0 pl-4 md:table-cell">
                 <Badge className="h-[22px] rounded-md border-0 bg-[#F4F4F5] px-2 py-0 text-[12px] font-medium leading-4 text-[#18181B]">
                   {row.category}
                 </Badge>
@@ -150,7 +150,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
               <TableCell className={`${BODY_CELL} text-right pr-4`}>
                 {fmtDurationShort(row.minutes)}
               </TableCell>
-              <TableCell className="px-0 py-0 pr-4">
+              <TableCell className="hidden px-0 py-0 pr-4 md:table-cell">
                 <span className="flex items-center gap-1 pl-4">
                   <span className="h-1.5 w-32 shrink-0 overflow-hidden rounded-[3px] bg-[#F4F4F5]">
                     <span
@@ -171,7 +171,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
       </Table>
 
       <div className="flex h-[52px] shrink-0 items-center justify-between border-t border-[#E4E4E7] bg-[#FAFAFA] px-4">
-        <label className="flex items-center gap-2 text-[12px] font-normal leading-4 text-[#52525B]">
+        <label className="hidden items-center gap-2 text-[12px] md:flex font-normal leading-4 text-[#52525B]">
           Rows per page
           <span className="relative block h-7 w-[54px]">
             <select

@@ -98,6 +98,13 @@ node `69:7245`). Live at https://karls.design/vigil.
 - [x] Cell padding pass: 16px insets on Rank/Website/Category/Time spent; Share column
       content now sums to exactly its 220px width (was overflowing 16px, pressing the edge)
 - [x] PROJECT_STATUS.md (this file)
+- [x] Responsive breakpoints per the Figma file (1440 / 1280 / 768 / 390):
+      content stays a fixed 984px column down to 1280 (container max 1024px,
+      20px gutters); below 1024 it goes fluid with 56px gutters (768 frame
+      shows a ~660px column); below 768 the table drops the Category and
+      Share-of-time columns, keeping Rank / Website / Time spent, and the
+      period tabs and timer digits shrink so nothing overflows at 390px;
+      the rows-per-page control hides on phones (page count + arrows stay)
 
 ### Open
 - [ ] Design call: >99h periods run wider than the frame's fixed digit columns —

@@ -40,7 +40,7 @@ export default function PeriodSelector({ periods, value, onChange }: Props) {
 
   return (
     <Tabs value={value} onValueChange={onChange}>
-      <TabsList ref={listRef} className="relative h-auto w-full justify-center gap-2 rounded-none bg-transparent p-0">
+      <TabsList ref={listRef} className="relative h-auto w-full justify-center gap-1.5 rounded-none bg-transparent p-0 md:gap-2">
         <span
           aria-hidden="true"
           className="absolute left-0 top-0 h-11 rounded-full bg-[#1A1A1A]/10"
@@ -58,7 +58,7 @@ export default function PeriodSelector({ periods, value, onChange }: Props) {
           <TabsTrigger
             key={p.id}
             value={p.id}
-            className="relative h-11 flex-none rounded-full border-0 bg-transparent px-4 py-0 text-[20px] font-medium leading-7 text-[#1A1A1A]/20 shadow-none transition-colors duration-150 hover:bg-[#1A1A1A]/10 hover:text-[#1A1A1A] data-[state=active]:bg-transparent data-[state=active]:text-[#1A1A1A] data-[state=active]:shadow-none"
+            className="relative h-11 flex-none rounded-full border-0 bg-transparent px-2 py-0 text-[15px] font-medium leading-5 md:px-4 md:text-[20px] md:leading-7 text-[#1A1A1A]/20 shadow-none transition-colors duration-150 hover:bg-[#1A1A1A]/10 hover:text-[#1A1A1A] data-[state=active]:bg-transparent data-[state=active]:text-[#1A1A1A] data-[state=active]:shadow-none"
           >
             {p.label}
           </TabsTrigger>

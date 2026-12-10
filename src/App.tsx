@@ -88,7 +88,7 @@ export default function App() {
 
   return (
     <main className="min-h-screen bg-white text-[#18181B]">
-      <div className="mx-auto flex w-full max-w-[1024px] flex-col gap-6 px-5 pb-5 pt-14">
+      <div className="mx-auto flex w-full max-w-[1024px] flex-col gap-6 px-5 pb-5 pt-14 md:px-14 lg:px-5">
         <PeriodSelector
           periods={periods!.map(({ id, label }) => ({ id, label }))}
           value={period}
