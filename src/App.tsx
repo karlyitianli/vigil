@@ -29,18 +29,16 @@ export default function App() {
   const summary = useMemo(() => summarize(SESSIONS, active.range), [active]);
 
   return (
-    <main className="min-h-screen bg-white font-sans text-[#18181B] antialiased">
-      <div className="mx-auto flex max-w-[920px] flex-col px-6 pb-24 pt-12">
+    <main className="min-h-screen bg-white text-[#18181B]">
+      <div className="mx-auto flex w-full max-w-[1024px] flex-col gap-6 px-5 pb-5 pt-14">
         <PeriodSelector
           periods={PERIODS.map(({ id, label }) => ({ id, label }))}
           value={period}
           onChange={(id: string) => setPeriod(id as PeriodId)}
         />
         <TimeCard minutes={summary.totalMinutes} />
-        <h2 className="mt-12 text-[24px] font-semibold tracking-[-0.01em]">Top sites</h2>
-        <div className="mt-4">
-          <TopSites rollups={summary.byDomain} />
-        </div>
+        <h2 className="text-[18px] font-medium leading-[18px] text-[#1A1A1A]">Top sites</h2>
+        <TopSites rollups={summary.byDomain} />
       </div>
     </main>
   );

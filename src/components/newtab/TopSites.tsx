@@ -1,14 +1,28 @@
-import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import Favicon from "@/components/newtab/Favicon";
 import type { DomainRollup } from "@/lib/aggregate";
 import { fmtPct } from "@/lib/format";
 
 const ROWS_PER_PAGE_OPTIONS = [10, 25, 50];
 
-const GRID =
-  "grid grid-cols-[56px_minmax(0,1fr)_150px_120px_230px] items-center gap-x-4 px-6";
+/** The mockup's longest bar fills 78.43px of the 128px track (61.27%). */
+const TOP_BAR_FILL_PCT = 61.27;
+
+const HEAD_CELL = "h-[38px] px-0 text-[12px] font-medium leading-4 text-[#18181B]";
+const BODY_CELL = "px-0 text-[14px] font-normal leading-5 text-[#18181B]";
 
 export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -22,132 +36,143 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
 
   const start = (page - 1) * rowsPerPage;
   const visible = rollups.slice(start, start + rowsPerPage);
-  const topShare = useMemo(() => rollups[0]?.share ?? 0, [rollups]);
+  const topMinutes = rollups[0]?.minutes ?? 0;
 
   if (rollups.length === 0) {
     return (
-      <div className="rounded-xl border border-[#E4E4E7] bg-white py-16 text-center text-[15px] text-[#52525B]">
-        No browsing recorded for this period.
-      </div>
+      <Card className="rounded-lg border-[#E4E4E7] bg-white py-0 shadow-none">
+        <div className="py-16 text-center text-[14px] text-[#52525B]">
+          No browsing recorded for this period.
+        </div>
+      </Card>
     );
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-[#E4E4E7] bg-white">
-      <div className={`${GRID} border-b border-[#E4E4E7] bg-[#FAFAFA] py-4 text-[15px] font-medium text-[#18181B]`}>
-        <span>Rank</span>
-        <span>Website</span>
-        <span>Category</span>
-        <span className="text-right">Time spent</span>
-        <span>Share</span>
-      </div>
+    <Card className="gap-0 overflow-hidden rounded-lg border-[#E4E4E7] bg-white py-0 shadow-none">
+      <Table>
+        <colgroup>
+          <col className="w-[62px]" />
+          <col />
+          <col className="w-[180px]" />
+          <col className="w-[116px]" />
+          <col className="w-[220px]" />
+        </colgroup>
+        <TableHeader>
+          <TableRow className="h-[38px] border-b border-[#E4E4E7] bg-[#FAFAFA] hover:bg-[#FAFAFA]">
+            <TableHead className={`${HEAD_CELL} pl-4`}>Rank</TableHead>
+            <TableHead className={HEAD_CELL}>Website</TableHead>
+            <TableHead className={HEAD_CELL}>Category</TableHead>
+            <TableHead className={`${HEAD_CELL} text-right`}>Time spent</TableHead>
+            <TableHead className={`${HEAD_CELL} pl-8`}>Share</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {visible.map((row, i) => (
+            <TableRow
+              key={row.domain}
+              className="h-[34px] border-b border-[#E4E4E7] hover:bg-transparent"
+            >
+              <TableCell className={`${BODY_CELL} pl-4`}>{start + i + 1}</TableCell>
+              <TableCell className="px-0">
+                <span className="flex items-center gap-2">
+                  <Favicon domain={row.domain} />
+                  <span className="truncate text-[14px] font-medium leading-5 text-[#18181B]">
+                    {row.domain}
+                  </span>
+                </span>
+              </TableCell>
+              <TableCell className="px-0">
+                <Badge className="h-[22px] rounded-md border-0 bg-[#F4F4F5] px-2 py-0 text-[12px] font-medium leading-4 text-[#18181B]">
+                  {row.category}
+                </Badge>
+              </TableCell>
+              <TableCell className={`${BODY_CELL} text-right`}>
+                {fmtDurationShort(row.minutes)}
+              </TableCell>
+              <TableCell className="px-0 pr-4">
+                <span className="flex items-center gap-3 pl-8">
+                  <span className="h-1.5 w-32 shrink-0 overflow-hidden rounded-[3px] bg-[#F4F4F5]">
+                    <span
+                      className="block h-full rounded-[3px] bg-[#233E96]"
+                      style={{
+                        width: `${topMinutes > 0 ? (row.minutes / topMinutes) * TOP_BAR_FILL_PCT : 0}%`,
+                      }}
+                    />
+                  </span>
+                  <span className="w-12 text-right text-[14px] font-normal leading-5 tabular-nums text-[#18181B]">
+                    {fmtPct(row.share)}
+                  </span>
+                </span>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
 
-      <ul>
-        {visible.map((row, i) => (
-          <li
-            key={row.domain}
-            className={`${GRID} h-[58px] border-b border-[#F4F4F5] text-[15px] last:border-b-0`}
-          >
-            <span className="text-[#18181B]">{start + i + 1}</span>
-            <span className="flex min-w-0 items-center gap-2.5">
-              <Favicon domain={row.domain} />
-              <span className="truncate text-[#18181B]">{row.domain}</span>
-            </span>
-            <span>
-              <span className="inline-flex items-center rounded-md bg-[#F4F4F5] px-2.5 py-1 text-[13px] font-medium text-[#18181B]">
-                {row.category}
-              </span>
-            </span>
-            <span className="text-right text-[#18181B]">{fmtDurationShort(row.minutes)}</span>
-            <span className="flex items-center gap-3">
-              <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#F4F4F5]">
-                <span
-                  className="block h-full rounded-full bg-[#233E96]"
-                  style={{ width: `${topShare > 0 ? (row.share / topShare) * 100 : 0}%` }}
-                />
-              </span>
-              <span className="w-14 text-right tabular-nums text-[#18181B]">{fmtPct(row.share)}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-
-      <div className="flex items-center justify-between border-t border-[#E4E4E7] bg-[#FAFAFA] px-6 py-3">
-        <label className="flex items-center gap-3 text-[14px] text-[#52525B]">
+      <div className="flex h-[52px] shrink-0 items-center justify-between border-t border-[#E4E4E7] bg-[#FAFAFA] px-4">
+        <label className="flex items-center gap-2 text-[12px] font-normal leading-4 text-[#52525B]">
           Rows per page
-          <select
-            value={rowsPerPage}
-            onChange={(e) => setRowsPerPage(Number(e.target.value))}
-            className="rounded-lg border border-[#E4E4E7] bg-white px-3 py-1.5 text-[14px] text-[#18181B] outline-none"
-          >
-            {ROWS_PER_PAGE_OPTIONS.map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
+          <span className="relative block h-7 w-[54px]">
+            <select
+              value={rowsPerPage}
+              onChange={(e) => setRowsPerPage(Number(e.target.value))}
+              className="h-full w-full appearance-none rounded-md border border-[#E4E4E7] bg-white pl-2 pr-1 text-[12px] font-medium leading-4 text-[#18181B] outline-none"
+            >
+              {ROWS_PER_PAGE_OPTIONS.map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-1 top-1/2 size-4 -translate-y-1/2 text-[#52525B]" />
+          </span>
         </label>
 
-        <div className="flex items-center gap-2">
-          <span className="mr-2 text-[14px] text-[#52525B]">
+        <div className="flex items-center gap-4">
+          <span className="text-[12px] font-normal leading-4 text-[#52525B]">
             {start + 1}-{Math.min(start + rowsPerPage, rollups.length)} of {rollups.length}
           </span>
-          <PageButton
-            label="Previous page"
-            disabled={page === 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </PageButton>
-          {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
-            <button
-              key={n}
-              type="button"
-              onClick={() => setPage(n)}
-              aria-current={n === page ? "page" : undefined}
-              className={
-                n === page
-                  ? "flex h-8 w-8 items-center justify-center rounded-md bg-[#E9EEFF] text-[14px] font-medium text-[#233E96]"
-                  : "flex h-8 w-8 items-center justify-center rounded-md text-[14px] text-[#18181B] hover:bg-[#F4F4F5]"
-              }
+          <div className="flex items-center gap-1.5">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Previous page"
+              disabled={page === 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="h-7 w-7 rounded-md p-0 text-[#1A1A1A] hover:bg-black/5"
             >
-              {n}
-            </button>
-          ))}
-          <PageButton
-            label="Next page"
-            disabled={page === pageCount}
-            onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
-          >
-            <ChevronRight className="h-4 w-4" />
-          </PageButton>
+              <ChevronLeft />
+            </Button>
+            {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
+              <button
+                key={n}
+                type="button"
+                onClick={() => setPage(n)}
+                aria-current={n === page ? "page" : undefined}
+                className={
+                  n === page
+                    ? "flex h-7 w-7 items-center justify-center rounded-md bg-[#E9EEFF] text-[12px] font-medium leading-4 text-[#18181B]"
+                    : "flex h-7 w-7 items-center justify-center rounded-md text-[12px] font-medium leading-4 text-[#18181B]"
+                }
+              >
+                {n}
+              </button>
+            ))}
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Next page"
+              disabled={page === pageCount}
+              onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+              className="h-7 w-7 rounded-md p-0 text-[#1A1A1A] hover:bg-black/5"
+            >
+              <ChevronRight />
+            </Button>
+          </div>
         </div>
       </div>
-    </div>
-  );
-}
-
-function PageButton({
-  children,
-  label,
-  disabled,
-  onClick,
-}: {
-  children: React.ReactNode;
-  label: string;
-  disabled: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      disabled={disabled}
-      onClick={onClick}
-      className="flex h-8 w-8 items-center justify-center rounded-md text-[#18181B] disabled:opacity-30"
-    >
-      {children}
-    </button>
+    </Card>
   );
 }
 

@@ -1,3 +1,5 @@
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
 interface PeriodOption {
   id: string;
   label: string;
@@ -11,25 +13,18 @@ interface Props {
 
 export default function PeriodSelector({ periods, value, onChange }: Props) {
   return (
-    <nav aria-label="Reporting period" className="flex items-center justify-center gap-9">
-      {periods.map((p) => {
-        const active = p.id === value;
-        return (
-          <button
+    <Tabs value={value} onValueChange={onChange}>
+      <TabsList className="h-auto w-full justify-center gap-8 rounded-none bg-transparent p-0">
+        {periods.map((p) => (
+          <TabsTrigger
             key={p.id}
-            type="button"
-            aria-pressed={active}
-            onClick={() => onChange(p.id)}
-            className={
-              active
-                ? "rounded-full bg-[#F4F4F5] px-7 py-3 text-[17px] font-medium text-[#18181B]"
-                : "rounded-full px-3 py-3 text-[17px] text-[#B9B9BE] transition-colors hover:text-[#18181B]"
-            }
+            value={p.id}
+            className="h-11 flex-none rounded-full border-0 px-0 py-0 text-[20px] font-medium leading-7 text-[#1A1A1A]/20 shadow-none hover:text-[#1A1A1A]/40 data-[state=active]:bg-[#1A1A1A]/10 data-[state=active]:px-4 data-[state=active]:text-[#1A1A1A] data-[state=active]:shadow-none"
           >
             {p.label}
-          </button>
-        );
-      })}
-    </nav>
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
   );
 }

@@ -9,7 +9,7 @@ export default function Favicon({ domain }: Props) {
 
   if (failed) {
     return (
-      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[#F4F4F5] text-[11px] font-semibold text-[#52525B]">
+      <span className="flex h-4 w-4 shrink-0 items-center justify-center bg-[#F4F4F5] text-[9px] font-semibold text-[#52525B]">
         {domain.replace(/^www\./, "").charAt(0).toUpperCase()}
       </span>
     );
@@ -19,10 +19,10 @@ export default function Favicon({ domain }: Props) {
     <img
       src={`https://www.google.com/s2/favicons?domain=${domain}&sz=64`}
       alt=""
-      width={20}
-      height={20}
+      width={16}
+      height={16}
       loading="lazy"
-      className="h-5 w-5 shrink-0 rounded"
+      className="h-4 w-4 shrink-0"
       onError={() => setFailed(true)}
     />
   );
