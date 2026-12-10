@@ -111,3 +111,4 @@ node `69:7245`). Live at https://karls.design/vigil.
       shrink the digits vs let columns grow (pending Karl)
 - [ ] Historical backfill for the tracker (it records from install forward; no history before that)
 - [ ] Dark mode (theme-color metas already cover both schemes; page styles are light-only)
+- [x] README: FAQ section (what Vigil is, who/why, how tracking works, what doesn't count, what's recorded, privacy and data location, Today reset, period displays, web vs extension data, install pointer); refreshed stale Current state / Next up / extension notes to match the shipped tracker
