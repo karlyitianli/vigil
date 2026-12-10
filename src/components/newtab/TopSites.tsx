@@ -124,7 +124,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
               sort={sort}
               onSort={setSort}
             />
-            <SortHead label="Share" className={HEAD_CELL} pad="pl-4" sortKey="share" sort={sort} onSort={setSort} />
+            <SortHead label="Share of time" className={HEAD_CELL} pad="pl-4" sortKey="share" sort={sort} onSort={setSort} />
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -151,7 +151,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
                 {fmtDurationShort(row.minutes)}
               </TableCell>
               <TableCell className="px-0 py-0 pr-4">
-                <span className="flex items-center gap-3 pl-4">
+                <span className="flex items-center gap-1 pl-4">
                   <span className="h-1.5 w-32 shrink-0 overflow-hidden rounded-[3px] bg-[#F4F4F5]">
                     <span
                       className="block h-full rounded-[3px] bg-[#233E96]"
