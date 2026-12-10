@@ -105,6 +105,12 @@ node `69:7245`). Live at https://karls.design/vigil.
       Share-of-time columns, keeping Rank / Website / Time spent, and the
       period tabs and timer digits shrink so nothing overflows at 390px;
       the rows-per-page control hides on phones (page count + arrows stay)
+- [x] Service worker crash fix: manifest.json was missing the "alarms"
+      permission, so chrome.alarms was undefined and background.js threw at
+      load ("Cannot read properties of undefined (reading 'onAlarm')",
+      service worker registration status 15). The tracker never started, so
+      the dashboard kept showing the sample data. "alarms" is now in
+      permissions; a fresh build registers the worker cleanly.
 - [x] Tracker idle fix: the worker kept an in-memory "user is active" flag that
       resets to active every time the suspended service worker wakes, so after
       its first suspension the 1-minute alarm kept crediting ~60s per wake-up
