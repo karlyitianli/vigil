@@ -111,6 +111,13 @@ node `69:7245`). Live at https://karls.design/vigil.
       the body rule carried Plex. The theme variable is now
       "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif, so Plex is
       primary and the system stack is only a fallback everywhere.
+- [x] All five period clocks share the tracker's focus rule: Week/Month/
+      Quarter/Year still ran the old unconditional page-load stopwatch, so
+      they ticked even while the dashboard was focused. They now accrue from
+      the same unfocused-only gate and re-anchor on the same changed tracker
+      read as Today, and each period's base carries today's post-snapshot
+      tracked minutes, so the clocks freeze together and reconcile
+      (Week minus Today stays the days before today).
 - [x] Whole-second clock: the tracker hands the dashboard fractional minutes
       (seconds / 60), which TimeCard split into segments without flooring, so
       Today rendered 44.57 and could render a float artifact

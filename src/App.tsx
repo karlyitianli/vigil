@@ -53,13 +53,24 @@ export default function App() {
     [data, active],
   );
 
-  // In the extension the Today clock reads the tracker's live total: it
-  // grows while other tabs are in focus and holds the true value while the
-  // dashboard itself is focused (the tracker does not count the dashboard).
+  // In the extension every clock reads the tracker live: each period's
+  // base carries today's tracked minutes and all five accrue from the same
+  // focus gate (the tracker does not count the dashboard itself), so they
+  // tick together while you are elsewhere and freeze together here.
   const isExtension = data?.source === "extension";
   const [liveMinutes, setLiveMinutes] = useState<number | null>(null);
   const [liveAsOfMs, setLiveAsOfMs] = useState<number | null>(null);
   const lastLiveRef = useRef<number | null>(null);
+  // Today's minutes inside the same snapshot the summaries come from, so
+  // every period can carry the minutes tracked since that snapshot and the
+  // clocks stay in lockstep (Week minus Today = the days before today).
+  const todaySnapshotMinutes = useMemo(
+    () =>
+      data && today
+        ? summarize(data.sessions, rangeForDay(today)).totalMinutes
+        : 0,
+    [data, today],
+  );
   useEffect(() => {
     if (!isExtension || !today) {
       setLiveMinutes(null);
@@ -94,8 +105,10 @@ export default function App() {
   }
 
   const minutes =
-    isExtension && period === "today" && liveMinutes !== null
-      ? liveMinutes
+    isExtension && liveMinutes !== null
+      ? period === "today"
+        ? liveMinutes
+        : summary.totalMinutes + (liveMinutes - todaySnapshotMinutes)
       : summary.totalMinutes;
 
   return (
@@ -110,7 +123,7 @@ export default function App() {
           minutes={minutes}
           showDays={period !== "today"}
           resetAtMidnight={period === "today"}
-          live={isExtension && period === "today"}
+          live={isExtension}
           asOfMs={liveAsOfMs ?? undefined}
         />
         <h2 className="text-[18px] font-medium leading-[18px] text-[#1A1A1A]">

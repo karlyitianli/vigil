@@ -26,8 +26,8 @@ interface Props {
   resetAtMidnight?: boolean;
   /** The base minutes already update live (extension tracker); accrue
       locally from `asOfMs` while the dashboard is not the focused tab
-      (the tracker never counts the dashboard itself, so the clock holds
-      while it has focus and ticks while you are elsewhere). */
+      (the tracker never counts the dashboard itself, so every period's
+      clock holds while it has focus and ticks while you are elsewhere). */
   live?: boolean;
   /** Timestamp of the tracker read behind `minutes`. The live clock
       accrues locally from it; the next changed read re-anchors. */
