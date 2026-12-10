@@ -4,36 +4,73 @@ import { Card, CardContent } from "@/components/ui/card";
 
 /** Captured once per page load so accrued time stays continuous across period switches. */
 const PAGE_LOAD_MS = Date.now();
+const LOAD_DAY = localDayKey(new Date(PAGE_LOAD_MS));
+
+function localDayKey(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function localMidnightMs(d: Date): number {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+}
 
 interface Props {
   /** Total tracked minutes for the period. */
   minutes: number;
+  /** Week/Month/Quarter/Year render a days unit in front: DD:HH:MM:SS. */
+  showDays?: boolean;
+  /** Today resets to 00:00:00 once the local day rolls over. */
+  resetAtMidnight?: boolean;
 }
 
 function pad(n: number): string {
   return String(n).padStart(2, "0");
 }
 
-export default function TimeCard({ minutes }: Props) {
-  const [accruedSeconds, setAccruedSeconds] = useState(() =>
-    Math.floor((Date.now() - PAGE_LOAD_MS) / 1000)
-  );
+export default function TimeCard({ minutes, showDays = false, resetAtMidnight = false }: Props) {
+  // Accrual anchors to the page load; when the local day flips under a
+  // daily-reset period, it re-anchors to that midnight so the clock rolls
+  // back to 00:00:00 and starts the new day from zero.
+  const [anchor, setAnchor] = useState(() => ({ day: LOAD_DAY, ms: PAGE_LOAD_MS }));
+  const [accruedSeconds, setAccruedSeconds] = useState(0);
 
   useEffect(() => {
     const id = window.setInterval(() => {
-      setAccruedSeconds(Math.floor((Date.now() - PAGE_LOAD_MS) / 1000));
+      const now = new Date();
+      if (resetAtMidnight) {
+        const day = localDayKey(now);
+        if (day !== anchor.day) {
+          setAnchor({ day, ms: localMidnightMs(now) });
+          return;
+        }
+      }
+      setAccruedSeconds(Math.floor((now.getTime() - anchor.ms) / 1000));
     }, 1000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [anchor, resetAtMidnight]);
 
-  const totalSeconds = minutes * 60 + accruedSeconds;
-  const hours = Math.floor(totalSeconds / 3600);
-  const mins = Math.floor((totalSeconds % 3600) / 60);
-  const secs = totalSeconds % 60;
+  const dayFlipped = resetAtMidnight && anchor.day !== LOAD_DAY;
+  const baseSeconds = dayFlipped ? 0 : minutes * 60;
+  const totalSeconds = baseSeconds + accruedSeconds;
+
+  const days = showDays ? Math.floor(totalSeconds / 86400) : 0;
+  const rest = totalSeconds % 86400;
+  const hours = Math.floor(rest / 3600);
+  const mins = Math.floor((rest % 3600) / 60);
+  const secs = rest % 60;
 
   return (
     <Card className="rounded-lg border-[#E4E4E7] bg-[#FAFAFA] py-6 shadow-none">
       <CardContent className="flex items-start justify-center p-0">
+        {showDays ? (
+          <>
+            <Segment value={pad(days)} label="Days" />
+            <Colon />
+          </>
+        ) : null}
         <Segment value={pad(hours)} label="Hours" />
         <Colon />
         <Segment value={pad(mins)} label="Minutes" />

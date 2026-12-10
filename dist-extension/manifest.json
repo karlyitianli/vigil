@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Vigil",
+  "version": "0.1.0",
+  "description": "Keeping watch over your screen time, so your time stays yours. (Prototype: synthetic data, no tracking yet.)",
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  }
+}

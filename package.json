@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:extension": "vite build --base=./ --outDir dist-extension && cp manifest.json dist-extension/manifest.json",
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run"

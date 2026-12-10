@@ -57,6 +57,14 @@ node `69:7245`). Live at https://karls.design/vigil.
 - [x] Sortable column headers (Phosphor sort icons)
 - [x] Row hover: row tint + dotted underline on the website cell
 - [x] Header sort v2: no default icon, full-cell hover fill (#EEEEF0), full-width click target
+- [x] Time logic rules (Karl's Dec 9 spec): Today resets to 00:00:00 when the
+      local day rolls over (accrual re-anchors to midnight); Week/Month/Quarter/
+      Year show a days unit up front (DD:HH:MM:SS); weeks now start Sunday
+      (dates.ts startOfWeek, tests updated)
+- [x] Chrome MV3 extension shell for testing in Brave: root manifest.json
+      (new-tab override), `npm run build:extension` -> dist-extension/ with
+      relative paths; README "Test as an extension in Brave" section with
+      load-unpacked steps
 - [x] Share column polish: bar-to-percent gap 12px to 4px (gap-1), header renamed
       "Share of time" for clarity
 - [x] Cell padding pass: 16px insets on Rank/Website/Category/Time spent; Share column

@@ -16,9 +16,36 @@ no account system here.
 
 ## Next up
 
-1. Wrap this build in a minimal Chrome MV3 extension (new-tab override) so
-   it can be loaded unpacked in Brave and tested as the default new tab.
-2. Real capture: a background service worker reading `chrome.history` /
+1. Real capture: a background service worker reading `chrome.history` /
    tab focus, writing sessions into `chrome.storage.local` behind the
    `load.ts` seam.
-3. Then reports, intentions, and polish on top of real data.
+2. Then reports, intentions, and polish on top of real data.
+
+## Test as an extension in Brave (load unpacked)
+
+The repo ships a minimal Chrome MV3 shell (`manifest.json`, new-tab override)
+so the dashboard can run as Brave's new tab page. No permissions beyond the
+override, no background worker yet, data stays the synthetic fixture.
+
+1. Install Node 20+ if you don't have it.
+2. From the repo folder: `npm install` (first time only).
+3. Build the extension bundle: `npm run build:extension`.
+   This builds with relative asset paths into `dist-extension/` and copies
+   `manifest.json` into it.
+4. Open Brave and go to `brave://extensions`.
+5. Turn on **Developer mode** (toggle, top right).
+6. Click **Load unpacked** and select the `dist-extension` folder.
+7. Open a new tab (Cmd+T / Ctrl+T): Vigil now replaces Brave's default
+   new tab. The period selector, clock, and top-sites table all work there.
+8. To stop using it: back on `brave://extensions`, click **Remove** on the
+   Vigil card.
+
+Notes:
+
+- Unpacked extensions show a generic puzzle-piece icon instead of a store
+  icon; that's expected and harmless.
+- After changing code, re-run `npm run build:extension`, then click the
+  reload arrow on the Vigil card in `brave://extensions` and open a fresh
+  new tab.
+- The web build (`npm run build` → `dist/`) is unchanged and still deploys
+  to karls.design/vigil; only `build:extension` touches `dist-extension/`.

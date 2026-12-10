@@ -45,11 +45,10 @@ export function isWeekend(key: DateKey): boolean {
   return dow === 0 || dow === 6;
 }
 
-/** Weeks run Monday to Sunday. */
+/** Weeks run Sunday to Saturday. */
 export function startOfWeek(key: DateKey): DateKey {
   const dow = dayOfWeek(key);
-  const sinceMonday = (dow + 6) % 7;
-  return addDays(key, -sinceMonday);
+  return addDays(key, -dow);
 }
 
 export function endOfWeek(key: DateKey): DateKey {

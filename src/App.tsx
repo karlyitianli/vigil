@@ -36,7 +36,11 @@ export default function App() {
           value={period}
           onChange={(id: string) => setPeriod(id as PeriodId)}
         />
-        <TimeCard minutes={summary.totalMinutes} />
+        <TimeCard
+          minutes={summary.totalMinutes}
+          showDays={period !== "today"}
+          resetAtMidnight={period === "today"}
+        />
         <h2 className="text-[18px] font-medium leading-[18px] text-[#1A1A1A]">Top sites</h2>
         <TopSites rollups={summary.byDomain} />
       </div>

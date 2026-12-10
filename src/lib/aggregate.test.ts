@@ -23,10 +23,10 @@ const fixture: Session[] = [
 ];
 
 describe("dates", () => {
-  it("finds the Monday of a week", () => {
-    expect(startOfWeek("2026-11-28")).toBe("2026-11-23"); // a Saturday
-    expect(startOfWeek("2026-11-30")).toBe("2026-11-30"); // a Monday
-    expect(rangeForWeek("2026-11-28")).toEqual({ start: "2026-11-23", end: "2026-11-29" });
+  it("finds the Sunday of a week", () => {
+    expect(startOfWeek("2026-11-28")).toBe("2026-11-22"); // a Saturday
+    expect(startOfWeek("2026-11-29")).toBe("2026-11-29"); // a Sunday
+    expect(rangeForWeek("2026-11-28")).toEqual({ start: "2026-11-22", end: "2026-11-28" });
   });
   it("computes quarters and previous ranges", () => {
     expect(rangeForQuarter("2026-11-30")).toEqual({ start: "2026-10-01", end: "2026-12-31" });
