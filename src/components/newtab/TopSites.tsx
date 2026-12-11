@@ -322,7 +322,7 @@ function SortHead({ label, className, pad = "", sortKey, align = "left", sort, o
         type="button"
         onClick={() => onSort(nextSort(sort, sortKey))}
         aria-label={`Sort by ${label.toLowerCase()}`}
-        className={`flex h-full w-full cursor-pointer items-center gap-1 hover:bg-muted ${pad} ${
+        className={`flex h-full w-full cursor-pointer items-center gap-1 hover:bg-foreground/5 ${pad} ${
           align === "right" ? "justify-end" : ""
         }`}
       >

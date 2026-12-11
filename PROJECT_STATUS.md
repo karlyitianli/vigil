@@ -282,3 +282,9 @@ Karl asked for a Visits column on the top-sites table.
   sortable like the rest.
 - Like the paths hover card, extension visit totals span all recorded days
   rather than the active range, which the prototype accepts.
+
+## Header hover fix (Dec 10, late)
+
+Karl flagged that the table column headers showed no hover state. The
+header row is already muted, so the buttons' hover:bg-muted was invisible.
+They now hover to foreground/5, the same treatment as the pager buttons.
