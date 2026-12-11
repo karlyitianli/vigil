@@ -207,3 +207,29 @@ node `69:7245`). Live at https://karls.design/vigil.
 - [ ] Historical backfill for the tracker (it records from install forward; no history before that)
 - [ ] Dark mode (theme-color metas already cover both schemes; page styles are light-only)
 - [x] README: FAQ section (what Vigil is, who/why, how tracking works, what doesn't count, what's recorded, privacy and data location, Today reset, period displays, web vs extension data, install pointer); refreshed stale Current state / Next up / extension notes to match the shipped tracker
+
+## Publishing to the Chrome Web Store (plan, Dec 10)
+
+Estimated work: 1 to 2 hours of prep, a one-time $5 developer fee, then a
+Google review wait (usually a few days, up to a few weeks for sensitive
+permissions; contact developer support if pending over 3 weeks).
+
+Steps:
+
+1. Register as a Chrome Web Store developer at the Developer Dashboard;
+   one-time $5 fee, no yearly or per-item fees.
+2. Package: zip the contents of `dist-extension/` (manifest.json at the zip
+   root). Bump the version in manifest.json per release (currently 0.1.0).
+3. Store listing: 128x128 icon (we already build dist-extension/icon-128.png),
+   1 to 5 screenshots at 1280x800 (capture them from the dashboard), short and
+   detailed descriptions, category (Productivity), language.
+4. Privacy tab: data-usage disclosure (Vigil collects nothing; everything stays
+   in chrome.storage.local), justifications for the `tabs`, `idle`, and
+   `storage` permissions. Because `tabs` reads page URLs, a privacy policy URL
+   is likely required; host a short static page at karls.design/vigil/privacy.
+5. Submit and wait for review.
+6. Every update: re-zip, bump the version, upload again; each upload re-enters
+   review.
+
+Option: publish as "unlisted" (reachable by link, not searchable) if we want it
+off the public store listing; same review.
