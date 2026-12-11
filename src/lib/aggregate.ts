@@ -89,6 +89,7 @@ export function summarize(
   sessions: Session[],
   range: DateRange,
   pathsByDomain?: Record<string, DomainPath[]>,
+  visitsByDomain?: Record<string, number>,
 ): Summary {
   const scoped = inRange(sessions, range);
   const total = totalMinutes(scoped);
@@ -114,6 +115,15 @@ export function summarize(
     c.minutes += s.minutes;
     c.sessions += 1;
     categoryMap.set(s.category, c);
+  }
+
+  // The tracker's own visit counts (one per continuous run on a domain)
+  // override the session-row count when they are supplied: the extension
+  // folds each day into one row, so its row count is days, not visits.
+  if (visitsByDomain) {
+    for (const d of domainMap.values()) {
+      d.sessions = visitsByDomain[d.domain] ?? d.sessions;
+    }
   }
 
   const byDomain = [...domainMap.values()].sort((a, b) => b.minutes - a.minutes);

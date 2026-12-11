@@ -3,7 +3,11 @@
 // Records seconds per domain per local day in chrome.storage.local under
 // "tracker": { "2026-12-10": { "github.com": 1234.5 }, ... }, plus the top
 // page paths per domain per day under "paths":
-// { "2026-12-10": { "github.com": { "/karlyitianli/vigil": 900.5 } } }.
+// { "2026-12-10": { "github.com": { "/karlyitianli/vigil": 900.5 } } }, and a
+// visit count per domain per day under "visits":
+// { "2026-12-10": { "github.com": 4 } }. A visit is one continuous run on a
+// domain: it counts when the session starts on a domain the user was not just
+// on, so minute-by-minute alarm wakes on the same site stay one visit.
 // Paths are pathname only (never the query string or fragment), and only the
 // top few per domain-day survive, capped by PATH_CAP. The dashboard reads
 // the same buckets through loadDataset() in src/data/load.ts.
@@ -95,6 +99,15 @@ async function addSeconds(domain, dayKey, seconds, path) {
   await chrome.storage.local.set(update);
 }
 
+async function addVisit(domain, dayKey) {
+  const store = await chrome.storage.local.get("visits");
+  const visits = store.visits ?? {};
+  const day = visits[dayKey] ?? {};
+  day[domain] = (day[domain] ?? 0) + 1;
+  visits[dayKey] = day;
+  await chrome.storage.local.set({ visits });
+}
+
 // Close the open session, splitting its time across the days it spans.
 async function accrueAndClose(now) {
   if (!active) return;
@@ -169,8 +182,12 @@ async function restart(idleTransition = false) {
       active = saved;
     }
   }
+  const prevDomain = active?.domain ?? null;
   await accrueAndClose(Date.now());
   await arm();
+  if (active?.domain && active.domain !== prevDomain) {
+    await addVisit(active.domain, localDayKey(Date.now()));
+  }
 }
 
 function setUp() {

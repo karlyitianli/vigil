@@ -47,6 +47,20 @@ export const DOMAINS: { domain: string; category: string }[] = domainsJson;
  */
 export const DOMAIN_PATHS = domainPathsJson as unknown as Record<string, DomainPath[]>;
 
+/** Tracker visit buckets -> visits per domain, totaled across all days. */
+export function visitsFromTracker(visits: unknown): Record<string, number> {
+  if (!visits || typeof visits !== "object") return {};
+  const out: Record<string, number> = {};
+  for (const [day, domains] of Object.entries(visits as Record<string, unknown>)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !domains || typeof domains !== "object") continue;
+    for (const [domain, count] of Object.entries(domains as Record<string, unknown>)) {
+      if (typeof count !== "number" || !(count > 0)) continue;
+      out[domain] = (out[domain] ?? 0) + count;
+    }
+  }
+  return out;
+}
+
 /** Tracker path buckets -> top paths per domain, in minutes (all days). */
 export function pathsFromTracker(paths: unknown): Record<string, DomainPath[]> {
   if (!paths || typeof paths !== "object") return {};
@@ -84,6 +98,7 @@ export const TODAY = DATA_END;
 export interface Dataset {
   sessions: Session[];
   pathsByDomain?: Record<string, DomainPath[]>;
+  visitsByDomain?: Record<string, number>;
   today: DateKey;
   source: "extension" | "fixtures";
 }
@@ -137,7 +152,7 @@ export async function loadDataset(): Promise<Dataset> {
   const storage = trackerStorage();
   if (storage) {
     try {
-      const store = await storage.get(["tracker", "paths"]);
+      const store = await storage.get(["tracker", "paths", "visits"]);
       const tracker = store.tracker;
       if (tracker && typeof tracker === "object") {
         return {
@@ -145,6 +160,7 @@ export async function loadDataset(): Promise<Dataset> {
             tracker as Record<string, Record<string, number>>,
           ),
           pathsByDomain: pathsFromTracker(store.paths),
+          visitsByDomain: visitsFromTracker(store.visits),
           today: localDayKey(new Date()),
           source: "extension",
         };

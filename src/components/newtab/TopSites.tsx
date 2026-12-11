@@ -30,7 +30,7 @@ const TOP_BAR_FILL_PCT = 61.27;
 const HEAD_CELL = "h-[38px] px-0 text-[12px] font-medium leading-4 text-muted-foreground";
 const BODY_CELL = "px-0 py-0 text-[14px] font-normal leading-5 text-foreground";
 
-type SortKey = "rank" | "website" | "category" | "minutes" | "share";
+type SortKey = "rank" | "website" | "category" | "minutes" | "visits" | "share";
 type SortDir = "asc" | "desc";
 interface SortState {
   key: SortKey;
@@ -43,6 +43,7 @@ const NATURAL_DIR: Record<SortKey, SortDir> = {
   website: "asc",
   category: "asc",
   minutes: "desc",
+  visits: "desc",
   share: "desc",
 };
 
@@ -80,6 +81,8 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
           return dir * a.category.localeCompare(b.category);
         case "minutes":
           return dir * (a.minutes - b.minutes);
+        case "visits":
+          return dir * (a.sessions - b.sessions);
         case "share":
           return dir * (a.share - b.share);
       }
@@ -113,6 +116,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
           <col />
           <col className="hidden w-[180px] md:table-column" />
           <col className="w-[116px]" />
+          <col className="hidden w-[88px] md:table-column" />
           <col className="hidden w-[220px] md:table-column" />
         </colgroup>
         <TableHeader>
@@ -126,6 +130,14 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
               pad="pr-4"
               align="right"
               sortKey="minutes"
+              sort={sort}
+              onSort={setSort}
+            />
+            <SortHead
+              label="Visits"
+              className={`${HEAD_CELL} hidden md:table-cell`}
+              pad="pl-4"
+              sortKey="visits"
               sort={sort}
               onSort={setSort}
             />
@@ -194,6 +206,9 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
               </TableCell>
               <TableCell className={`${BODY_CELL} text-right pr-4`}>
                 {fmtDurationShort(row.minutes)}
+              </TableCell>
+              <TableCell className={`${BODY_CELL} hidden pl-4 tabular-nums md:table-cell`}>
+                {row.sessions}
               </TableCell>
               <TableCell className="hidden px-0 py-0 pr-4 md:table-cell">
                 <span className="flex items-center gap-1 pl-4">

@@ -13,7 +13,7 @@ import {
   weekdayAverages,
   type Session,
 } from "./aggregate";
-import { addDays, previousRange, rangeForQuarter, rangeForWeek, startOfWeek } from "./dates";
+import { addDays, previousRange, rangeForQuarter, rangeForWeek, startOfWeek, type DateRange } from "./dates";
 
 const fixture: Session[] = [
   { domain: "a.com", category: "Work", start: "2026-01-05T09:00:00", minutes: 30 },
@@ -121,4 +121,19 @@ describe("domain paths", () => {
   it("omits paths when none are supplied", () => {
     expect(summarize(fixture, range).byDomain[0].paths).toBeUndefined();
   });
+});
+
+it("uses the tracker's visit counts when they are supplied", () => {
+  const sessions: Session[] = [
+    { domain: "a.com", category: "Work", start: "2026-01-01T10:00:00", minutes: 30 },
+    { domain: "a.com", category: "Work", start: "2026-01-01T11:00:00", minutes: 15 },
+    { domain: "b.com", category: "Social", start: "2026-01-01T12:00:00", minutes: 10 },
+  ];
+  const range: DateRange = { start: "2026-01-01", end: "2026-01-01" };
+  const withVisits = summarize(sessions, range, undefined, { "a.com": 7 });
+  expect(withVisits.byDomain.find((d) => d.domain === "a.com")?.sessions).toBe(7);
+  // Domains without a count keep the session-row fallback.
+  expect(withVisits.byDomain.find((d) => d.domain === "b.com")?.sessions).toBe(1);
+  const withoutVisits = summarize(sessions, range);
+  expect(withoutVisits.byDomain.find((d) => d.domain === "a.com")?.sessions).toBe(2);
 });

@@ -265,3 +265,20 @@ Karl's feedback on the hover card:
   new tab; the cursor reflects it.
 - A 16px Phosphor ArrowUpRight sits right of the domain name, fading in on
   row hover in the foreground color (white under the dark default).
+
+## Visits column (Dec 10, late)
+
+Karl asked for a Visits column on the top-sites table.
+
+- A visit is one continuous run on a domain: the tracker bumps a new
+  "visits" bucket ({day: {domain: count}}) only when a session starts on a
+  domain the user was not just on, so minute-by-minute alarm wakes on the
+  same site stay one visit, and a return after idle counts as a new visit.
+- The fixtures already carry one session row per visit, so the column reads
+  straight off the rollup there; the extension passes the visits bucket
+  through summarize()'s new visitsByDomain argument, because its folded
+  one-row-per-day data would otherwise count days, not visits.
+- Column placement: between Time spent and Share of time, hidden on mobile,
+  sortable like the rest.
+- Like the paths hover card, extension visit totals span all recorded days
+  rather than the active range, which the prototype accepts.

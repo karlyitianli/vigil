@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { localDayKey, pathsFromTracker, sessionsFromTracker } from "./load";
+import { localDayKey, pathsFromTracker, sessionsFromTracker, visitsFromTracker } from "./load";
 
 describe("sessionsFromTracker", () => {
   it("converts tracker buckets into categorized sessions", () => {
@@ -56,5 +56,17 @@ describe("pathsFromTracker", () => {
   it("returns nothing for malformed buckets", () => {
     expect(pathsFromTracker(undefined)).toEqual({});
     expect(pathsFromTracker({ "2026-12-10": { "github.com": "/a" } })).toEqual({});
+  });
+});
+
+describe("visitsFromTracker", () => {
+  it("totals visits per domain across days, skipping malformed entries", () => {
+    const out = visitsFromTracker({
+      "2026-12-10": { "github.com": 3 },
+      "2026-12-11": { "github.com": 2, "netflix.com": 1 },
+      "bad-day": { "github.com": 5 },
+      "2026-12-12": { "github.com": 0 },
+    });
+    expect(out).toEqual({ "github.com": 5, "netflix.com": 1 });
   });
 });
