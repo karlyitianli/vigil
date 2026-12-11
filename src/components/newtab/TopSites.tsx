@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowDown, ArrowUp } from "@phosphor-icons/react";
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import Favicon from "@/components/newtab/Favicon";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card";
 import type { DomainRollup } from "@/lib/aggregate";
 import { fmtPct } from "@/lib/format";
 
@@ -135,12 +140,47 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
             >
               <TableCell className={`${BODY_CELL} pl-4`}>{row.rank + 1}</TableCell>
               <TableCell className="group/cell cursor-pointer px-0 py-0 pl-4">
-                <span className="flex items-center gap-2">
-                  <Favicon domain={row.domain} />
-                  <span className="truncate text-[14px] font-medium leading-5 text-foreground group-hover/cell:underline group-hover/cell:decoration-2 group-hover/cell:decoration-dotted group-hover/cell:decoration-muted-foreground group-hover/cell:underline-offset-2">
-                    {row.domain}
-                  </span>
-                </span>
+                <HoverCard>
+                  <HoverCardTrigger asChild>
+                    <span className="flex items-center gap-2">
+                      <Favicon domain={row.domain} />
+                      <span className="truncate text-[14px] font-medium leading-5 text-foreground group-hover/cell:underline group-hover/cell:decoration-2 group-hover/cell:decoration-dotted group-hover/cell:decoration-muted-foreground group-hover/cell:underline-offset-2">
+                        {row.domain}
+                      </span>
+                    </span>
+                  </HoverCardTrigger>
+                  {row.paths && row.paths.length > 0 ? (
+                    <HoverCardContent className="w-[300px] rounded-lg p-1.5">
+                      <p className="px-2.5 pb-1 pt-1.5 text-[13px] font-normal leading-4 text-muted-foreground">
+                        URL paths
+                      </p>
+                      <ul>
+                        {row.paths.map((p, i) => (
+                          <li key={p.path}>
+                            <a
+                              href={`https://${row.domain}${p.path}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="group/path flex h-[38px] items-center gap-2.5 rounded-md px-2.5 transition-colors hover:bg-muted"
+                            >
+                              <span className="w-2.5 text-[14px] leading-5 text-muted-foreground/70">
+                                {i + 1}
+                              </span>
+                              <span className="flex-1 truncate text-[14px] leading-5 text-foreground group-hover/path:text-chart-1">
+                                {p.path}
+                              </span>
+                              <ExternalLink
+                                size={16}
+                                strokeWidth={1.75}
+                                className="shrink-0 text-muted-foreground group-hover/path:text-foreground"
+                              />
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </HoverCardContent>
+                  ) : null}
+                </HoverCard>
               </TableCell>
               <TableCell className="hidden px-0 py-0 pl-4 md:table-cell">
                 <Badge className="h-[22px] rounded-md border-0 bg-accent px-2 py-0 text-[12px] font-medium leading-4 text-foreground">

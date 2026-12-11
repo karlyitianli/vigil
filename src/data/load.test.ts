@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { localDayKey, sessionsFromTracker } from "./load";
+import { localDayKey, pathsFromTracker, sessionsFromTracker } from "./load";
 
 describe("sessionsFromTracker", () => {
   it("converts tracker buckets into categorized sessions", () => {
@@ -36,5 +36,24 @@ describe("localDayKey", () => {
   it("formats the local calendar day with zero padding", () => {
     expect(localDayKey(new Date(2026, 11, 10, 23, 59))).toBe("2026-12-10");
     expect(localDayKey(new Date(2026, 0, 5, 0, 0))).toBe("2026-01-05");
+  });
+});
+
+describe("pathsFromTracker", () => {
+  it("aggregates path seconds into ranked per-domain minutes", () => {
+    const paths = {
+      "2026-12-10": { "github.com": { "/a": 60, "/b": 30 } },
+      "2026-12-11": { "github.com": { "/a": 120 }, "not-a-day": { "/x": 5 } },
+    };
+    const out = pathsFromTracker(paths);
+    expect(out["github.com"]).toEqual([
+      { path: "/a", minutes: 3 },
+      { path: "/b", minutes: 0.5 },
+    ]);
+    expect(out["not-a-day"]).toBeUndefined();
+  });
+  it("returns nothing for malformed buckets", () => {
+    expect(pathsFromTracker(undefined)).toEqual({});
+    expect(pathsFromTracker({ "2026-12-10": { "github.com": "/a" } })).toEqual({});
   });
 });

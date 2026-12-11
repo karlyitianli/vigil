@@ -1,8 +1,12 @@
 // Vigil background tracker (MV3 service worker).
 //
 // Records seconds per domain per local day in chrome.storage.local under
-// "tracker": { "2026-12-10": { "github.com": 1234.5 }, ... }. The dashboard
-// reads the same buckets through loadDataset() in src/data/load.ts.
+// "tracker": { "2026-12-10": { "github.com": 1234.5 }, ... }, plus the top
+// page paths per domain per day under "paths":
+// { "2026-12-10": { "github.com": { "/karlyitianli/vigil": 900.5 } } }.
+// Paths are pathname only (never the query string or fragment), and only the
+// top few per domain-day survive, capped by PATH_CAP. The dashboard reads
+// the same buckets through loadDataset() in src/data/load.ts.
 //
 // Rules that match the dashboard:
 // - Time belongs to the day it happened in: a session crossing local
@@ -18,6 +22,8 @@ const SESSION_KEY = "activeSession";
 // A persisted session older than this is stale (laptop sleep, a missed
 // cycle) and gets dropped rather than credited.
 const SESSION_MAX_AGE_MS = 120_000;
+// Top page paths kept per domain per day, so storage stays bounded.
+const PATH_CAP = 8;
 
 // In-memory state. A suspended service worker loses it, so every armed
 // session is mirrored to storage: a later wake adopts the persisted one
@@ -37,41 +43,62 @@ function nextLocalMidnight(ms) {
   return d.getTime();
 }
 
-function domainOf(url) {
+// The tab's target: its domain plus the page path (pathname only). The
+// query string and fragment are dropped on purpose: URLs' queries carry
+// tokens, searches, and session ids, and the dashboard only needs the path.
+function targetOf(url) {
   try {
     if (!url || !/^https?:/i.test(url)) return null;
-    return new URL(url).hostname.replace(/^www\./, "") || null;
+    const parsed = new URL(url);
+    const domain = parsed.hostname.replace(/^www\./, "") || null;
+    if (!domain) return null;
+    const path = parsed.pathname && parsed.pathname !== "/" ? parsed.pathname : null;
+    return { domain, path };
   } catch {
     return null;
   }
 }
 
-async function activeTabDomain() {
+async function activeTabTarget() {
   try {
     const [tab] = await chrome.tabs.query({
       active: true,
       lastFocusedWindow: true,
     });
-    return tab ? domainOf(tab.url) : null;
+    return tab ? targetOf(tab.url) : null;
   } catch {
     return null;
   }
 }
 
-async function addSeconds(domain, dayKey, seconds) {
+async function addSeconds(domain, dayKey, seconds, path) {
   if (seconds < 1) return;
-  const store = await chrome.storage.local.get("tracker");
+  const store = await chrome.storage.local.get(["tracker", "paths"]);
   const tracker = store.tracker ?? {};
   const day = tracker[dayKey] ?? {};
   day[domain] = Math.round(((day[domain] ?? 0) + seconds) * 100) / 100;
   tracker[dayKey] = day;
-  await chrome.storage.local.set({ tracker });
+  const update = { tracker };
+  if (path) {
+    const paths = store.paths ?? {};
+    const pathDay = paths[dayKey] ?? {};
+    const tallies = { ...(pathDay[domain] ?? {}) };
+    tallies[path] = Math.round(((tallies[path] ?? 0) + seconds) * 100) / 100;
+    pathDay[domain] = Object.fromEntries(
+      Object.entries(tallies)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, PATH_CAP),
+    );
+    paths[dayKey] = pathDay;
+    update.paths = paths;
+  }
+  await chrome.storage.local.set(update);
 }
 
 // Close the open session, splitting its time across the days it spans.
 async function accrueAndClose(now) {
   if (!active) return;
-  const { domain, startedAt } = active;
+  const { domain, path, startedAt } = active;
   active = null;
   if (!domain) return;
   let remaining = Math.max(0, (now - startedAt) / 1000);
@@ -79,7 +106,7 @@ async function accrueAndClose(now) {
   while (remaining > 0) {
     const midnight = nextLocalMidnight(at);
     const slice = Math.min(remaining, (midnight - at) / 1000);
-    await addSeconds(domain, localDayKey(at), slice);
+    await addSeconds(domain, localDayKey(at), slice, path);
     remaining -= slice;
     at = midnight;
   }
@@ -92,9 +119,9 @@ async function arm() {
     await persistSession();
     return;
   }
-  const domain = await activeTabDomain();
-  if (domain) {
-    active = { domain, startedAt: Date.now() };
+  const target = await activeTabTarget();
+  if (target) {
+    active = { ...target, startedAt: Date.now() };
   } else {
     active = null;
   }

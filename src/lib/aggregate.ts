@@ -59,6 +59,13 @@ export interface DomainRollup {
   minutes: number;
   sessions: number;
   share: number; // 0..1 of the total
+  /** Top page paths behind the domain's time, when known (the hover card). */
+  paths?: DomainPath[];
+}
+
+export interface DomainPath {
+  path: string; // pathname only, never the query string
+  minutes: number;
 }
 
 export interface CategoryRollup {
@@ -78,7 +85,11 @@ export interface Summary {
   byCategory: CategoryRollup[];
 }
 
-export function summarize(sessions: Session[], range: DateRange): Summary {
+export function summarize(
+  sessions: Session[],
+  range: DateRange,
+  pathsByDomain?: Record<string, DomainPath[]>,
+): Summary {
   const scoped = inRange(sessions, range);
   const total = totalMinutes(scoped);
   const days = diffDays(range.start, range.end) + 1;
@@ -106,6 +117,12 @@ export function summarize(sessions: Session[], range: DateRange): Summary {
   }
 
   const byDomain = [...domainMap.values()].sort((a, b) => b.minutes - a.minutes);
+  for (const d of byDomain) {
+    const paths = pathsByDomain?.[d.domain];
+    if (paths?.length) {
+      d.paths = [...paths].sort((a, b) => b.minutes - a.minutes).slice(0, 6);
+    }
+  }
   const byCategory = [...categoryMap.values()].sort((a, b) => b.minutes - a.minutes);
   if (total > 0) {
     for (const d of byDomain) d.share = d.minutes / total;

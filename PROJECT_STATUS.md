@@ -233,3 +233,24 @@ Steps:
 
 Option: publish as "unlisted" (reachable by link, not searchable) if we want it
 off the public store listing; same review.
+
+## Domain hover card with clickable URL paths (Dec 10, late)
+
+Implements Figma frame 75-257 ("Vigil / 02 · Domain hover"):
+
+- Top sites: hovering a domain opens the "URL paths" hover card (shadcn
+  hover-card added). Each path is a numbered row with an external-link icon;
+  clicking opens https://<domain><path> in a new tab. Domains without path
+  data show no card.
+- Data: summarize() takes an optional pathsByDomain map and attaches the top
+  6 paths per domain. Fixtures add demo paths for linkedin.com, github.com,
+  netflix.com, and youtube.com; linkedin matches the frame exactly
+  (/feed 38 min, /jobs 20 min of its 58).
+- Tracker: the background worker also records pathname-only page paths under
+  a separate "paths" bucket (top 8 per domain per day). The query string and
+  fragment are never recorded. README's "what it records" copy updated.
+- Extension mode: loadDataset() aggregates the paths bucket into the same
+  shape (lifetime top paths; period filtering is a possible follow-up).
+- Theme note: the Figma frame shows the light theme; the card is built on the
+  app's theme tokens, so it renders dark under the dark default pending
+  Karl's call.

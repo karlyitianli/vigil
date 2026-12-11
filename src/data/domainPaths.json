@@ -1,0 +1,18 @@
+{
+  "linkedin.com": [
+    { "path": "/feed", "minutes": 38 },
+    { "path": "/jobs", "minutes": 20 }
+  ],
+  "github.com": [
+    { "path": "/karlyitianli/vigil", "minutes": 11 },
+    { "path": "/pulls", "minutes": 4 }
+  ],
+  "netflix.com": [
+    { "path": "/watch", "minutes": 30 },
+    { "path": "/browse", "minutes": 12 }
+  ],
+  "youtube.com": [
+    { "path": "/watch", "minutes": 24 },
+    { "path": "/", "minutes": 12 }
+  ]
+}

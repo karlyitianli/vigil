@@ -5,8 +5,9 @@
 // arrives, this module is the seam: it gets replaced by reads from the
 // extension's storage, behind the same Session shape.
 
-import type { Intention, Session } from "../lib/aggregate";
+import type { DomainPath, Intention, Session } from "../lib/aggregate";
 import type { DateKey } from "../lib/dates";
+import domainPathsJson from "./domainPaths.json";
 import domainsJson from "./domains.json";
 import intentionsJson from "./intentions.json";
 import s202512 from "./sessions-2025-12.json";
@@ -39,6 +40,39 @@ export const SESSIONS: Session[] = [
 
 export const DOMAINS: { domain: string; category: string }[] = domainsJson;
 
+/**
+ * Demo paths behind each domain's time, in the shape the tracker's "paths"
+ * bucket aggregates to. Period totals: the hover card shows them whatever
+ * range is active, which is fine for the prototype's fixed dataset.
+ */
+export const DOMAIN_PATHS = domainPathsJson as unknown as Record<string, DomainPath[]>;
+
+/** Tracker path buckets -> top paths per domain, in minutes (all days). */
+export function pathsFromTracker(paths: unknown): Record<string, DomainPath[]> {
+  if (!paths || typeof paths !== "object") return {};
+  const totals = new Map<string, Map<string, number>>();
+  for (const [day, domains] of Object.entries(paths as Record<string, unknown>)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !domains || typeof domains !== "object") continue;
+    for (const [domain, pathTallies] of Object.entries(domains as Record<string, unknown>)) {
+      if (!pathTallies || typeof pathTallies !== "object") continue;
+      for (const [path, seconds] of Object.entries(pathTallies as Record<string, unknown>)) {
+        if (typeof seconds !== "number" || !(seconds > 0)) continue;
+        const perDomain = totals.get(domain) ?? new Map<string, number>();
+        perDomain.set(path, (perDomain.get(path) ?? 0) + seconds);
+        totals.set(domain, perDomain);
+      }
+    }
+  }
+  const out: Record<string, DomainPath[]> = {};
+  for (const [domain, perPath] of totals) {
+    out[domain] = [...perPath.entries()]
+      .map(([path, seconds]) => ({ path, minutes: seconds / 60 }))
+      .sort((a, b) => b.minutes - a.minutes)
+      .slice(0, 6);
+  }
+  return out;
+}
+
 export const INTENTIONS: Intention[] = intentionsJson as unknown as Intention[];
 
 export const DATA_START = "2025-12-01";
@@ -49,6 +83,7 @@ export const TODAY = DATA_END;
 
 export interface Dataset {
   sessions: Session[];
+  pathsByDomain?: Record<string, DomainPath[]>;
   today: DateKey;
   source: "extension" | "fixtures";
 }
@@ -83,7 +118,7 @@ export function sessionsFromTracker(
 type TrackerStorage = {
   chrome?: {
     storage?: {
-      local?: { get: (key: string) => Promise<{ tracker?: unknown }> };
+      local?: { get: (key: string | string[]) => Promise<Record<string, unknown>> };
     };
   };
 };
@@ -102,12 +137,14 @@ export async function loadDataset(): Promise<Dataset> {
   const storage = trackerStorage();
   if (storage) {
     try {
-      const { tracker } = await storage.get("tracker");
+      const store = await storage.get(["tracker", "paths"]);
+      const tracker = store.tracker;
       if (tracker && typeof tracker === "object") {
         return {
           sessions: sessionsFromTracker(
             tracker as Record<string, Record<string, number>>,
           ),
+          pathsByDomain: pathsFromTracker(store.paths),
           today: localDayKey(new Date()),
           source: "extension",
         };
@@ -117,7 +154,7 @@ export async function loadDataset(): Promise<Dataset> {
       // fall through to the fixtures.
     }
   }
-  return { sessions: SESSIONS, today: TODAY, source: "fixtures" };
+  return { sessions: SESSIONS, pathsByDomain: DOMAIN_PATHS, today: TODAY, source: "fixtures" };
 }
 
 /** Minutes tracked so far for a local day, or null outside the extension. */

@@ -105,3 +105,20 @@ describe("the real synthetic dataset", () => {
     expect(gradeIntention(reading, SESSIONS, "2026-11-30").status).toBe("on-track");
   });
 });
+
+describe("domain paths", () => {
+  const range = { start: "2026-01-05", end: "2026-01-06" };
+  it("attaches ranked, capped paths to domain rollups", () => {
+    const paths = {
+      "b.com": Array.from({ length: 8 }, (_, i) => ({ path: `/p${i}`, minutes: 8 - i })),
+    };
+    const s = summarize(fixture, range, paths);
+    expect(s.byDomain[0].domain).toBe("b.com");
+    expect(s.byDomain[0].paths?.[0]).toEqual({ path: "/p0", minutes: 8 });
+    expect(s.byDomain[0].paths).toHaveLength(6);
+    expect(s.byDomain[1].paths).toBeUndefined();
+  });
+  it("omits paths when none are supplied", () => {
+    expect(summarize(fixture, range).byDomain[0].paths).toBeUndefined();
+  });
+});

@@ -10,7 +10,8 @@ other people, no blocking in v1, local-first.
 **Current state:** the frontend is the new-tab dashboard frame (period
 selector, total-time card, top-sites table), matching the Figma mockup. As an
 extension, it tracks your real browsing: a background service worker records
-seconds per domain per local day in `chrome.storage.local`, and the dashboard
+seconds per domain and each domain's top page paths, per local day, in
+`chrome.storage.local`, and the dashboard
 reads it through `src/data/load.ts`. The web page still serves synthetic,
 fictional data so the design can be viewed anywhere. There is no backend and
 no account system.
@@ -101,8 +102,11 @@ worker between flushes, at most the last minute goes unrecorded.
 
 **What exactly does it record?**
 
-One thing: seconds per domain, per local day. It reads the active tab's URL
-to get the domain, and nothing else about the page — no page content, no
+Two things: seconds per domain, per local day, and each domain's most-visited
+page paths (like `/feed` or `/watch`) for the dashboard's hover card. Paths
+are pathname only: the query string and fragment are never stored, so tokens,
+searches, and session ids in a URL don't land in storage. It reads the active
+tab's URL and nothing else about the page — no page content, no
 keystrokes, no screenshots.
 
 **Where does my data go?**

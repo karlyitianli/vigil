@@ -50,7 +50,7 @@ export default function App() {
 
   const active = periods?.find((p) => p.id === period) ?? periods?.[0] ?? null;
   const summary = useMemo(
-    () => (data && active ? summarize(data.sessions, active.range) : null),
+    () => (data && active ? summarize(data.sessions, active.range, data.pathsByDomain) : null),
     [data, active],
   );
 
