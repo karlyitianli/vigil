@@ -43,14 +43,15 @@ describe("pathsFromTracker", () => {
   it("aggregates path seconds into ranked per-domain minutes", () => {
     const paths = {
       "2026-12-10": { "github.com": { "/a": 60, "/b": 30 } },
-      "2026-12-11": { "github.com": { "/a": 120 }, "not-a-day": { "/x": 5 } },
+      "2026-12-11": { "github.com": { "/a": 120 } },
+      "bad-day": { "github.com": { "/x": 5 } },
     };
     const out = pathsFromTracker(paths);
     expect(out["github.com"]).toEqual([
       { path: "/a", minutes: 3 },
       { path: "/b", minutes: 0.5 },
     ]);
-    expect(out["not-a-day"]).toBeUndefined();
+    expect(Object.keys(out)).toEqual(["github.com"]);
   });
   it("returns nothing for malformed buckets", () => {
     expect(pathsFromTracker(undefined)).toEqual({});

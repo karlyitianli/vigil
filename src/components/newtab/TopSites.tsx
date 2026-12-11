@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp } from "@phosphor-icons/react";
+import { ArrowDown, ArrowUp, ArrowUpRight } from "@phosphor-icons/react";
 import { ChevronDown, ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -136,7 +136,8 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
           {visible.map((row) => (
             <TableRow
               key={row.domain}
-              className="group h-[34px] border-b border-border hover:bg-muted"
+              onClick={() => window.open(`https://${row.domain}`, "_blank", "noopener")}
+              className="group h-[34px] cursor-pointer border-b border-border hover:bg-muted"
             >
               <TableCell className={`${BODY_CELL} pl-4`}>{row.rank + 1}</TableCell>
               <TableCell className="group/cell cursor-pointer px-0 py-0 pl-4">
@@ -147,6 +148,10 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
                       <span className="truncate text-[14px] font-medium leading-5 text-foreground group-hover/cell:underline group-hover/cell:decoration-2 group-hover/cell:decoration-dotted group-hover/cell:decoration-muted-foreground group-hover/cell:underline-offset-2">
                         {row.domain}
                       </span>
+                      <ArrowUpRight
+                        size={16}
+                        className="shrink-0 text-foreground opacity-0 transition-opacity group-hover:opacity-100"
+                      />
                     </span>
                   </HoverCardTrigger>
                   {row.paths && row.paths.length > 0 ? (
@@ -166,7 +171,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
                               <span className="w-2.5 text-[14px] leading-5 text-muted-foreground/70">
                                 {i + 1}
                               </span>
-                              <span className="flex-1 truncate text-[14px] leading-5 text-foreground group-hover/path:text-chart-1">
+                              <span className="flex-1 truncate text-[14px] leading-5 text-foreground group-hover/path:text-chart-1 dark:group-hover/path:text-white">
                                 {p.path}
                               </span>
                               <ExternalLink

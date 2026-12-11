@@ -254,3 +254,14 @@ Implements Figma frame 75-257 ("Vigil / 02 · Domain hover"):
 - Theme note: the Figma frame shows the light theme; the card is built on the
   app's theme tokens, so it renders dark under the dark default pending
   Karl's call.
+
+## Row click-through and hover polish (Dec 10, late, round 2)
+
+Karl's feedback on the hover card:
+
+- Hovered path text goes white in the dark theme (light keeps the frame's
+  blue); the row highlight and white icon already carry the hover state.
+- Clicking a top-sites row opens that domain's root (https://<domain>) in a
+  new tab; the cursor reflects it.
+- A 16px Phosphor ArrowUpRight sits right of the domain name, fading in on
+  row hover in the foreground color (white under the dark default).
