@@ -288,3 +288,5 @@ Karl asked for a Visits column on the top-sites table.
 Karl flagged that the table column headers showed no hover state. The
 header row is already muted, so the buttons' hover:bg-muted was invisible.
 They now hover to foreground/5, the same treatment as the pager buttons.
+Karl then caught the pager's own page-number buttons doing the same thing;
+they hover to foreground/5 too (the active page keeps its solid pill).

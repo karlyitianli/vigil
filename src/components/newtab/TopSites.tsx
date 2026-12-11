@@ -273,7 +273,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
                 className={
                   n === page
                     ? "flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-foreground text-[12px] font-medium leading-4"
-                    : "flex h-7 w-7 items-center justify-center rounded-md text-[12px] font-medium leading-4 text-foreground"
+                    : "flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[12px] font-medium leading-4 text-foreground transition-colors hover:bg-foreground/5"
                 }
               >
                 {n}
