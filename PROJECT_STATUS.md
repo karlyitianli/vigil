@@ -295,3 +295,12 @@ its own that was overriding the override, so they showed nothing in the
 dark theme; they now set both the light and dark hover keys to
 foreground/10. The header and page-number hovers also went from /5 to /10,
 which reads over a muted background (a /5 white tint did not).
+
+## Hover-card click fix (Dec 10, late)
+
+Karl hit a two-tab bug: clicking a URL path also fired the row's
+open-the-root handler. Radix portals the card into the DOM at <body>, but
+React still bubbles its events up the component tree, and the content is
+declared inside the row's JSX, so the path click reached the TableRow
+onClick. The card content now stops propagation, so clicks inside the card
+never open the root.

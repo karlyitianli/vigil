@@ -167,7 +167,10 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
                     </span>
                   </HoverCardTrigger>
                   {row.paths && row.paths.length > 0 ? (
-                    <HoverCardContent className="w-[300px] rounded-lg p-1.5">
+                    <HoverCardContent
+                      className="w-[300px] rounded-lg p-1.5"
+                      onClick={(e) => e.stopPropagation()}
+                    >
                       <p className="px-2.5 pb-1 pt-1.5 text-[13px] font-normal leading-4 text-muted-foreground">
                         URL paths
                       </p>
