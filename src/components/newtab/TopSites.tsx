@@ -260,7 +260,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
               aria-label="Previous page"
               disabled={page === 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="h-7 w-7 rounded-md p-0 text-foreground hover:bg-foreground/5"
+              className="h-7 w-7 rounded-md p-0 text-foreground hover:bg-foreground/10 dark:hover:bg-foreground/10"
             >
               <ChevronLeft />
             </Button>
@@ -273,7 +273,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
                 className={
                   n === page
                     ? "flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-foreground text-[12px] font-medium leading-4"
-                    : "flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[12px] font-medium leading-4 text-foreground transition-colors hover:bg-foreground/5"
+                    : "flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[12px] font-medium leading-4 text-foreground transition-colors hover:bg-foreground/10"
                 }
               >
                 {n}
@@ -285,7 +285,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
               aria-label="Next page"
               disabled={page === pageCount}
               onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
-              className="h-7 w-7 rounded-md p-0 text-foreground hover:bg-foreground/5"
+              className="h-7 w-7 rounded-md p-0 text-foreground hover:bg-foreground/10 dark:hover:bg-foreground/10"
             >
               <ChevronRight />
             </Button>
@@ -322,7 +322,7 @@ function SortHead({ label, className, pad = "", sortKey, align = "left", sort, o
         type="button"
         onClick={() => onSort(nextSort(sort, sortKey))}
         aria-label={`Sort by ${label.toLowerCase()}`}
-        className={`flex h-full w-full cursor-pointer items-center gap-1 hover:bg-foreground/5 ${pad} ${
+        className={`flex h-full w-full cursor-pointer items-center gap-1 hover:bg-foreground/10 ${pad} ${
           align === "right" ? "justify-end" : ""
         }`}
       >

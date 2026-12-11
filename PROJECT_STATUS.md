@@ -289,4 +289,9 @@ Karl flagged that the table column headers showed no hover state. The
 header row is already muted, so the buttons' hover:bg-muted was invisible.
 They now hover to foreground/5, the same treatment as the pager buttons.
 Karl then caught the pager's own page-number buttons doing the same thing;
-they hover to foreground/5 too (the active page keeps its solid pill).
+they hover to foreground/10 too (the active page keeps its solid pill).
+Round three: the carets' shadcn ghost variant carried a dark:hover tint of
+its own that was overriding the override, so they showed nothing in the
+dark theme; they now set both the light and dark hover keys to
+foreground/10. The header and page-number hovers also went from /5 to /10,
+which reads over a muted background (a /5 white tint did not).
