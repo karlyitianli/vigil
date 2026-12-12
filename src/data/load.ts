@@ -143,10 +143,54 @@ export function sessionsFromTracker(
 type TrackerStorage = {
   chrome?: {
     storage?: {
-      local?: { get: (key: string | string[]) => Promise<Record<string, unknown>> };
+      local?: {
+        get: (key: string | string[] | null) => Promise<Record<string, unknown>>;
+      };
     };
   };
 };
+
+// Per-day storage keys: the tracker writes one key per local day
+// ("tracker:2026-12-12") so each write touches only the current day.
+const TRACKER_PREFIX = "tracker:";
+const PATHS_PREFIX = "paths:";
+const VISITS_PREFIX = "visits:";
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Reassemble the per-day storage keys into the whole-history shape the
+ * converters expect. Keys that do not name a bucket and a day (the active
+ * session, the prune marker) are ignored.
+ */
+export function splitDayKeys(all: Record<string, unknown>): {
+  tracker: Record<string, Record<string, number>>;
+  paths: Record<string, Record<string, Record<string, number>>>;
+  visits: Record<string, Record<string, number>>;
+} {
+  const tracker: Record<string, Record<string, number>> = {};
+  const paths: Record<string, Record<string, Record<string, number>>> = {};
+  const visits: Record<string, Record<string, number>> = {};
+  for (const [key, value] of Object.entries(all)) {
+    if (!value || typeof value !== "object") continue;
+    if (key.startsWith(TRACKER_PREFIX) && DAY_RE.test(key.slice(TRACKER_PREFIX.length))) {
+      tracker[key.slice(TRACKER_PREFIX.length)] = value as Record<string, number>;
+    } else if (key.startsWith(PATHS_PREFIX) && DAY_RE.test(key.slice(PATHS_PREFIX.length))) {
+      paths[key.slice(PATHS_PREFIX.length)] = value as Record<
+        string,
+        Record<string, number>
+      >;
+    } else if (key.startsWith(VISITS_PREFIX) && DAY_RE.test(key.slice(VISITS_PREFIX.length))) {
+      visits[key.slice(VISITS_PREFIX.length)] = value as Record<string, number>;
+    }
+  }
+  return { tracker, paths, visits };
+}
+
+function asBucket(value: unknown): Record<string, unknown> | undefined {
+  return value && typeof value === "object"
+    ? (value as Record<string, unknown>)
+    : undefined;
+}
 
 function trackerStorage() {
   return (globalThis as TrackerStorage).chrome?.storage?.local;
@@ -162,17 +206,29 @@ export async function loadDataset(): Promise<Dataset> {
   const storage = trackerStorage();
   if (storage) {
     try {
-      const store = await storage.get(["tracker", "paths", "visits"]);
-      const tracker = store.tracker;
-      if (tracker && typeof tracker === "object") {
+      const all = await storage.get(null);
+      const days = splitDayKeys(all);
+      // Prefer the per-day layout; fall back to the legacy single buckets
+      // until the background's first migration wake. A mixed state (a crash
+      // mid-migration) prefers the per-day copy, which is the merged one.
+      const tracker = Object.keys(days.tracker).length
+        ? days.tracker
+        : asBucket(all.tracker);
+      if (tracker) {
+        const rawPaths = Object.keys(days.paths).length
+          ? days.paths
+          : asBucket(all.paths);
+        const rawVisits = Object.keys(days.visits).length
+          ? days.visits
+          : asBucket(all.visits);
         return {
           sessions: sessionsFromTracker(
             tracker as Record<string, Record<string, number>>,
           ),
-          rawPaths: store.paths,
-          rawVisits: store.visits,
-          pathsByDomain: pathsFromTracker(store.paths),
-          visitsByDomain: visitsFromTracker(store.visits),
+          rawPaths,
+          rawVisits,
+          pathsByDomain: pathsFromTracker(rawPaths),
+          visitsByDomain: visitsFromTracker(rawVisits),
           today: localDayKey(new Date()),
           source: "extension",
         };
@@ -191,13 +247,26 @@ export async function loadDataset(): Promise<Dataset> {
 }
 
 /** Minutes tracked so far for a local day, or null outside the extension. */
+let legacyTrackerExhausted = false;
 export async function readTrackedMinutes(day: DateKey): Promise<number | null> {
   const storage = trackerStorage();
   if (!storage) return null;
   try {
-    const { tracker } = await storage.get("tracker");
-    const domains =
-      (tracker as Record<string, Record<string, number>> | undefined)?.[day];
+    // The live clock polls this every second, so it reads exactly one key
+    // (the day) rather than deserializing the whole history each tick.
+    const key = `${TRACKER_PREFIX}${day}`;
+    const store = await storage.get(key);
+    let domains = store[key] as Record<string, number> | undefined;
+    if (!domains && !legacyTrackerExhausted) {
+      // Legacy layout, before the background's first migration wake; probed
+      // once, then skipped for the rest of the page's life.
+      const legacy = await storage.get("tracker");
+      const bucket = asBucket(legacy.tracker) as
+        | Record<string, Record<string, number>>
+        | undefined;
+      domains = bucket?.[day];
+      if (!bucket) legacyTrackerExhausted = true;
+    }
     if (!domains) return 0;
     const seconds = Object.values(domains).reduce(
       (sum, value) => sum + (typeof value === "number" ? value : 0),

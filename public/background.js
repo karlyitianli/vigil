@@ -1,11 +1,13 @@
 // Vigil background tracker (MV3 service worker).
 //
-// Records seconds per domain per local day in chrome.storage.local under
-// "tracker": { "2026-12-10": { "github.com": 1234.5 }, ... }, plus the top
-// page paths per domain per day under "paths":
-// { "2026-12-10": { "github.com": { "/karlyitianli/vigil": 900.5 } } }, and a
-// visit count per domain per day under "visits":
-// { "2026-12-10": { "github.com": 4 } }. A visit is one continuous run on a
+// Records seconds per domain per local day in chrome.storage.local under one
+// key per day, "tracker:2026-12-10": { "github.com": 1234.5 }, plus the top
+// page paths per domain under "paths:2026-12-10" and a visit count per
+// domain under "visits:2026-12-10". Per-day keys keep every write to the
+// current day instead of rewriting the whole history object on each wake,
+// and days older than KEEP_DAYS are pruned so storage stays bounded. The
+// legacy single-bucket layout ("tracker": { day: {...} }) is merged into
+// per-day keys on the first wake after an update. A visit is one continuous run on a
 // domain: it counts when the session starts on a domain the user was not just
 // on, so minute-by-minute alarm wakes on the same site stay one visit.
 // Paths are pathname only (never the query string or fragment), and only the
@@ -31,6 +33,16 @@ const SESSION_KEY = "activeSession";
 const SESSION_MAX_AGE_MS = 120_000;
 // Top page paths kept per domain per day, so storage stays bounded.
 const PATH_CAP = 8;
+
+// Per-day storage keys: one key per local day per bucket.
+const TRACKER_PREFIX = "tracker:";
+const PATHS_PREFIX = "paths:";
+const VISITS_PREFIX = "visits:";
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const DAY_KEY_RE = /^(?:tracker|paths|visits):(\d{4}-\d{2}-\d{2})$/;
+// The Year view reads 366 days; keep a buffer beyond it, then prune.
+const KEEP_DAYS = 400;
+const PRUNE_MARK = "lastPruneDay";
 
 // In-memory state. A suspended service worker loses it, so every armed
 // session is mirrored to storage: a later wake adopts the persisted one
@@ -80,15 +92,17 @@ async function activeTabTarget() {
 
 async function addSeconds(domain, dayKey, seconds, path) {
   if (seconds < 1) return;
-  const store = await chrome.storage.local.get(["tracker", "paths"]);
-  const tracker = store.tracker ?? {};
-  const day = tracker[dayKey] ?? {};
+  // Read and write only this day's keys: the rest of history stays untouched.
+  const trackerKey = TRACKER_PREFIX + dayKey;
+  const pathsKey = PATHS_PREFIX + dayKey;
+  const store = await chrome.storage.local.get(
+    path ? [trackerKey, pathsKey] : trackerKey,
+  );
+  const day = store[trackerKey] ?? {};
   day[domain] = Math.round(((day[domain] ?? 0) + seconds) * 100) / 100;
-  tracker[dayKey] = day;
-  const update = { tracker };
+  const update = { [trackerKey]: day };
   if (path) {
-    const paths = store.paths ?? {};
-    const pathDay = paths[dayKey] ?? {};
+    const pathDay = store[pathsKey] ?? {};
     const tallies = { ...(pathDay[domain] ?? {}) };
     tallies[path] = Math.round(((tallies[path] ?? 0) + seconds) * 100) / 100;
     pathDay[domain] = Object.fromEntries(
@@ -96,19 +110,117 @@ async function addSeconds(domain, dayKey, seconds, path) {
         .sort((a, b) => b[1] - a[1])
         .slice(0, PATH_CAP),
     );
-    paths[dayKey] = pathDay;
-    update.paths = paths;
+    update[pathsKey] = pathDay;
   }
   await chrome.storage.local.set(update);
 }
 
 async function addVisit(domain, dayKey) {
-  const store = await chrome.storage.local.get("visits");
-  const visits = store.visits ?? {};
-  const day = visits[dayKey] ?? {};
+  const key = VISITS_PREFIX + dayKey;
+  const store = await chrome.storage.local.get(key);
+  const day = store[key] ?? {};
   day[domain] = (day[domain] ?? 0) + 1;
-  visits[dayKey] = day;
-  await chrome.storage.local.set({ visits });
+  await chrome.storage.local.set({ [key]: day });
+}
+
+// Merge two day-shaped maps ({domain: number} or {domain: {path: number}})
+// by summing, so a partial migration loses nothing and double-credits nothing.
+function mergeDayData(a, b) {
+  const out = { ...(a ?? {}) };
+  for (const [domain, value] of Object.entries(b ?? {})) {
+    if (typeof value === "number") {
+      const base = typeof out[domain] === "number" ? out[domain] : 0;
+      out[domain] = Math.round((base + value) * 100) / 100;
+    } else if (value && typeof value === "object") {
+      const tallies = {
+        ...(out[domain] && typeof out[domain] === "object" ? out[domain] : {}),
+      };
+      for (const [path, seconds] of Object.entries(value)) {
+        if (typeof seconds !== "number") continue;
+        const base = typeof tallies[path] === "number" ? tallies[path] : 0;
+        tallies[path] = Math.round((base + seconds) * 100) / 100;
+      }
+      out[domain] = tallies;
+    }
+  }
+  return out;
+}
+
+// Re-apply the per-domain path cap after a merge.
+function capPathsDay(dayData) {
+  const out = {};
+  for (const [domain, tallies] of Object.entries(dayData)) {
+    out[domain] =
+      tallies && typeof tallies === "object"
+        ? Object.fromEntries(
+            Object.entries(tallies)
+              .sort((a, b) => b[1] - a[1])
+              .slice(0, PATH_CAP),
+          )
+        : tallies;
+  }
+  return out;
+}
+
+// One-time move of the legacy whole-history buckets into per-day keys.
+// Merging (not overwriting) keeps a crash mid-migration from losing data;
+// a failed pass is retried on the next wake.
+let legacyMigrated = false;
+async function migrateLegacyBuckets() {
+  if (legacyMigrated) return;
+  legacyMigrated = true;
+  try {
+    const all = await chrome.storage.local.get(null);
+    if (!("tracker" in all || "paths" in all || "visits" in all)) return;
+    const updates = {};
+    for (const [prefix, legacy] of [
+      [TRACKER_PREFIX, all.tracker],
+      [PATHS_PREFIX, all.paths],
+      [VISITS_PREFIX, all.visits],
+    ]) {
+      if (!legacy || typeof legacy !== "object") continue;
+      for (const [day, data] of Object.entries(legacy)) {
+        if (!DAY_RE.test(day) || !data || typeof data !== "object") continue;
+        const key = prefix + day;
+        const merged = mergeDayData(updates[key] ?? all[key], data);
+        updates[key] =
+          prefix === PATHS_PREFIX ? capPathsDay(merged) : merged;
+      }
+    }
+    await chrome.storage.local.set(updates);
+    await chrome.storage.local.remove(["tracker", "paths", "visits"]);
+  } catch {
+    legacyMigrated = false;
+  }
+}
+
+function dayKeyOf(key) {
+  const match = DAY_KEY_RE.exec(key);
+  return match ? match[1] : null;
+}
+
+function cutoffDayKey(todayKey) {
+  const [y, m, d] = todayKey.split("-").map(Number);
+  return localDayKey(new Date(y, m - 1, d - KEEP_DAYS).getTime());
+}
+
+// Trim day keys older than KEEP_DAYS. Runs at most once per local day; the
+// marker is written only after a successful pass so a failure retries.
+async function pruneOldDays(todayKey) {
+  try {
+    const mark = await chrome.storage.local.get(PRUNE_MARK);
+    if (mark[PRUNE_MARK] === todayKey) return;
+    const all = await chrome.storage.local.get(null);
+    const cutoff = cutoffDayKey(todayKey);
+    const stale = Object.keys(all).filter((key) => {
+      const day = dayKeyOf(key);
+      return day !== null && day < cutoff;
+    });
+    if (stale.length) await chrome.storage.local.remove(stale);
+    await chrome.storage.local.set({ [PRUNE_MARK]: todayKey });
+  } catch {
+    // Housekeeping; a failed pass retries on a later wake.
+  }
 }
 
 // Close the open session, splitting its time across the days it spans.
@@ -182,6 +294,8 @@ async function userIsActive() {
 }
 
 async function restart(idleTransition = false) {
+  await migrateLegacyBuckets();
+  await pruneOldDays(localDayKey(Date.now()));
   if (!(await userIsActive()) && !idleTransition && !(await audibleTarget())) {
     // Woke up idle or locked (an alarm after a suspension, say): time we
     // cannot vouch for stays uncounted, so drop the persisted session.

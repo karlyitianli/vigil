@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { localDayKey, pathsFromTracker, sessionsFromTracker, visitsFromTracker } from "./load";
+import {
+  localDayKey,
+  pathsFromTracker,
+  readTrackedMinutes,
+  sessionsFromTracker,
+  splitDayKeys,
+  visitsFromTracker,
+} from "./load";
 
 describe("sessionsFromTracker", () => {
   it("converts tracker buckets into categorized sessions", () => {
@@ -91,5 +98,61 @@ describe("pathsFromTracker range", () => {
     expect(pathsFromTracker(paths, new Set(["2026-12-11"]))).toEqual({
       "github.com": [{ path: "/b", minutes: 2 }],
     });
+  });
+});
+
+describe("splitDayKeys", () => {
+  it("reassembles per-day storage keys into the whole-history shape", () => {
+    const days = splitDayKeys({
+      "tracker:2026-12-11": { "github.com": 600 },
+      "paths:2026-12-11": { "github.com": { "/a": 400 } },
+      "visits:2026-12-11": { "github.com": 3 },
+      "tracker:2026-12-10": { "figma.com": 60 },
+      "tracker:not-a-day": { "x.com": 1 },
+      activeSession: { domain: "github.com", startedAt: 1 },
+      lastPruneDay: "2026-12-12",
+    });
+    expect(days.tracker).toEqual({
+      "2026-12-11": { "github.com": 600 },
+      "2026-12-10": { "figma.com": 60 },
+    });
+    expect(days.paths).toEqual({
+      "2026-12-11": { "github.com": { "/a": 400 } },
+    });
+    expect(days.visits).toEqual({ "2026-12-11": { "github.com": 3 } });
+  });
+});
+
+describe("readTrackedMinutes", () => {
+  it("reads only the requested day's key once the legacy bucket is gone", async () => {
+    const requested: (string | string[] | null)[] = [];
+    (globalThis as unknown as { chrome?: unknown }).chrome = {
+      storage: {
+        local: {
+          get: async (key: string | string[] | null) => {
+            requested.push(key);
+            if (key === "tracker:2026-12-12") {
+              return { "tracker:2026-12-12": { "github.com": 120, "figma.com": 60 } };
+            }
+            return {};
+          },
+        },
+      },
+    };
+    try {
+      // A day with data reads exactly one key; an empty day probes the
+      // legacy bucket once and then reads only its own key.
+      expect(await readTrackedMinutes("2026-12-12")).toBe(3);
+      expect(await readTrackedMinutes("2026-12-13")).toBe(0);
+      expect(await readTrackedMinutes("2026-12-14")).toBe(0);
+      expect(requested).toEqual([
+        "tracker:2026-12-12",
+        "tracker:2026-12-13",
+        "tracker",
+        "tracker:2026-12-14",
+      ]);
+    } finally {
+      delete (globalThis as unknown as { chrome?: unknown }).chrome;
+    }
   });
 });
