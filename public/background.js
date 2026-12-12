@@ -15,7 +15,10 @@
 // Rules that match the dashboard:
 // - Time belongs to the day it happened in: a session crossing local
 //   midnight is split at 00:00:00.
-// - Idle (no input for 60s) and locked stop accrual; activity resumes it.
+// - Idle (no input for 60s) and locked stop accrual, unless a tab in the
+//   focused window is playing audio: media watching and listening have no
+//   input, and the audible tab's domain earns the time. Activity resumes
+//   normal accrual.
 // - Only http/https pages count. chrome:// pages, and Vigil's own new-tab
 //   page, never accrue.
 
@@ -126,13 +129,30 @@ async function accrueAndClose(now) {
 }
 
 // Start accruing the currently focused tab, if the user is active.
-async function arm() {
-  if (!(await userIsActive())) {
-    active = null;
-    await persistSession();
-    return;
+// A tab playing audio keeps accrual alive while the user is idle or the
+// machine is locked: passive watching (Netflix, YouTube) and listening
+// involve no input, but the time is real. The audible tab's own domain
+// earns it; the focused window's audible tab wins if there are several.
+async function audibleTarget() {
+  try {
+    const tabs = await chrome.tabs.query({ audible: true });
+    if (tabs.length === 0) return null;
+    const focused = await chrome.windows
+      .getLastFocused()
+      .catch(() => null);
+    const inFocused = focused
+      ? tabs.filter((tab) => tab.windowId === focused.id)
+      : [];
+    return targetOf((inFocused[0] ?? tabs[0]).url);
+  } catch {
+    return null;
   }
-  const target = await activeTabTarget();
+}
+
+async function arm() {
+  const target = (await userIsActive())
+    ? await activeTabTarget()
+    : await audibleTarget();
   if (target) {
     active = { ...target, startedAt: Date.now() };
   } else {
@@ -162,7 +182,7 @@ async function userIsActive() {
 }
 
 async function restart(idleTransition = false) {
-  if (!(await userIsActive()) && !idleTransition) {
+  if (!(await userIsActive()) && !idleTransition && !(await audibleTarget())) {
     // Woke up idle or locked (an alarm after a suspension, say): time we
     // cannot vouch for stays uncounted, so drop the persisted session.
     active = null;

@@ -336,3 +336,17 @@ clock holds instead of inventing time. Still open as a design call, not
 fixed here: the tracker stops accruing after 60 seconds without input, so
 passive video watching (Netflix) undercounts; candidate fix is crediting
 time while a tab in the focused window is audible.
+
+## Bars are the label; media keeps accrual alive (Dec 12, midday)
+
+Karl redefined the share-of-time bar: the fills should sum to 100%, each
+one equal to its row's real share of the period's time (one site on Today
+= a full bar). Fo's previous build scaled bars relative to the busiest
+site instead, so they did not sum to 100%; the fill is now row.share
+directly and the topMinutes scale is gone. And per Karl's go, the tracker
+now credits time while a tab is playing audio: when idle or locked, an
+audible tab in the last-focused window (else any audible tab) keeps the
+session alive and its own domain earns the time, so passive Netflix or
+YouTube watching and listening no longer drop off after 60 seconds
+without input. Tradeoff to watch: leaving audio playing on a locked
+machine keeps crediting that domain until it stops.

@@ -89,12 +89,6 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
 
   const start = (page - 1) * rowsPerPage;
   const visible = sorted.slice(start, start + rowsPerPage);
-  // Bar scale stays anchored to the busiest site regardless of the active sort.
-  const topMinutes = useMemo(
-    () => rollups.reduce((max, row) => Math.max(max, row.minutes), 0),
-    [rollups]
-  );
-
   if (rollups.length === 0) {
     return (
       <Card className="rounded-lg border-border bg-card py-0 shadow-none">
@@ -216,7 +210,9 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
                     <span
                       className="block h-full rounded-[3px] bg-chart-1"
                       style={{
-                        width: `${topMinutes > 0 ? (row.minutes / topMinutes) * 100 : 0}%`,
+                        // The bar IS the label: the row's real share of the period's time, so
+                      // every bar on the page sums to 100%.
+                      width: `${row.share * 100}%`,
                       }}
                     />
                   </span>
