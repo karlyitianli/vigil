@@ -34,6 +34,14 @@ interface Props {
   asOfMs?: number;
 }
 
+/** Local accrual stops this long after the last changed tracker read,
+    mirroring the tracker's own staleness rule: while you are actively
+    browsing elsewhere the tracker flushes every minute, so a changed read
+    keeps arriving and the cap never bites. It only engages when nothing is
+    being tracked (idle, video, away), where the clock previously kept
+    counting wall-clock time the tracker itself would not vouch for. */
+const LIVE_ACCRUAL_CAP_MS = 120_000;
+
 function pad(n: number): string {
   return String(n).padStart(2, "0");
 }
@@ -56,6 +64,9 @@ export default function TimeCard({
   const [earnedSeconds, setEarnedSeconds] = useState(0);
   const focusedRef = useRef(true);
   const lastTickRef = useRef(Date.now());
+  // Wall time of the last changed tracker read; accrual draws from a
+  // LIVE_ACCRUAL_CAP_MS budget that starts here.
+  const readAnchorRef = useRef(Date.now());
 
   useEffect(() => {
     const sync = () => {
@@ -70,10 +81,12 @@ export default function TimeCard({
     };
   }, []);
 
-  // A changed tracker read absorbs the locally accrued time; start over.
+  // A changed tracker read absorbs the locally accrued time; start over
+  // and refill the accrual budget.
   useEffect(() => {
     setEarnedSeconds(0);
     lastTickRef.current = Date.now();
+    readAnchorRef.current = Date.now();
   }, [asOfMs]);
 
   useEffect(() => {
@@ -93,7 +106,17 @@ export default function TimeCard({
       const delta = Math.max(0, Math.floor((now - lastTickRef.current) / 1000));
       lastTickRef.current = now;
       if (live && !focusedRef.current && delta > 0) {
-        setEarnedSeconds((seconds) => seconds + delta);
+        // Only up to the budget since the last changed tracker read: past
+        // it the tracker has gone quiet too (idle, video, away), and
+        // counting wall-clock would drift away from what was tracked.
+        const budget = Math.max(
+          0,
+          Math.floor((LIVE_ACCRUAL_CAP_MS - (now - readAnchorRef.current)) / 1000),
+        );
+        const earned = Math.min(delta, budget);
+        if (earned > 0) {
+          setEarnedSeconds((seconds) => seconds + earned);
+        }
       }
       setNowMs(now);
     }, 1000);

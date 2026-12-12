@@ -320,3 +320,19 @@ buckets and keep their static data. Tracker note, not yet fixed: accrual
 stops after 60s without input, so passive video watching (Netflix) is
 undercounted; candidate fix is crediting time while a tab in the focused
 window is audible, pending Karl's design call.
+
+## Clock holds when the tracker goes quiet (Dec 12, later)
+
+Follow-up from the same audit. The dashboard's live clock accrued wall
+clock while its tab was in the background, with no tie to the tracker: if
+nothing was being tracked (idle, video, away), the read stopped changing
+but the clock kept counting, drifting away from the tracker's own numbers
+(the same family of bug as the all-time visits). TimeCard now draws local
+accrual from a 120-second budget that starts at the last changed tracker
+read, mirroring the tracker's staleness rule: while Karl browses elsewhere
+the tracker flushes every minute and the budget keeps refilling, so
+nothing changes when data is flowing; when the tracker goes quiet the
+clock holds instead of inventing time. Still open as a design call, not
+fixed here: the tracker stops accruing after 60 seconds without input, so
+passive video watching (Netflix) undercounts; candidate fix is crediting
+time while a tab in the focused window is audible.
