@@ -47,12 +47,16 @@ export const DOMAINS: { domain: string; category: string }[] = domainsJson;
  */
 export const DOMAIN_PATHS = domainPathsJson as unknown as Record<string, DomainPath[]>;
 
-/** Tracker visit buckets -> visits per domain, totaled across all days. */
-export function visitsFromTracker(visits: unknown): Record<string, number> {
+/** Tracker visit buckets -> visits per domain, summed across the given days. */
+export function visitsFromTracker(
+  visits: unknown,
+  days?: Set<DateKey>,
+): Record<string, number> {
   if (!visits || typeof visits !== "object") return {};
   const out: Record<string, number> = {};
   for (const [day, domains] of Object.entries(visits as Record<string, unknown>)) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !domains || typeof domains !== "object") continue;
+    if (days && !days.has(day)) continue;
     for (const [domain, count] of Object.entries(domains as Record<string, unknown>)) {
       if (typeof count !== "number" || !(count > 0)) continue;
       out[domain] = (out[domain] ?? 0) + count;
@@ -61,12 +65,16 @@ export function visitsFromTracker(visits: unknown): Record<string, number> {
   return out;
 }
 
-/** Tracker path buckets -> top paths per domain, in minutes (all days). */
-export function pathsFromTracker(paths: unknown): Record<string, DomainPath[]> {
+/** Tracker path buckets -> top paths per domain, in minutes (given days only). */
+export function pathsFromTracker(
+  paths: unknown,
+  days?: Set<DateKey>,
+): Record<string, DomainPath[]> {
   if (!paths || typeof paths !== "object") return {};
   const totals = new Map<string, Map<string, number>>();
   for (const [day, domains] of Object.entries(paths as Record<string, unknown>)) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !domains || typeof domains !== "object") continue;
+    if (days && !days.has(day)) continue;
     for (const [domain, pathTallies] of Object.entries(domains as Record<string, unknown>)) {
       if (!pathTallies || typeof pathTallies !== "object") continue;
       for (const [path, seconds] of Object.entries(pathTallies as Record<string, unknown>)) {
@@ -99,6 +107,9 @@ export interface Dataset {
   sessions: Session[];
   pathsByDomain?: Record<string, DomainPath[]>;
   visitsByDomain?: Record<string, number>;
+  /** The tracker's raw per-day buckets, so callers can scope to a period. */
+  rawPaths?: unknown;
+  rawVisits?: unknown;
   today: DateKey;
   source: "extension" | "fixtures";
 }
@@ -159,6 +170,8 @@ export async function loadDataset(): Promise<Dataset> {
           sessions: sessionsFromTracker(
             tracker as Record<string, Record<string, number>>,
           ),
+          rawPaths: store.paths,
+          rawVisits: store.visits,
           pathsByDomain: pathsFromTracker(store.paths),
           visitsByDomain: visitsFromTracker(store.visits),
           today: localDayKey(new Date()),

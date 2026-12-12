@@ -24,9 +24,6 @@ import { fmtPct } from "@/lib/format";
 
 const ROWS_PER_PAGE_OPTIONS = [10, 25, 50];
 
-/** The mockup's longest bar fills 78.43px of the 128px track (61.27%). */
-const TOP_BAR_FILL_PCT = 61.27;
-
 const HEAD_CELL = "h-[38px] px-0 text-[12px] font-medium leading-4 text-muted-foreground";
 const BODY_CELL = "px-0 py-0 text-[14px] font-normal leading-5 text-foreground";
 
@@ -219,7 +216,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
                     <span
                       className="block h-full rounded-[3px] bg-chart-1"
                       style={{
-                        width: `${topMinutes > 0 ? (row.minutes / topMinutes) * TOP_BAR_FILL_PCT : 0}%`,
+                        width: `${topMinutes > 0 ? (row.minutes / topMinutes) * 100 : 0}%`,
                       }}
                     />
                   </span>

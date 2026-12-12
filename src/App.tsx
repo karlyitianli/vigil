@@ -4,7 +4,13 @@ import PeriodSelector from "@/components/newtab/PeriodSelector";
 import Candle from "@/components/newtab/Candle";
 import TimeCard from "@/components/newtab/TimeCard";
 import TopSites from "@/components/newtab/TopSites";
-import { loadDataset, readTrackedMinutes, type Dataset } from "@/data/load";
+import {
+  loadDataset,
+  pathsFromTracker,
+  readTrackedMinutes,
+  visitsFromTracker,
+  type Dataset,
+} from "@/data/load";
 import { summarize } from "@/lib/aggregate";
 import {
   rangeForDay,
@@ -13,6 +19,7 @@ import {
   rangeForWeek,
   rangeForYear,
 } from "@/lib/dates";
+import { eachDay } from "@/lib/dates";
 
 export type PeriodId = "today" | "week" | "month" | "quarter" | "year";
 
@@ -49,10 +56,21 @@ export default function App() {
   }, [today]);
 
   const active = periods?.find((p) => p.id === period) ?? periods?.[0] ?? null;
-  const summary = useMemo(
-    () => (data && active ? summarize(data.sessions, active.range, data.pathsByDomain, data.visitsByDomain) : null),
-    [data, active],
-  );
+  const summary = useMemo(() => {
+    if (!data || !active) return null;
+    // The tracker buckets visits and paths per day, so both scope to the
+    // selected period; the fixtures have no buckets and keep their static data.
+    const days = eachDay(active.range);
+    const visits =
+      data.rawVisits !== undefined
+        ? visitsFromTracker(data.rawVisits, new Set(days))
+        : data.visitsByDomain;
+    const paths =
+      data.rawPaths !== undefined
+        ? pathsFromTracker(data.rawPaths, new Set(days))
+        : data.pathsByDomain;
+    return summarize(data.sessions, active.range, paths, visits);
+  }, [data, active]);
 
   // In the extension every clock reads the tracker live: each period's
   // base carries today's tracked minutes and all five accrue from the same

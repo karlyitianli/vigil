@@ -304,3 +304,19 @@ React still bubbles its events up the component tree, and the content is
 declared inside the row's JSX, so the path click reached the TableRow
 onClick. The card content now stops propagation, so clicks inside the card
 never open the root.
+
+## Period-scoped visits, paths, and full-width bars (Dec 12)
+
+Karl caught two display bugs from real tracking data. The share-of-time bar
+capped the longest bar at 61% of the track, a constant ported from the Figma
+mockup (its longest bar filled 78.43px of the 128px track), so a 100.0% share
+still showed a 61% fill; the bar now scales the busiest site to the full
+track. Visits were aggregated across every day ever recorded, so the Today
+view showed all-time counts (64 visits for 4 minutes); visitsFromTracker and
+pathsFromTracker now take a set of day keys, and App scopes both to the
+selected period. The URL-paths hover card was period-agnostic for the same
+reason and now follows the active tab too. The fixtures carry no per-day
+buckets and keep their static data. Tracker note, not yet fixed: accrual
+stops after 60s without input, so passive video watching (Netflix) is
+undercounted; candidate fix is crediting time while a tab in the focused
+window is audible, pending Karl's design call.

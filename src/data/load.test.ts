@@ -69,4 +69,27 @@ describe("visitsFromTracker", () => {
     });
     expect(out).toEqual({ "github.com": 5, "netflix.com": 1 });
   });
+
+  it("counts only the days inside the given range", () => {
+    const out = visitsFromTracker(
+      {
+        "2026-12-10": { "github.com": 3 },
+        "2026-12-11": { "github.com": 2, "netflix.com": 1 },
+      },
+      new Set(["2026-12-11"]),
+    );
+    expect(out).toEqual({ "github.com": 2, "netflix.com": 1 });
+  });
+});
+
+describe("pathsFromTracker range", () => {
+  it("skips days outside the given range", () => {
+    const paths = {
+      "2026-12-10": { "github.com": { "/a": 60 } },
+      "2026-12-11": { "github.com": { "/b": 120 } },
+    };
+    expect(pathsFromTracker(paths, new Set(["2026-12-11"]))).toEqual({
+      "github.com": [{ path: "/b", minutes: 2 }],
+    });
+  });
 });
