@@ -10,35 +10,34 @@ import type { DateKey } from "../lib/dates";
 import domainPathsJson from "./domainPaths.json";
 import domainsJson from "./domains.json";
 import intentionsJson from "./intentions.json";
-import s202512 from "./sessions-2025-12.json";
-import s202601 from "./sessions-2026-01.json";
-import s202602 from "./sessions-2026-02.json";
-import s202603 from "./sessions-2026-03.json";
-import s202604 from "./sessions-2026-04.json";
-import s202605 from "./sessions-2026-05.json";
-import s202606 from "./sessions-2026-06.json";
-import s202607 from "./sessions-2026-07.json";
-import s202608 from "./sessions-2026-08.json";
-import s202609 from "./sessions-2026-09.json";
-import s202610 from "./sessions-2026-10.json";
-import s202611 from "./sessions-2026-11.json";
-
-export const SESSIONS: Session[] = [
-  ...s202512,
-  ...s202601,
-  ...s202602,
-  ...s202603,
-  ...s202604,
-  ...s202605,
-  ...s202606,
-  ...s202607,
-  ...s202608,
-  ...s202609,
-  ...s202610,
-  ...s202611,
-] as Session[];
 
 export const DOMAINS: { domain: string; category: string }[] = domainsJson;
+
+/**
+ * The 12 fixture month files, about 1.5 MB combined, sit behind dynamic
+ * imports so they live in a lazy chunk instead of the main bundle: the
+ * extension serves real tracker data and never fetches them, and the web
+ * demo loads them only when it actually falls back to fixtures. Before
+ * this, every new-tab open parsed the whole year of sample sessions.
+ */
+let fixtureSessions: Promise<Session[]> | null = null;
+export function sessionFixtures(): Promise<Session[]> {
+  fixtureSessions ??= Promise.all([
+    import("./sessions-2025-12.json"),
+    import("./sessions-2026-01.json"),
+    import("./sessions-2026-02.json"),
+    import("./sessions-2026-03.json"),
+    import("./sessions-2026-04.json"),
+    import("./sessions-2026-05.json"),
+    import("./sessions-2026-06.json"),
+    import("./sessions-2026-07.json"),
+    import("./sessions-2026-08.json"),
+    import("./sessions-2026-09.json"),
+    import("./sessions-2026-10.json"),
+    import("./sessions-2026-11.json"),
+  ]).then((months) => months.flatMap((month) => month.default as Session[]));
+  return fixtureSessions;
+}
 
 /**
  * Demo paths behind each domain's time, in the shape the tracker's "paths"
@@ -183,7 +182,12 @@ export async function loadDataset(): Promise<Dataset> {
       // fall through to the fixtures.
     }
   }
-  return { sessions: SESSIONS, pathsByDomain: DOMAIN_PATHS, today: TODAY, source: "fixtures" };
+  return {
+    sessions: await sessionFixtures(),
+    pathsByDomain: DOMAIN_PATHS,
+    today: TODAY,
+    source: "fixtures",
+  };
 }
 
 /** Minutes tracked so far for a local day, or null outside the extension. */

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { INTENTIONS, SESSIONS } from "../data/load";
+import { INTENTIONS, sessionFixtures } from "../data/load";
+
+const SESSIONS = await sessionFixtures();
 import { siteStats, summarize } from "./aggregate";
 import { rangeForMonth } from "./dates";
 import { annualNarrative, dailyNarrative, monthlyNarrative, weeklyNarrative } from "./narrative";

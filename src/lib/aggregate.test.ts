@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { INTENTIONS, SESSIONS } from "../data/load";
+import { INTENTIONS, sessionFixtures } from "../data/load";
+
+const SESSIONS = await sessionFixtures();
 import {
   bookends,
   dailySeries,

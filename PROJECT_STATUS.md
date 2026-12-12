@@ -350,3 +350,7 @@ session alive and its own domain earns the time, so passive Netflix or
 YouTube watching and listening no longer drop off after 60 seconds
 without input. Tradeoff to watch: leaving audio playing on a locked
 machine keeps crediting that domain until it stops.
+
+## Fixtures moved into a lazy chunk (Dec 12, afternoon)
+
+Karl asked for a staff-engineer pass on architecture and performance. Audit findings: the main bundle was 1.63 MB, and 1.5 MB of it was the 12 fixture month files (sessions-2025-12..2026-11), statically imported and parsed on every new-tab open even in the extension, where fixtures are never used. Fix: `src/data/load.ts` now loads the 12 session files behind dynamic imports (`sessionFixtures()`), so Rolldown emits them as separate lazy chunks fetched only when the dashboard falls back to fixture data. Main bundle: 1.63 MB → 372 KB (gzip 116 KB); the extension now parses only the app + React on open. `SESSIONS` is no longer a static export; tests load fixtures via `await sessionFixtures()`. Verified: 3 test files / 25 tests pass; both web and extension builds green.
