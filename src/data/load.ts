@@ -13,29 +13,54 @@ import intentionsJson from "./intentions.json";
 
 export const DOMAINS: { domain: string; category: string }[] = domainsJson;
 
+type MonthModule = { default: Session[] };
+
 /**
  * The 12 fixture month files, about 1.5 MB combined, sit behind dynamic
  * imports so they live in a lazy chunk instead of the main bundle: the
  * extension serves real tracker data and never fetches them, and the web
  * demo loads them only when it actually falls back to fixtures. Before
  * this, every new-tab open parsed the whole year of sample sessions.
+ *
+ * Each import is a thunk retried once: during a site deploy the asset set
+ * is swapped, a chunk can 404 for a moment, and an unhandled failure there
+ * left the dashboard permanently blank.
  */
+const MONTH_IMPORTS: (() => Promise<MonthModule>)[] = [
+  () => import("./sessions-2025-12.json"),
+  () => import("./sessions-2026-01.json"),
+  () => import("./sessions-2026-02.json"),
+  () => import("./sessions-2026-03.json"),
+  () => import("./sessions-2026-04.json"),
+  () => import("./sessions-2026-05.json"),
+  () => import("./sessions-2026-06.json"),
+  () => import("./sessions-2026-07.json"),
+  () => import("./sessions-2026-08.json"),
+  () => import("./sessions-2026-09.json"),
+  () => import("./sessions-2026-10.json"),
+  () => import("./sessions-2026-11.json"),
+];
+
+function importMonthWithRetry(
+  load: () => Promise<MonthModule>,
+): Promise<MonthModule> {
+  return load().catch(
+    () =>
+      new Promise<MonthModule>((resolve, reject) => {
+        setTimeout(() => load().then(resolve, reject), 400);
+      }),
+  );
+}
+
 let fixtureSessions: Promise<Session[]> | null = null;
 export function sessionFixtures(): Promise<Session[]> {
-  fixtureSessions ??= Promise.all([
-    import("./sessions-2025-12.json"),
-    import("./sessions-2026-01.json"),
-    import("./sessions-2026-02.json"),
-    import("./sessions-2026-03.json"),
-    import("./sessions-2026-04.json"),
-    import("./sessions-2026-05.json"),
-    import("./sessions-2026-06.json"),
-    import("./sessions-2026-07.json"),
-    import("./sessions-2026-08.json"),
-    import("./sessions-2026-09.json"),
-    import("./sessions-2026-10.json"),
-    import("./sessions-2026-11.json"),
-  ]).then((months) => months.flatMap((month) => month.default as Session[]));
+  fixtureSessions ??= Promise.all(MONTH_IMPORTS.map(importMonthWithRetry))
+    .then((months) => months.flatMap((month) => month.default as Session[]))
+    .catch((error) => {
+      // Drop the failed cache so a later call can try the whole batch again.
+      fixtureSessions = null;
+      throw error;
+    });
   return fixtureSessions;
 }
 

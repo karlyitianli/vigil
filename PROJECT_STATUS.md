@@ -379,3 +379,15 @@ entire history each tick. Now:
 Tests: 27 pass (new splitDayKeys and readTrackedMinutes scoping tests). Both
 builds green. Extension users: git pull, npm run build:extension, reload in
 brave://extensions; existing history migrates automatically.
+
+## Deploy-swap resilience: lazy chunks retry once (Dec 12, ~11am)
+
+During today's deploys the demo went blank for a stretch: a deploy swaps the
+asset set, a cached index.html can point at a deleted main bundle, and a
+fresh page can 404 a lazy fixture chunk mid-swap. Two small fixes:
+
+- load.ts: each month-file import is a thunk retried once after 400 ms, and
+  a failed batch clears the cached promise so a later call retries.
+- App.tsx: loadDataset retries once after 1 s before giving up.
+
+27 tests pass; both builds green.

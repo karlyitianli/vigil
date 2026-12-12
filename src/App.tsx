@@ -31,9 +31,16 @@ export default function App() {
   // tracker's real sessions, the web keeps the sample fixtures.
   useEffect(() => {
     let alive = true;
-    loadDataset().then((loaded) => {
-      if (alive) setData(loaded);
-    });
+    loadDataset()
+      // One retry: a site deploy swaps the asset set for a moment and a
+      // failed first load used to leave the dashboard blank.
+      .catch(() => new Promise((resolve) => setTimeout(resolve, 1000)).then(loadDataset))
+      .then((loaded) => {
+        if (alive) setData(loaded);
+      })
+      .catch(() => {
+        // Both attempts failed; the empty state is at least not a fake page.
+      });
     return () => {
       alive = false;
     };
