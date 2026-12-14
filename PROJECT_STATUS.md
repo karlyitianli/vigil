@@ -208,7 +208,7 @@ node `69:7245`). Live at https://karls.design/vigil.
 - [ ] Dark mode (theme-color metas already cover both schemes; page styles are light-only)
 - [x] README: FAQ section (what Vigil is, who/why, how tracking works, what doesn't count, what's recorded, privacy and data location, Today reset, period displays, web vs extension data, install pointer); refreshed stale Current state / Next up / extension notes to match the shipped tracker
 
-## Publishing to the Chrome Web Store (plan, Dec 10)
+## Publishing to the Chrome Web Store (plan, Dec 10; refreshed Dec 13)
 
 Estimated work: 1 to 2 hours of prep, a one-time $5 developer fee, then a
 Google review wait (usually a few days, up to a few weeks for sensitive
@@ -217,7 +217,12 @@ permissions; contact developer support if pending over 3 weeks).
 Steps:
 
 1. Register as a Chrome Web Store developer at the Developer Dashboard;
-   one-time $5 fee, no yearly or per-item fees.
+   one-time $5 fee, no yearly or per-item fees. Gotchas (checked against
+   Google's docs, Nov 2026): the Google account needs 2-Step Verification on
+   before publishing; the account email cannot be changed after signup, so
+   pick it deliberately (karl.yitian.li@gmail.com or a dedicated address);
+   new publishers are capped at two published extensions at first; a trader
+   declaration is part of the first-submission flow.
 2. Package: zip the contents of `dist-extension/` (manifest.json at the zip
    root). Bump the version in manifest.json per release (currently 0.1.0).
 3. Store listing: 128x128 icon (we already build dist-extension/icon-128.png),
@@ -228,8 +233,13 @@ Steps:
    `storage` permissions. Because `tabs` reads page URLs, a privacy policy URL
    is likely required; host a short static page at karls.design/vigil/privacy.
 5. Submit and wait for review.
-6. Every update: re-zip, bump the version, upload again; each upload re-enters
-   review.
+6. Republishing after changes (easy, no re-registration): bump the version in
+   manifest.json, re-zip `dist-extension/`, upload the zip on the item's
+   Package tab, and submit for review again. Update reviews are usually
+   quicker than the first (hours to a couple of days); new permissions or a
+   large code diff draw a longer look, and adding permissions makes Chrome
+   ask users to re-approve them on update. Users keep the last published
+   version until the new one passes.
 
 Option: publish as "unlisted" (reachable by link, not searchable) if we want it
 off the public store listing; same review.
