@@ -244,6 +244,10 @@ Steps:
 Option: publish as "unlisted" (reachable by link, not searchable) if we want it
 off the public store listing; same review.
 
+Sources (official, checked Dec 13):
+- Register your developer account: https://developer.chrome.com/docs/webstore/register
+- Chrome Web Store publishing overview (submit, privacy practices tab): https://developer.chrome.com/docs/webstore
+
 ## Domain hover card with clickable URL paths (Dec 10, late)
 
 Implements Figma frame 75-257 ("Vigil / 02 · Domain hover"):
