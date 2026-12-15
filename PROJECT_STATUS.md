@@ -405,3 +405,25 @@ fresh page can 404 a lazy fixture chunk mid-swap. Two small fixes:
 - App.tsx: loadDataset retries once after 1 s before giving up.
 
 27 tests pass; both builds green.
+
+## Tasks page on the carousel (Dec 15, ~10:50am)
+
+Karl's Dec 15 concept, built on the demo first: the bottom carousel now pages
+between exactly two views, Timer and Tasks (two dots; period selector and
+candle stay put). The Tasks card:
+
+- Same card shell and exact height as the timer card (165px on md), with a
+  hidden-scrollbar list that scrolls inside.
+- Two flat ongoing columns, Not started and Done, no dates. Checking a task
+  moves it into Done (periwinkle circle, white check); unchecking returns it.
+- Apple-Notes editing: Enter opens a new checkbox line right below, backspace
+  on a completely empty line removes it, clicking the text edits inline, and
+  rows grow with wrapped text.
+- v1 storage is local only: web demo persists to localStorage
+  (`vigil.tasks.v1`), seeded once with the concept frame's sample tasks. The
+  extension can swap chrome.storage into the same load/save pair later.
+
+Tests: 32 pass (5 new in src/lib/tasks.test.ts). Both builds green.
+
+Next: interaction/UI review on karls.design/vigil, then port into the
+extension with chrome.storage and wire it to the real popup.

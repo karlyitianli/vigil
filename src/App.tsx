@@ -4,6 +4,7 @@ import PeriodSelector from "@/components/newtab/PeriodSelector";
 import Candle from "@/components/newtab/Candle";
 import TimeCard from "@/components/newtab/TimeCard";
 import TopSites from "@/components/newtab/TopSites";
+import TasksCard from "@/components/newtab/TasksCard";
 import {
   loadDataset,
   pathsFromTracker,
@@ -26,6 +27,8 @@ export type PeriodId = "today" | "week" | "month" | "quarter" | "year";
 export default function App() {
   const [data, setData] = useState<Dataset | null>(null);
   const [period, setPeriod] = useState<PeriodId>("today");
+  // The bottom carousel pages between exactly two views (Karl, Dec 15).
+  const [view, setView] = useState<"timer" | "tasks">("timer");
 
   // One read at startup picks the data source: the extension serves the
   // tracker's real sessions, the web keeps the sample fixtures.
@@ -146,18 +149,58 @@ export default function App() {
           value={period}
           onChange={(id: string) => setPeriod(id as PeriodId)}
         />
-        <TimeCard
-          minutes={minutes}
-          showDays={period !== "today"}
-          resetAtMidnight={period === "today"}
-          live={isExtension}
-          asOfMs={liveAsOfMs ?? undefined}
-        />
-        <h2 className="text-[18px] font-medium leading-[18px] text-foreground">
-          Top sites
-        </h2>
-        <TopSites rollups={summary.byDomain} />
+        {view === "tasks" ? (
+          <TasksCard />
+        ) : (
+          <>
+            <TimeCard
+              minutes={minutes}
+              showDays={period !== "today"}
+              resetAtMidnight={period === "today"}
+              live={isExtension}
+              asOfMs={liveAsOfMs ?? undefined}
+            />
+            <h2 className="text-[18px] font-medium leading-[18px] text-foreground">
+              Top sites
+            </h2>
+            <TopSites rollups={summary.byDomain} />
+          </>
+        )}
+        <div className="flex items-center justify-center gap-2">
+          <CarouselDot
+            active={view === "timer"}
+            label="Timer page"
+            onClick={() => setView("timer")}
+          />
+          <CarouselDot
+            active={view === "tasks"}
+            label="Tasks page"
+            onClick={() => setView("tasks")}
+          />
+        </div>
       </div>
     </main>
+  );
+}
+
+function CarouselDot({
+  active,
+  label,
+  onClick,
+}: {
+  active: boolean;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-pressed={active}
+      onClick={onClick}
+      className={`h-2 w-2 cursor-pointer rounded-full transition-colors ${
+        active ? "bg-foreground/50" : "bg-muted hover:bg-muted-foreground/40"
+      }`}
+    />
   );
 }

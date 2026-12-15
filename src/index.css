@@ -312,3 +312,12 @@
     animation: none;
   }
 }
+
+/* The tasks card scrolls inside a fixed-height card; hide the scrollbar so
+   the card matches the design (scroll still works on wheel and touch). */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
