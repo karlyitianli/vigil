@@ -427,3 +427,17 @@ Tests: 32 pass (5 new in src/lib/tasks.test.ts). Both builds green.
 
 Next: interaction/UI review on karls.design/vigil, then port into the
 extension with chrome.storage and wire it to the real popup.
+
+## Carousel dots under the card + keyboard pagination (Dec 15, ~11:05am)
+
+Karl's review pass on the tasks build:
+
+- The two carousel dots now sit directly under the card they page (timer card
+  or tasks card) instead of at the bottom of the page; Top sites stays on the
+  timer page below the dots.
+- Keyboard pagination: ArrowLeft and f go to Timer, ArrowRight and j go to
+  Tasks. The listener ignores events with modifiers and ignores every
+  editable surface (inputs, textareas, selects, contentEditable), so arrows
+  keep caret behavior inside a task row and f/j stay letters while typing.
+
+Tests: 32 pass. Both builds green.

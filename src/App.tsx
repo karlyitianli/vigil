@@ -129,6 +129,29 @@ export default function App() {
     };
   }, [isExtension, today]);
 
+  // Keyboard pagination (Karl, Dec 15): ArrowLeft/f goes to the previous
+  // page, ArrowRight/j to the next. Skipped while typing in any editable
+  // surface so arrows keep their caret behavior and letters stay letters.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (event.key === "ArrowLeft" || event.key === "f") setView("timer");
+      else if (event.key === "ArrowRight" || event.key === "j") setView("tasks");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   if (!data || !active || !summary) {
     return <main className="min-h-screen bg-white" />;
   }
@@ -149,23 +172,13 @@ export default function App() {
           value={period}
           onChange={(id: string) => setPeriod(id as PeriodId)}
         />
-        {view === "tasks" ? (
-          <TasksCard />
-        ) : (
-          <>
-            <TimeCard
-              minutes={minutes}
-              showDays={period !== "today"}
-              resetAtMidnight={period === "today"}
-              live={isExtension}
-              asOfMs={liveAsOfMs ?? undefined}
-            />
-            <h2 className="text-[18px] font-medium leading-[18px] text-foreground">
-              Top sites
-            </h2>
-            <TopSites rollups={summary.byDomain} />
-          </>
-        )}
+        {view === "tasks" ? <TasksCard /> : <TimeCard
+          minutes={minutes}
+          showDays={period !== "today"}
+          resetAtMidnight={period === "today"}
+          live={isExtension}
+          asOfMs={liveAsOfMs ?? undefined}
+        />}
         <div className="flex items-center justify-center gap-2">
           <CarouselDot
             active={view === "timer"}
@@ -178,6 +191,14 @@ export default function App() {
             onClick={() => setView("tasks")}
           />
         </div>
+        {view === "timer" ? (
+          <>
+            <h2 className="text-[18px] font-medium leading-[18px] text-foreground">
+              Top sites
+            </h2>
+            <TopSites rollups={summary.byDomain} />
+          </>
+        ) : null}
       </div>
     </main>
   );
