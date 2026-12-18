@@ -441,3 +441,7 @@ Karl's review pass on the tasks build:
   keep caret behavior inside a task row and f/j stay letters while typing.
 
 Tests: 32 pass. Both builds green.
+
+## GA4 analytics tag (Dec 18, ~3:15pm)
+
+Added the Google tag (gtag.js) snippet for G-V860QR9DCR right after `<head>` in index.html, matching the rest of karls.design, so visits to karls.design/vigil count in the same GA4 property and show in Reports > Realtime. Deploys out on push to main via the Pages action.
