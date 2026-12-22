@@ -578,3 +578,67 @@ first month free on the annual plan.
 
 Ranking call recorded Dec 22, 2026: report cards plus build in public first,
 referral after pricing exists, top bar buttons stay as cheap plumbing.
+
+## Donate button fee research (Dec 22, idea only, do not build)
+
+Karl wants the top bar Donate button routed to a donation page, originally
+Buy Me a Coffee, and asked for the most efficient low-cost route, ideally 0
+percent transaction or platform fees. Researched Dec 22, 2026 against vendor
+fee pages. Stored as research only; do not build or sign up until Karl picks.
+
+Short version: true 0 percent total exists in exactly one place, GitHub
+Sponsors. Everywhere else card processing at about 2.9 percent plus $0.30 is
+unavoidable, and the game is avoiding a platform fee on top. Gumroad is the
+worst option for donations. Ko-fi with one setting flipped is the efficient
+general-purpose answer.
+
+Ranked by what a $5 one-time tip keeps:
+
+1. GitHub Sponsors: keeps $5.00. No fees on sponsorships from personal
+   accounts, 100 percent goes to the sponsored developer, GitHub absorbs
+   processing. Catches: donor needs a GitHub account, cards only since
+   PayPal support ended in 2023, payouts monthly with first payout about
+   60 days out. Vigil is a public repo, so eligibility framing fits, and a
+   Sponsor button in the repo is free. Friction is the cost: a
+   non-developer hitting a GitHub signup wall will mostly bounce, and one
+   lost $5 donation outweighs years of 5 percent savings.
+2. Ko-fi Free: keeps about $4.55. 0 percent platform fee on one-time tips,
+   money goes straight to own PayPal or Stripe account, processor fees
+   around 3 percent plus $0.30 still apply. Critical setting: new creators
+   start in Standard mode at 5 percent on everything, tips included, until
+   switched off in Settings > Payment. Memberships and shop sales stay
+   5 percent on Free; Ko-fi Gold removes that for $12/month.
+3. Stripe Payment Link: keeps about $4.55. No platform fee, no monthly
+   fee, customer-chooses-amount links exist for tips and donations, Canada
+   rate 2.9 percent plus C$0.30. Same math as Ko-fi, but no creator page
+   and no supporter wall; checkout looks like a payment form. Best if the
+   Donate button should feel native to Vigil.
+4. Liberapay: keeps about $4.85 on recurring. Nonprofit, takes no cut,
+   processing averaged 3 percent via Stripe and 5.1 percent via PayPal over
+   the last year. Recurring donations only, one-time not properly
+   supported, small donor familiarity. Good second link for
+   open-source-minded supporters.
+5. Buy Me a Coffee: keeps about $4.28. 5 percent platform fee per
+   transaction, plus Stripe 2.9 percent plus $0.30, plus 0.5 percent payout
+   processing; on $20 about $18.02 kept. What the 5 percent buys: most
+   recognizable tip page, lowest donor friction, memberships and shop
+   included. At small volume the absolute difference is tiny, about
+   27 cents on a $5 tip versus Ko-fi.
+6. Gumroad: keeps $3.56. 10 percent plus $0.50 on direct sales, card
+   processing 2.9 percent plus $0.30 on top, about 12.9 percent plus $0.80
+   all-in. Built for selling digital products as merchant of record with
+   tax handling, which donations do not need. Wrong tool.
+
+Recommendation recorded Dec 22, 2026:
+
+- Donate button to Ko-fi with Standard mode off: 0 percent platform on
+  one-time tips, familiar page, instant payout to own Stripe, memberships
+  available later at 5 percent if a paid tier never materializes.
+- GitHub Sponsors as secondary link in repo and footer for developer
+  supporters who already have accounts, true 0 percent there.
+- Buy Me a Coffee only if brand recognition is judged worth 5 percent. At
+  likely early volume, conversion difference matters more than fee
+  difference, and Ko-fi is recognizable enough.
+- Canada footnote: Interac e-Transfer is genuinely 0 percent, but manual,
+  exposes an email address, and excludes international supporters. Fine for
+  friends, not a public button.
