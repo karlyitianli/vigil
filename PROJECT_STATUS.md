@@ -1,6 +1,6 @@
 # Vigil — PROJECT_STATUS
 
-Last updated: December 10, 2026 (afternoon PT)
+Last updated: December 22, 2026
 
 Keeping watch over your screen time. A screen-time dashboard designed as a browser
 new-tab experience, built from Karl's Figma frame (file `A4CsGQTAvsSevONxVLFbNj`,
@@ -445,3 +445,54 @@ Tests: 32 pass. Both builds green.
 ## GA4 analytics tag (Dec 18, ~3:15pm)
 
 Added the Google tag (gtag.js) snippet for G-V860QR9DCR right after `<head>` in index.html, matching the rest of karls.design, so visits to karls.design/vigil count in the same GA4 property and show in Reports > Realtime. Deploys out on push to main via the Pages action.
+
+## "Keeping watch" badge count definitions (Dec 22, idea only, do not build)
+
+The Figma top bar badge reads "33 keeping watch". Karl wants the number to be
+a real count of people, with two candidate definitions. Feasibility assessed
+Dec 22, 2026. Both are feasible, both need a tiny backend Vigil does not have
+yet. Stored as ideas only; do not build until Karl picks one.
+
+1. Currently viewing their tab (with Vigil installed): live presence.
+   - Mechanism: the Vigil dashboard page opens a WebSocket while visible
+     (Page Visibility API join/leave), server counts distinct install IDs
+     connected and broadcasts the count. Presence lives in the dashboard
+     page, which matches the definition; the MV3 service worker dies after
+     about 30 seconds idle and cannot hold a socket. Counting people
+     browsing other sites would be a different, heavier build.
+   - Caveats: dedupe across tabs/windows by install ID, heartbeat timeouts
+     for crashed tabs, reconnect logic, spoofable without per-ID caps.
+   - Cost/ops: a stateful service running forever. Cloudflare Durable
+     Objects fits, one object holds the presence set. Cheap, but more to
+     operate than a stateless ping.
+   - Effort: 2 to 4 days with reconnects, visibility handling, dedupe, and
+     a threshold rule.
+   - Product risk: count is volatile and near zero early on. "1 keeping
+     watch" reads lonely. Needs a fallback, hide the badge under about 5 or
+     show installs instead.
+
+2. Has Vigil installed: active install census.
+   - Mechanism: extension generates a random anonymous install ID on first
+     run, pings a server endpoint on browser start or once a day, server
+     counts distinct IDs seen in the last 30 days, dashboard fetches the
+     count for the badge.
+   - Caveats: uninstalls never reliably report back, so "installed" really
+     means "active install seen recently"; the decay window handles churn.
+     One person with two Chrome profiles counts twice. Chrome Web Store
+     install stats lag and are not a live API.
+   - Cost/ops: one endpoint plus a key-value store (Cloudflare Worker with
+     KV or D1), pennies a month.
+   - Effort: about half a day including ID generation, ping, endpoint, and
+     badge fetch with caching.
+   - Number behavior: slow-moving, credible, only grows. Good social proof
+     from day one.
+
+Middle option noted Dec 22, 2026: "keeping watch today," distinct IDs seen
+in the last 24 hours. Same ping infrastructure as option 2, no sockets,
+number moves daily.
+
+Recommendation recorded Dec 22, 2026: ship option 2 first, add live presence
+later once concurrent viewers regularly clear a threshold, or hybrid badge
+(installs in the badge, live count in a dot or tooltip). Privacy either way:
+random ID, no browsing data, opt-out toggle, stated plainly in the store
+listing.
