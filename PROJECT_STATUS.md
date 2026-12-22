@@ -496,3 +496,85 @@ later once concurrent viewers regularly clear a threshold, or hybrid badge
 (installs in the badge, live count in a dot or tooltip). Privacy either way:
 random ID, no browsing data, opt-out toggle, stated plainly in the store
 listing.
+
+## Organic growth ideas (Dec 22, idea only, do not build)
+
+Brainstormed Dec 22, 2026, prompted by the top bar Share on X / Share on
+LinkedIn buttons and a Sundrop referral example Karl attached. Stored as
+ideas only; do not build until Karl picks a direction.
+
+### Share buttons: mechanics
+
+- X: full prepopulation. x.com/intent/post?text=...&url=... opens the
+  composer with copy and link filled in, user just hits Post. Copy can be
+  personal: "Kept watch over my screen time this week: 31h online, down 4h.
+  Vigil showed me where it went."
+- LinkedIn: URL only. The old prepopulated-text parameter was deprecated
+  years ago. linkedin.com/sharing/share-offsite/?url=... opens the composer
+  with the link, preview card from the page Open Graph tags, user writes
+  their own text. Workaround: copy-to-clipboard "Copy post" button, then
+  open LinkedIn for one paste. Or make the OG card carry the message alone.
+- Web Share API: navigator.share() native share sheet on supporting
+  browsers, one button, user picks destination.
+- Personal stat cards: generated image per user, weekly report as a
+  designed card, needs server-side image rendering to attach via OG tags.
+  Static branded card is the cheap version. Spotify Wrapped is the proof
+  this format travels.
+
+### Share buttons: efficacy
+
+- Honest baseline: generic share buttons get clicked by well under 1 percent
+  of viewers, most sharing happens by copy-pasting the URL. A permanent top
+  bar button is mostly decoration and a signal that sharing is welcome.
+- What lifts it: timing and identity. Share prompts at report moments
+  (weekly summary, intention met, annual "about 81 full days" line)
+  convert because the user has something to say about themselves. Vigil is
+  identity-signaling (intentional person, digital wellness), exactly what
+  people post on LinkedIn. Audience fit: tech professionals with digital
+  burnout, same niche as Circle of Quiet.
+- Placement call: keep the top bar buttons, they cost nothing, but the
+  growth surface is a share action attached to each report, prewritten in
+  first person, with the card image. Measure clicks before investing more.
+
+### Sundrop-style referral, adapted
+
+Sundrop example: earn a free version by sharing an invite link; when 10
+friends sign up, free for life; friends who join through the link get their
+first month free on the annual plan.
+
+- Why it fits Vigil: double-sided, so inviting is a gift not a pitch. Free
+  for life at 10 creates evangelists with a story. The keeping-watch count
+  makes every invite visible, a public scoreboard for the loop.
+- Prerequisites Vigil lacks today: accounts, attribution (invite link to
+  signup to install), a paid plan to give away, anti-gaming rules
+  (self-invites, throwaway emails). No pricing decision on record yet, so
+  the reward has nothing to attach to until that exists.
+- Tuning: 10 is a high bar, most users invite zero people, referral
+  programs amplify existing pull rather than create it. Tiered version
+  converts better: 3 invites earn a free month, 10 earn lifetime. Progress
+  indicator in the dashboard, "7 of 10 keeping watch because of you."
+- Cheaper precursor: invite link with no reward, just attribution and the
+  counter. Learn whether anyone invites at all before building billing
+  around it.
+
+### Other organic channels, ranked
+
+1. Report cards as the share unit, weekly and annual, designed like the
+   candle mark, image-first for X and LinkedIn.
+2. Build in public: design process, Figma frames, logo story, screen time
+   data from Karl's own usage. Karl as first user is the content.
+3. Chrome Web Store search: "screen time tracker" and "new tab" keywords
+   are a durable organic channel if the extension ships; listing quality
+   matters more than buttons.
+4. Communities: r/digitalminimalism, r/nosurf, Hacker News Show HN,
+   Product Hunt, Indie Hackers. One good Show HN beats a year of share
+   buttons.
+5. Aggregate stats content: anonymized "average Vigil user" annual report,
+   press and newsletter bait, ties to Nineveh Project.
+6. Practitioner channel: counsellors and coaches working on digital
+   burnout recommend it to clients; Circle of Quiet is the first node.
+7. New tab footer: every new tab is a brand impression, one quiet line,
+   "33 keeping watch," clickable to invite.
+
+Ranking call recorded Dec 22, 2026: report cards plus build in public first,
+referral after pricing exists, top bar buttons stay as cheap plumbing.
