@@ -6,6 +6,7 @@ import {
   clampRescheduleStart,
   clampSplitPercent,
   eventsFromBlocks,
+  findInlineTime,
   minutesFromGridOffset,
   numberedMarkers,
   parseTimeRange,
@@ -52,6 +53,49 @@ describe("parseTimeRange", () => {
   });
 });
 
+describe("findInlineTime", () => {
+  it("finds ranges at the start, middle, and end of the text", () => {
+    expect(findInlineTime("8am - 10am deep work")).toMatchObject({
+      range: { start: 480, end: 600 }, title: "deep work",
+    });
+    expect(findInlineTime("what if 11pm - 12am you have a long task")).toMatchObject({
+      range: { start: 1380, end: 1440 }, title: "what if you have a long task",
+    });
+    expect(findInlineTime("learn about tiblo 10am - 11am")).toMatchObject({
+      range: { start: 600, end: 660 }, title: "learn about tiblo",
+    });
+  });
+  it("strips at and from prefixes from the title", () => {
+    expect(findInlineTime("wash laundry at 8am - 10am")?.title).toBe("wash laundry");
+    expect(findInlineTime("gym from 5pm to 6:15pm today")).toMatchObject({
+      range: { start: 1020, end: 1095 }, title: "gym today",
+    });
+  });
+  it("parses to-form, en dash, spaced meridiems, and 24 hour inline", () => {
+    expect(findInlineTime("focus 8 to 10am")?.range).toEqual({ start: 480, end: 600 });
+    expect(findInlineTime("focus 8–10am")?.range).toEqual({ start: 480, end: 600 });
+    expect(findInlineTime("focus 8 am - 10 am")?.range).toEqual({ start: 480, end: 600 });
+    expect(findInlineTime("deploy 14:00-15:30 window")?.range).toEqual({ start: 840, end: 930 });
+    expect(findInlineTime("call 9a - 2 please")?.range).toEqual({ start: 540, end: 840 });
+  });
+  it("a lone am/pm start schedules one hour, earliest expression wins", () => {
+    expect(findInlineTime("call mom 3pm")).toMatchObject({
+      range: { start: 900, end: 960 }, title: "call mom",
+    });
+    expect(findInlineTime("3pm call then 5pm - 6pm gym")?.range).toEqual({ start: 900, end: 960 });
+    expect(findInlineTime("gym 5pm - 6pm then 3pm call")?.range).toEqual({ start: 1020, end: 1080 });
+  });
+  it("rejects quantities, dates, versions, and bare numbers", () => {
+    expect(findInlineTime("buy 2 - 3 apples")).toBeNull();
+    expect(findInlineTime("12 apples - 1")).toBeNull();
+    expect(findInlineTime("5 pizzas - 7")).toBeNull();
+    expect(findInlineTime("ship 2026-12-22 release")).toBeNull();
+    expect(findInlineTime("upgrade 2.5 - 3.5 soon")).toBeNull();
+    expect(findInlineTime("call mom 3")).toBeNull();
+    expect(findInlineTime("score 8:00-10 final")).toBeNull();
+  });
+});
+
 describe("eventsFromBlocks", () => {
   const blocks: NoteBlock[] = [
     { id: "1", kind: "task", text: "wash laundry at", time: "8am - 10am", done: false },
@@ -59,6 +103,16 @@ describe("eventsFromBlocks", () => {
     { id: "3", kind: "bullet", text: "heres a bullet?" },
     { id: "4", kind: "task", text: "deep work 9am - 11am", done: false },
   ];
+
+  it("time field wins over inline text, title still stripped", () => {
+    const withBoth: NoteBlock[] = [
+      { id: "9", kind: "task", text: "gym 5pm - 6pm", time: "7am - 8am", done: false },
+      { id: "10", kind: "task", text: "buy 2 - 3 apples", done: false },
+    ];
+    expect(eventsFromBlocks(withBoth)).toEqual([
+      { id: "9", title: "gym", start: 420, end: 480 },
+    ]);
+  });
 
   it("derives events from timed tasks only, sorted by start", () => {
     expect(eventsFromBlocks(blocks)).toEqual([
@@ -133,6 +187,10 @@ describe("calendar drop", () => {
   it("strips a title range when setting the field", () => {
     const block: NoteBlock = { id: "1", kind: "task", text: "deep work 9am - 11am", done: false };
     expect(calendarDropPatch(block, 780)).toEqual({ time: "1pm - 3pm", text: "deep work" });
+  });
+  it("strips a middle inline range and keeps the tail", () => {
+    const block: NoteBlock = { id: "1", kind: "task", text: "what if 11pm - 12am long task", done: false };
+    expect(calendarDropPatch(block, 780)).toEqual({ time: "1pm - 2pm", text: "what if long task" });
   });
 });
 

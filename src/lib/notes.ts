@@ -98,6 +98,10 @@ const RANGE_RE = new RegExp(
   String.raw`${TIME_TOKEN}\s*(?:-|–|—|to)\s*${TIME_TOKEN}`,
   "i",
 );
+const RANGE_RE_G = new RegExp(RANGE_RE.source, "gi");
+// A lone start time needs an explicit am/pm so quantities and dates
+// never schedule anything: "call mom 3pm" counts, "call mom 3" does not.
+const SINGLE_RE_G = /(\d{1,2})(?::(\d{2}))?\s*(am|pm)(?![a-z])/gi;
 
 function toMinutes(hour: string, minute: string | undefined, meridiem: string | undefined): number | null {
   let h = Number(hour);
@@ -114,16 +118,12 @@ function toMinutes(hour: string, minute: string | undefined, meridiem: string | 
   return h * 60 + m;
 }
 
-/** Parse "8am - 10am", "5pm - 7:25pm", "9a - 2", "9:00 – 11:00 AM", "14:00-15:30".
-    A missing meridiem on one side inherits the other side, rolling forward
-    when that would invert the range ("11 - 1pm" reads as 11am to 1pm). */
-export function parseTimeRange(text: string): TimeRange | null {
-  const match = RANGE_RE.exec(text);
-  if (!match) return null;
+function rangeFromMatch(match: RegExpExecArray): TimeRange | null {
   const [, h1, m1, mer1, h2, m2, mer2] = match;
   let start = toMinutes(h1, m1, mer1 ?? mer2);
   let end = toMinutes(h2, m2, mer2 ?? mer1);
   if (start === null || end === null) return null;
+  if (end === 0 && start > 0 && mer2?.toLowerCase().startsWith("a")) end = 1440; // "11pm - 12am"
   if (end <= start) {
     // "11am - 12" with the meridiem only on the start, or a range that
     // crosses noon: push the end forward 12 hours when that fixes it.
@@ -135,6 +135,85 @@ export function parseTimeRange(text: string): TimeRange | null {
   return { start, end };
 }
 
+/** Parse "8am - 10am", "5pm - 7:25pm", "9a - 2", "9:00 – 11:00 AM", "14:00-15:30".
+    A missing meridiem on one side inherits the other side, rolling forward
+    when that would invert the range ("11 - 1pm" reads as 11am to 1pm).
+    This is the permissive parser for the dedicated time field, where the
+    user typed a range on purpose. Inline detection in task text uses
+    findInlineTime, which is stricter. */
+export function parseTimeRange(text: string): TimeRange | null {
+  const match = RANGE_RE.exec(text);
+  if (!match) return null;
+  return rangeFromMatch(match);
+}
+
+export interface InlineTime {
+  range: TimeRange;
+  /** Span of the matched time text inside the task text. */
+  index: number;
+  length: number;
+  /** Task text with the matched span (and a leading "at" or "from")
+      removed and whitespace tidied. Falls back to the full text. */
+  title: string;
+}
+
+function titleWithout(text: string, index: number, length: number): string {
+  const before = text.slice(0, index).replace(/\s+(?:at|from)\s*$/i, "");
+  const after = text.slice(index + length);
+  const title = `${before} ${after}`
+    .replace(/\s+/g, " ")
+    .replace(/^[\s,;:–—-]+|[\s,;:–—-]+$/g, "")
+    .trim();
+  return title || text.trim();
+}
+
+/** First time expression anywhere in task text: a range ("wash laundry
+    at 8am - 10am", "what if 11pm - 12am you have a long task", "8 to
+    10am", "from 8am to 10am", "14:00-15:30") or a lone start with an
+    explicit am/pm ("call mom 3pm", one hour). Strictness rule: a range
+    counts only with at least one meridiem or colon minutes on both
+    sides, so quantities ("2 - 3 apples"), dates, and versions never
+    schedule. The earliest valid expression wins. */
+export function findInlineTime(text: string): InlineTime | null {
+  let best: InlineTime | null = null;
+  for (const match of text.matchAll(RANGE_RE_G)) {
+    const [, , min1, mer1, , min2, mer2] = match;
+    if (!mer1 && !mer2 && !(min1 && min2)) continue;
+    // Not glued to a longer number, date, or version on the left.
+    if (match.index > 0 && /[\d.:/]/.test(text[match.index - 1])) continue;
+    const range = rangeFromMatch(match);
+    if (!range) continue;
+    best = {
+      range,
+      index: match.index,
+      length: match[0].length,
+      title: titleWithout(text, match.index, match[0].length),
+    };
+    break;
+  }
+  for (const match of text.matchAll(SINGLE_RE_G)) {
+    if (best && match.index >= best.index) break;
+    if (match.index > 0 && /[\d.:/]/.test(text[match.index - 1])) continue;
+    const start = toMinutes(match[1], match[2], match[3]);
+    if (start === null) continue;
+    best = {
+      range: { start, end: Math.min(1440, start + 60) },
+      index: match.index,
+      length: match[0].length,
+      title: titleWithout(text, match.index, match[0].length),
+    };
+    break;
+  }
+  return best;
+}
+
+/** The range that schedules a task: the time field wins when filled,
+    otherwise the first inline time in the task text. */
+export function blockTimeRange(block: NoteBlock): TimeRange | null {
+  const fromField = block.time ? parseTimeRange(block.time) : null;
+  return fromField ?? findInlineTime(block.text)?.range ?? null;
+}
+
 export interface CalendarEvent {
   id: string;
   title: string;
@@ -142,24 +221,19 @@ export interface CalendarEvent {
   end: number;
 }
 
-/** Events derived from timed tasks. The time field wins; a range typed at
-    the end of the title also counts, with the range stripped from the
-    title shown on the calendar. */
+/** Events derived from timed tasks. The time field wins over inline
+    text; an inline time anywhere in the title also counts, with the
+    matched span stripped from the title shown on the calendar. */
 export function eventsFromBlocks(blocks: NoteBlock[]): CalendarEvent[] {
   const events: CalendarEvent[] = [];
   for (const block of blocks) {
     if (block.kind !== "task") continue;
+    const inline = findInlineTime(block.text);
     const fromField = block.time ? parseTimeRange(block.time) : null;
-    if (fromField) {
-      events.push({ id: block.id, title: block.text.trim(), ...fromField });
-      continue;
-    }
-    const match = RANGE_RE.exec(block.text);
-    if (!match) continue;
-    const range = parseTimeRange(block.text);
+    const range = fromField ?? inline?.range;
     if (!range) continue;
-    const title = block.text.slice(0, match.index).replace(/\s+at\s*$/i, "").trim();
-    events.push({ id: block.id, title: title || block.text.trim(), ...range });
+    const title = inline ? inline.title : block.text.trim();
+    events.push({ id: block.id, title, ...range });
   }
   return events.sort((a, b) => a.start - b.start || a.end - b.end);
 }
@@ -245,26 +319,25 @@ function formatTimeField(minutes: number): string {
 
 interface ExistingRange {
   range: TimeRange | null;
-  titleMatch: RegExpExecArray | null;
+  inline: InlineTime | null;
 }
 
 function existingRange(block: NoteBlock): ExistingRange {
   const fromField = block.time ? parseTimeRange(block.time) : null;
-  const titleMatch = fromField ? null : RANGE_RE.exec(block.text);
-  const fromTitle = titleMatch ? parseTimeRange(block.text) : null;
-  return { range: fromField ?? fromTitle, titleMatch: fromTitle ? titleMatch : null };
+  const inline = fromField ? null : findInlineTime(block.text);
+  return { range: fromField ?? inline?.range ?? null, inline };
 }
 
 function patchAtStart(
-  block: NoteBlock,
   start: number,
   duration: number,
-  titleMatch: RegExpExecArray | null,
+  inline: InlineTime | null,
 ): Partial<NoteBlock> {
   const time = `${formatTimeField(start)} - ${formatTimeField(start + duration)}`;
-  if (titleMatch) {
-    const text = block.text.slice(0, titleMatch.index).replace(/\s+at\s*$/i, "").trim();
-    return { time, text: text || block.text };
+  if (inline) {
+    // The written field wins from here on; strip the inline span so the
+    // title does not carry a stale second time.
+    return { time, text: inline.title };
   }
   return { time };
 }
@@ -277,9 +350,9 @@ export function calendarDropPatch(
   block: NoteBlock,
   startMinutes: number,
 ): Partial<NoteBlock> {
-  const { range, titleMatch } = existingRange(block);
+  const { range, inline } = existingRange(block);
   const duration = range ? range.end - range.start : 60;
-  return patchAtStart(block, snapDropStart(startMinutes, duration), duration, titleMatch);
+  return patchAtStart(snapDropStart(startMinutes, duration), duration, inline);
 }
 
 // --- Calendar block reschedule and resize ----------------------------------
@@ -311,9 +384,9 @@ export function reschedulePatch(
   block: NoteBlock,
   startMinutes: number,
 ): Partial<NoteBlock> {
-  const { range, titleMatch } = existingRange(block);
+  const { range, inline } = existingRange(block);
   const duration = range ? range.end - range.start : 60;
-  return patchAtStart(block, clampRescheduleStart(startMinutes, duration), duration, titleMatch);
+  return patchAtStart(clampRescheduleStart(startMinutes, duration), duration, inline);
 }
 
 /** Patch for a calendar block resized to an exact range. The caller
@@ -323,8 +396,8 @@ export function rangePatch(
   startMinutes: number,
   endMinutes: number,
 ): Partial<NoteBlock> {
-  const { titleMatch } = existingRange(block);
-  return patchAtStart(block, startMinutes, endMinutes - startMinutes, titleMatch);
+  const { inline } = existingRange(block);
+  return patchAtStart(startMinutes, endMinutes - startMinutes, inline);
 }
 
 export const MIN_EVENT_MINUTES = 15;

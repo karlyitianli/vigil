@@ -10,6 +10,7 @@ import {
 } from "@/lib/dates";
 import { localDayKey } from "@/data/load";
 import {
+  blockTimeRange,
   CALENDAR_ROW_H,
   calendarDropPatch,
   clampIndent,
@@ -31,7 +32,6 @@ import {
   type BlockKind,
   type NoteBlock,
 } from "@/lib/notes";
-import { newId } from "@/lib/tasks";
 
 const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
@@ -218,8 +218,7 @@ export default function NotesView() {
       const grid = section.querySelector<HTMLElement>("[data-calendar-grid]");
       if (!grid) return null;
       const gridRect = grid.getBoundingClientRect();
-      const existing =
-        (block.time ? parseTimeRange(block.time) : null) ?? parseTimeRange(block.text);
+      const existing = blockTimeRange(block);
       const duration = existing ? existing.end - existing.start : 60;
       const start = snapDropStart(minutesFromGridOffset(clientY - gridRect.top, CALENDAR_ROW_H), duration);
       return { title: block.text.trim(), start, end: start + duration };
@@ -409,8 +408,7 @@ export default function NotesView() {
       const block = current.find((b) => b.id === id);
       if (!block || block.kind !== "task") return false;
       const change = reschedulePatch(block, startMinutes);
-      const existing =
-        (block.time ? parseTimeRange(block.time) : null) ?? parseTimeRange(block.text);
+      const existing = blockTimeRange(block);
       const next = change.time ? parseTimeRange(change.time) : null;
       if (existing && next && existing.start === next.start && existing.end === next.end) {
         return false;
@@ -556,17 +554,6 @@ export default function NotesView() {
           ) : null}
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            const block = { ...emptyBlock("task"), id: newId() };
-            focusIdRef.current = block.id;
-            update([...blocks, block]);
-          }}
-          className="mt-7 flex min-h-6 cursor-pointer items-center self-start px-1 text-[14px] leading-[18px] text-ink-fainter transition-colors hover:text-ink-muted"
-        >
-          + Add a task
-        </button>
       </section>
 
       {/* Stacked layout separator: static hairline between notes and
@@ -595,7 +582,7 @@ export default function NotesView() {
         <span
           aria-hidden="true"
           data-divider-line
-          className="w-px bg-[var(--divider)] transition-all group-hover:w-[3px] group-hover:bg-[var(--donate)] group-focus-visible:w-[3px] group-focus-visible:bg-[var(--donate)]"
+          className="w-px bg-border transition-all group-hover:w-[3px] group-hover:bg-[var(--donate)] group-focus-visible:w-[3px] group-focus-visible:bg-[var(--donate)]"
         />
       </div>
 
@@ -635,7 +622,7 @@ export default function NotesView() {
             )}
           </span>
           <span className="text-[16px] leading-[21px] text-ink-body">
-            {draggedBlock.text || "Write a task"}
+            {draggedBlock.text}
             {draggedBlock.time ? (
               <span className="ml-2.5 text-time-accent">{draggedBlock.time}</span>
             ) : null}
@@ -787,18 +774,17 @@ function BlockRow({
         <textarea
           value={block.text}
           rows={1}
-          placeholder={block.kind === "task" ? "Write a task" : "Write something"}
+          placeholder={block.kind === "task" ? undefined : "Write something"}
           aria-label={`${block.kind === "task" ? "Task" : block.kind === "bullet" ? "Bullet" : "Numbered item"} ${index + 1}${block.text ? `: ${block.text}` : ""}`}
           onChange={(e) => onPatch({ text: e.target.value })}
           onKeyDown={onKeyDown}
-          className={`min-h-6 max-w-full resize-none rounded-sm bg-transparent py-[1px] text-[16px] leading-[21px] placeholder:text-ink-fainter [field-sizing:content] ${
+          className={`min-h-6 max-w-full resize-none rounded-sm bg-transparent py-[1px] outline-none focus-visible:outline-none text-[16px] leading-[21px] placeholder:text-ink-fainter [field-sizing:content] ${
             block.done ? "text-ink-faint line-through" : "text-ink-body"
           } ${isUrl ? "underline decoration-ink-faint underline-offset-2" : ""}`}
         />
         {block.kind === "task" ? (
           <input
             value={block.time ?? ""}
-            placeholder="time"
             aria-label={`Time range for ${block.text || `task ${index + 1}`}`}
             size={Math.max((block.time ?? "").length, 4)}
             onChange={(e) => onPatch({ time: e.target.value || undefined })}
@@ -808,7 +794,7 @@ function BlockRow({
                 onEnter();
               }
             }}
-            className={`min-h-6 shrink-0 rounded-sm bg-transparent px-0.5 text-[16px] leading-[21px] text-time-accent placeholder:text-ink-fainter ${
+            className={`min-h-6 shrink-0 rounded-sm bg-transparent px-0.5 outline-none focus-visible:outline-none text-[16px] leading-[21px] text-time-accent placeholder:text-ink-fainter ${
               block.time ? "" : "opacity-0 transition-opacity focus:opacity-100 group-hover:opacity-100"
             }`}
           />

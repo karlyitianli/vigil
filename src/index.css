@@ -55,7 +55,6 @@
   --grid-line: #eee0c8;
   --event-fill: rgba(216, 122, 31, 0.14);
   --event-line: rgba(168, 84, 15, 0.72);
-  --divider: #b58a48;
 }
 
 .dark {
@@ -102,7 +101,6 @@
   --grid-line: #232329;
   --event-fill: rgba(225, 232, 255, 0.1);
   --event-line: rgba(225, 232, 255, 0.45);
-  --divider: #60606a;
 }
 
 @theme inline {
