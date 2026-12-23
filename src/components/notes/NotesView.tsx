@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Command, X } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, Check, Question, X } from "@phosphor-icons/react";
 
 import DayCalendar, { type DropPreview } from "@/components/notes/DayCalendar";
 import {
@@ -82,7 +82,11 @@ interface DragState {
   preview: DropPreview | null;
 }
 
-export default function NotesView() {
+export default function NotesView({
+  onOpenShortcuts,
+}: {
+  onOpenShortcuts: () => void;
+}) {
   const todayKey = localDayKey(new Date());
   const [day, setDay] = useState<DateKey>(todayKey);
   const [blocks, setBlocks] = useState<NoteBlock[]>(() => blocksForDay(todayKey));
@@ -845,9 +849,15 @@ export default function NotesView() {
             >
               <ArrowRight size={16} />
             </button>
-            <span aria-hidden="true" className="ml-2 flex items-center">
-              <Command size={16} />
-            </span>
+            <button
+              type="button"
+              aria-label="Notes help and keyboard shortcuts"
+              title="Notes help and keyboard shortcuts (Command or Control plus /)"
+              onClick={onOpenShortcuts}
+              className="ml-2 flex h-6 w-6 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-[var(--pill-hover)] hover:text-ink-strong active:bg-[var(--pill-hover)]"
+            >
+              <Question size={16} />
+            </button>
           </div>
         </div>
         <div className="mt-[24px] border-t border-border" />
@@ -1163,11 +1173,23 @@ function BlockRow({
       e.preventDefault();
       if (indent > 0) onPatch({ indent: indent - 1 });
       else onRemove();
-    } else if ((e.metaKey || e.ctrlKey) && (e.key === "]" || e.key === "[")) {
-      // Indent chord: Cmd or Ctrl plus bracket. Tab stays free to move
+    } else if (
+      (e.metaKey || e.ctrlKey) &&
+      !e.altKey &&
+      !e.shiftKey &&
+      (e.key === "]" || e.key === "[" || e.key === "ArrowRight" || e.key === "ArrowLeft")
+    ) {
+      // Indent chords: Cmd or Ctrl plus bracket or arrow. This handler
+      // only runs while editing a block, and day stepping ignores
+      // modifier combos, so the arrows cannot change the day here.
+      // Shift stays native for selection. Tab stays free to move
       // focus, so the editor is never a keyboard trap.
       e.preventDefault();
-      onPatch({ indent: clampIndent(indent + (e.key === "]" ? 1 : -1)) });
+      onPatch({
+        indent: clampIndent(
+          indent + (e.key === "]" || e.key === "ArrowRight" ? 1 : -1),
+        ),
+      });
     }
   };
 
@@ -1180,7 +1202,7 @@ function BlockRow({
       <button
         type="button"
         data-drag-handle
-        aria-label={`Drag to reorder ${block.text || block.kind}. Indent with Command or Control plus right bracket, outdent with left bracket.`}
+        aria-label={`Drag to reorder ${block.text || block.kind}. Indent with Command or Control plus right bracket or right arrow, outdent with left bracket or left arrow.`}
         onPointerDown={onHandlePointerDown}
         onKeyDown={onHandleKeyDown}
         className="absolute top-0 flex h-6 w-6 cursor-grab touch-none items-center justify-center rounded text-ink-fainter opacity-0 transition-opacity hover:text-ink-muted focus:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100 active:cursor-grabbing [@media(hover:none)]:opacity-60"

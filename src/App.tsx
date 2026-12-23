@@ -12,6 +12,7 @@ import PeriodSelector from "@/components/newtab/PeriodSelector";
 import TimeCard from "@/components/newtab/TimeCard";
 import TopSites from "@/components/newtab/TopSites";
 import TopNav, { type Destination } from "@/components/shell/TopNav";
+import ShortcutsModal from "@/components/shell/ShortcutsModal";
 
 // Notes and About are code-split out of the initial bundle: Time is the
 // default destination, so its first load should not carry the notes
@@ -82,6 +83,21 @@ export default function App() {
   }, [theme]);
   const toggleTheme = () =>
     setTheme((current) => (current === "dark" ? "light" : "dark"));
+
+  // Keyboard shortcuts dialog: the question icon in Notes opens it,
+  // Cmd+/ or Ctrl+/ toggles it from anywhere in the app, including
+  // while editing, so the slash never lands in the text.
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key === "/") {
+        event.preventDefault();
+        setShortcutsOpen((open) => !open);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const goTo = (next: Destination) => {
     setDestination(next);
@@ -196,6 +212,9 @@ export default function App() {
         onToggleTheme={toggleTheme}
       />
       <main>{children}</main>
+      {shortcutsOpen ? (
+        <ShortcutsModal onClose={() => setShortcutsOpen(false)} />
+      ) : null}
     </div>
   );
 
@@ -205,7 +224,7 @@ export default function App() {
   if (destination === "notes")
     return shell(
       <Suspense fallback={destinationFallback}>
-        <NotesView />
+        <NotesView onOpenShortcuts={() => setShortcutsOpen(true)} />
       </Suspense>,
     );
   if (destination === "about")
