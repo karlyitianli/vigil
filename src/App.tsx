@@ -1,11 +1,23 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import PeriodSelector from "@/components/newtab/PeriodSelector";
 import TimeCard from "@/components/newtab/TimeCard";
 import TopSites from "@/components/newtab/TopSites";
 import TopNav, { type Destination } from "@/components/shell/TopNav";
-import NotesView from "@/components/notes/NotesView";
-import AboutView from "@/components/about/AboutView";
+
+// Notes and About are code-split out of the initial bundle: Time is the
+// default destination, so its first load should not carry the notes
+// editor, calendar, and about page. Each chunk loads on first visit.
+const NotesView = lazy(() => import("@/components/notes/NotesView"));
+const AboutView = lazy(() => import("@/components/about/AboutView"));
 import {
   loadDataset,
   pathsFromTracker,
@@ -187,8 +199,21 @@ export default function App() {
     </div>
   );
 
-  if (destination === "notes") return shell(<NotesView />);
-  if (destination === "about") return shell(<AboutView />);
+  // Fallback matches the Time loading placeholder height, so the shell
+  // does not jump while a destination chunk loads.
+  const destinationFallback = <div className="min-h-[calc(100vh-72px)]" />;
+  if (destination === "notes")
+    return shell(
+      <Suspense fallback={destinationFallback}>
+        <NotesView />
+      </Suspense>,
+    );
+  if (destination === "about")
+    return shell(
+      <Suspense fallback={destinationFallback}>
+        <AboutView />
+      </Suspense>,
+    );
 
   if (!data || !active || !summary) {
     return shell(<div className="min-h-[calc(100vh-72px)]" />);

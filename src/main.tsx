@@ -4,9 +4,13 @@ import { createRoot } from 'react-dom/client'
 // MV3 extension pages can't fetch remote stylesheets, so a CDN font silently
 // fell back to system-ui on the new-tab page. Bundled files render in both the
 // web app and the extension, offline included.
-import '@fontsource/ibm-plex-sans/400.css'
-import '@fontsource/ibm-plex-sans/500.css'
-import '@fontsource/ibm-plex-sans/600.css'
+// Latin subsets only: the full files also emit cyrillic, greek, and
+// vietnamese subsets (36 font files) that unicode-range keeps browsers
+// from downloading anyway. Latin-only cuts deploy size; glyphs outside
+// the latin subset, CJK included, already fell back to system fonts.
+import '@fontsource/ibm-plex-sans/latin-400.css'
+import '@fontsource/ibm-plex-sans/latin-500.css'
+import '@fontsource/ibm-plex-sans/latin-600.css'
 import './index.css'
 import App from './App.tsx'
 
