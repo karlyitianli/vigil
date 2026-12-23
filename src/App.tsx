@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import PeriodSelector from "@/components/newtab/PeriodSelector";
-import Candle from "@/components/newtab/Candle";
 import TimeCard from "@/components/newtab/TimeCard";
 import TopSites from "@/components/newtab/TopSites";
-import TasksCard from "@/components/newtab/TasksCard";
+import TopNav, { type Destination } from "@/components/shell/TopNav";
+import NotesView from "@/components/notes/NotesView";
+import AboutView from "@/components/about/AboutView";
 import {
   loadDataset,
   pathsFromTracker,
@@ -27,8 +28,20 @@ export type PeriodId = "today" | "week" | "month" | "quarter" | "year";
 export default function App() {
   const [data, setData] = useState<Dataset | null>(null);
   const [period, setPeriod] = useState<PeriodId>("today");
-  // The bottom carousel pages between exactly two views (Karl, Dec 15).
-  const [view, setView] = useState<"timer" | "tasks">("timer");
+  // Top-level destinations from the Dec 22 frames: Time, Notes, About.
+  // Hash routing keeps each view linkable and screenshot-able.
+  const [destination, setDestination] = useState<Destination>(() =>
+    destinationFromHash(),
+  );
+  useEffect(() => {
+    const onHash = () => setDestination(destinationFromHash());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  const goTo = (next: Destination) => {
+    setDestination(next);
+    window.location.hash = next;
+  };
 
   // One read at startup picks the data source: the extension serves the
   // tracker's real sessions, the web keeps the sample fixtures.
@@ -129,31 +142,18 @@ export default function App() {
     };
   }, [isExtension, today]);
 
-  // Keyboard pagination (Karl, Dec 15): ArrowLeft/f goes to the previous
-  // page, ArrowRight/j to the next. Skipped while typing in any editable
-  // surface so arrows keep their caret behavior and letters stay letters.
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
-      const target = event.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT" ||
-          target.isContentEditable)
-      ) {
-        return;
-      }
-      if (event.key === "ArrowLeft" || event.key === "f") setView("timer");
-      else if (event.key === "ArrowRight" || event.key === "j") setView("tasks");
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  const shell = (children: ReactNode) => (
+    <main className="min-h-screen bg-background text-foreground">
+      <TopNav value={destination} onChange={goTo} />
+      {children}
+    </main>
+  );
+
+  if (destination === "notes") return shell(<NotesView />);
+  if (destination === "about") return shell(<AboutView />);
 
   if (!data || !active || !summary) {
-    return <main className="min-h-screen bg-white" />;
+    return shell(<div className="min-h-[calc(100vh-72px)]" />);
   }
 
   const minutes =
@@ -163,65 +163,29 @@ export default function App() {
         : summary.totalMinutes + (liveMinutes - todaySnapshotMinutes)
       : summary.totalMinutes;
 
-  return (
-    <main className="min-h-screen bg-background text-foreground">
-      <div className="mx-auto flex w-full max-w-[1024px] flex-col gap-6 px-5 pb-5 pt-14 md:px-14 lg:px-5">
-        <Candle />
-        <PeriodSelector
-          periods={periods!.map(({ id, label }) => ({ id, label }))}
-          value={period}
-          onChange={(id: string) => setPeriod(id as PeriodId)}
-        />
-        {view === "tasks" ? <TasksCard /> : <TimeCard
-          minutes={minutes}
-          showDays={period !== "today"}
-          resetAtMidnight={period === "today"}
-          live={isExtension}
-          asOfMs={liveAsOfMs ?? undefined}
-        />}
-        <div className="flex items-center justify-center gap-2">
-          <CarouselDot
-            active={view === "timer"}
-            label="Timer page"
-            onClick={() => setView("timer")}
-          />
-          <CarouselDot
-            active={view === "tasks"}
-            label="Tasks page"
-            onClick={() => setView("tasks")}
-          />
-        </div>
-        {view === "timer" ? (
-          <>
-            <h2 className="text-[18px] font-medium leading-[18px] text-foreground">
-              Top sites
-            </h2>
-            <TopSites rollups={summary.byDomain} />
-          </>
-        ) : null}
-      </div>
-    </main>
+  return shell(
+    <div className="mx-auto flex w-full max-w-[1024px] flex-col gap-4 px-5 pb-16 pt-5 md:px-14 lg:px-5">
+      <PeriodSelector
+        periods={periods!.map(({ id, label }) => ({ id, label }))}
+        value={period}
+        onChange={(id: string) => setPeriod(id as PeriodId)}
+      />
+      <TimeCard
+        minutes={minutes}
+        showDays={period !== "today"}
+        resetAtMidnight={period === "today"}
+        live={isExtension}
+        asOfMs={liveAsOfMs ?? undefined}
+      />
+      <h2 className="mt-2 text-[18px] font-medium leading-[18px] text-foreground">
+        Top sites
+      </h2>
+      <TopSites rollups={summary.byDomain} />
+    </div>,
   );
 }
 
-function CarouselDot({
-  active,
-  label,
-  onClick,
-}: {
-  active: boolean;
-  label: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-pressed={active}
-      onClick={onClick}
-      className={`h-2 w-2 cursor-pointer rounded-full transition-colors ${
-        active ? "bg-foreground/50" : "bg-muted hover:bg-muted-foreground/40"
-      }`}
-    />
-  );
+function destinationFromHash(): Destination {
+  const hash = window.location.hash.replace(/^#\/?/, "");
+  return hash === "notes" || hash === "about" ? hash : "time";
 }

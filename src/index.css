@@ -39,25 +39,25 @@
 
 .dark {
   color-scheme: dark;
-  /* Dark-by-default palette from the Figma frame (node 86-2): charcoal
-     field, lifted cards, periwinkle accent. */
-  --background: #111114;
-  --foreground: #f2f2f4;
-  --card: #1c1c20;
-  --card-foreground: #f2f2f4;
-  --popover: #1c1c20;
-  --popover-foreground: #f2f2f4;
+  /* Dark-only palette from the Dec 22 frames: near-black field, lifted
+     panels, hairline borders, periwinkle accent. */
+  --background: #101012;
+  --foreground: #fafafa;
+  --card: #151518;
+  --card-foreground: #fafafa;
+  --popover: #151518;
+  --popover-foreground: #fafafa;
   --primary: #2d3a6b;
   --primary-foreground: #ffffff;
   --secondary: #262a3a;
-  --secondary-foreground: #f2f2f4;
-  --muted: #26262b;
-  --muted-foreground: #8a8a93;
-  --accent: #2a2a30;
-  --accent-foreground: #f2f2f4;
+  --secondary-foreground: #fafafa;
+  --muted: #1c1c20;
+  --muted-foreground: #a1a1aa;
+  --accent: #26262b;
+  --accent-foreground: #e4e4e7;
   --destructive: #e5736b;
-  --border: #2e2e34;
-  --input: #2e2e34;
+  --border: #26262b;
+  --input: #26262b;
   --ring: #8b9cf5;
   --chart-1: #8b9cf5;
   --chart-2: #93bc96;
@@ -166,6 +166,10 @@
 .vigil-candle .vc-candle::before {
   content: "";
   position: absolute;
+  /* Pin to the body edge: without an explicit left, the static position
+     lands at half the candle width and the rim protrudes right as a tab. */
+  left: 0;
+  top: 0;
   width: 100%;
   height: 40px;
   border-radius: 50%;

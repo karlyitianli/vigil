@@ -642,3 +642,32 @@ Recommendation recorded Dec 22, 2026:
 - Canada footnote: Interac e-Transfer is genuinely 0 percent, but manual,
   exposes an email address, and excludes international supporters. Fine for
   friends, not a public button.
+
+## Time / Notes / About shell build (Dec 22, local, pending Karl screenshot approval)
+
+Built from Figma Frame 13 (Time 430:4740, Notes 430:5037) per Karl's Dec 22
+decisions: replace shell with Time / Notes / About nav, dark only, Donate
+dead button, About placeholder. Time keeps existing tracker storage and
+aggregation with period pills; the Top sites table is unchanged from the
+deployed implementation (Visits column, "Share of time" header, bar width
+equals real share percent), per Karl's Dec 22 tweak call. Notes is an
+editable block editor (tasks with square checkboxes and time ranges,
+bullets, numbered, links; Enter adds a block, Tab cycles kind) persisted
+per day in localStorage under vigil.notes.v1; every fresh day starts
+empty with one empty task block, no sample content. Calendar derives
+events from timed tasks on a 6 AM to 11 PM grid with a blue now-line on
+today; breadcrumb is dynamic (Month / Week N / Weekday, D), Today control
+hidden while viewing today. Nav candle is the exact same candle component as the full-size
+version, original 80px slot, halo, glow, and gust hover shiver
+included, uniformly scaled to 40px height in the nav (no compact
+variant, per Karl's Dec 22 correction), and is a button with a no-op
+click. Wax rim tab fixed in the candle CSS at Karl's Dec 22 call: the
+top ellipse pseudo-element had no explicit left, so its static position
+landed at half the candle width and the rim protruded right; it is now
+pinned left: 0, top: 0, flush and symmetric at both sizes;
+Karl's future direction is click to toggle themes (light vs dark etc),
+not built yet. Hash routing: #time, #notes, #about. Verified locally:
+build passes, 37 tests pass, Playwright screenshots and interaction probes
+(period switch, date nav, Today visibility, checkbox, derived calendar
+event, candle shiver and settle, no overflow at 1280/390). Not pushed;
+Karl approves screenshots before push.

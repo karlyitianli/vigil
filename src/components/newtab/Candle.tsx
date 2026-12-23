@@ -16,7 +16,13 @@ import { useEffect, useRef } from "react";
  * is driven by filter brightness, not opacity, because the halo's
  * breathing animation owns opacity and would override an inline value.
  */
-export default function Candle() {
+interface CandleProps {
+  /** Px from the flame centre that counts as "near" for the gust shiver.
+      The full-size candle uses 180; the small nav mark scales it down. */
+  radius?: number;
+}
+
+export default function Candle({ radius = 180 }: CandleProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const haloRef = useRef<HTMLDivElement>(null);
 
@@ -26,7 +32,7 @@ export default function Candle() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const halo = haloRef.current;
-    const RADIUS = 180; // px from the flame centre that counts as "near"
+    const RADIUS = radius;
     let gust = 0;
     let target = 0;
     let lastX: number | null = null;
@@ -107,7 +113,7 @@ export default function Candle() {
       window.clearTimeout(tapTimeout);
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [radius]);
 
   return (
     <div aria-hidden="true" className="vigil-candle">
