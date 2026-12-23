@@ -451,6 +451,27 @@ export default function NotesView() {
     return [...listRef.current.querySelectorAll<HTMLElement>("[data-block-id]")];
   }, []);
 
+  /** Arrow Up/Down across blocks: focus the neighbouring block's
+      textarea, caret on the line nearest the source (last line coming
+      from below, first from above), column preserved by pixel x. */
+  const arrowNavigate = useCallback(
+    (index: number, dir: -1 | 1, desiredX: number): boolean => {
+      const rows = rowElements();
+      const targetRow = rows[index + dir];
+      const el = targetRow?.querySelector<HTMLTextAreaElement>("textarea");
+      if (!el) return false;
+      const font = window.getComputedStyle(el).font;
+      const lines = visualLines(el.value, el.clientWidth, font);
+      const line = dir < 0 ? lines[lines.length - 1] : lines[0];
+      const caret = indexForX(el.value, line, desiredX, font);
+      el.focus({ preventScroll: true });
+      el.setSelectionRange(caret, caret);
+      el.scrollIntoView({ block: "nearest" });
+      return true;
+    },
+    [rowElements],
+  );
+
   /** Insertion index and line offset for a pointer y over the list. */
   const insertionForY = useCallback(
     (clientY: number): { insertion: number; lineTop: number } => {
@@ -844,6 +865,7 @@ export default function NotesView() {
               onRemove={() => removeBlock(block.id)}
               onHandlePointerDown={(e) => startPointerDrag(block, e)}
               onHandleKeyDown={(e) => keyboardDragKey(block, e)}
+              onArrowNavigate={(dir, x) => arrowNavigate(index, dir, x)}
             />
           ))}
           {drag && drag.lineTop !== null ? (
@@ -986,6 +1008,88 @@ function coloredInlineText(text: string, inline: InlineTime | null, done: boolea
   );
 }
 
+
+interface VisualLine {
+  start: number;
+  end: number;
+}
+
+let measureContext: CanvasRenderingContext2D | null = null;
+
+function textWidth(text: string, font: string): number {
+  if (!measureContext) {
+    measureContext = document.createElement("canvas").getContext("2d");
+  }
+  if (!measureContext) return text.length * 8;
+  measureContext.font = font;
+  return measureContext.measureText(text).width;
+}
+
+/** Visual (wrapped) lines of textarea text at a given width, as
+    character ranges. Greedy word wrap matching the mirror backdrop:
+    break after spaces where possible, break long words anywhere,
+    explicit newlines always break. */
+function visualLines(text: string, width: number, font: string): VisualLine[] {
+  if (width <= 0) return [{ start: 0, end: text.length }];
+  const lines: VisualLine[] = [];
+  let paraStart = 0;
+  for (let p = 0; p <= text.length; p++) {
+    if (p !== text.length && text[p] !== "\n") continue;
+    const paraEnd = p;
+    if (paraStart === paraEnd) {
+      lines.push({ start: paraStart, end: paraEnd });
+    } else {
+      let lineStart = paraStart;
+      let lastBreak = -1;
+      let i = paraStart;
+      while (i < paraEnd) {
+        if (text[i] === " ") lastBreak = i + 1;
+        if (i > lineStart && textWidth(text.slice(lineStart, i + 1), font) > width) {
+          const breakAt = lastBreak > lineStart && lastBreak <= i ? lastBreak : i;
+          lines.push({ start: lineStart, end: breakAt });
+          lineStart = breakAt;
+          lastBreak = -1;
+          i = breakAt;
+          continue;
+        }
+        i++;
+      }
+      lines.push({ start: lineStart, end: paraEnd });
+    }
+    paraStart = p + 1;
+  }
+  return lines;
+}
+
+function caretLineIndex(lines: VisualLine[], caret: number): number {
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (caret < line.end) return i;
+    if (caret === line.end) {
+      const next = lines[i + 1];
+      // At a wrap boundary the caret sits on the next line; at a
+      // newline or end of text it stays on this one.
+      if (next && next.start === caret) continue;
+      return i;
+    }
+  }
+  return lines.length - 1;
+}
+
+/** Character index in a visual line closest to a pixel x. */
+function indexForX(text: string, line: VisualLine, desiredX: number, font: string): number {
+  let best = line.start;
+  let bestDiff = Number.POSITIVE_INFINITY;
+  for (let i = line.start; i <= line.end; i++) {
+    const diff = Math.abs(textWidth(text.slice(line.start, i), font) - desiredX);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      best = i;
+    }
+  }
+  return best;
+}
+
 interface RowProps {
   block: NoteBlock;
   index: number;
@@ -996,6 +1100,7 @@ interface RowProps {
   onRemove: () => void;
   onHandlePointerDown: (e: React.PointerEvent<HTMLButtonElement>) => void;
   onHandleKeyDown: (e: React.KeyboardEvent<HTMLButtonElement>) => void;
+  onArrowNavigate: (dir: -1 | 1, desiredX: number) => boolean;
 }
 
 function BlockRow({
@@ -1008,6 +1113,7 @@ function BlockRow({
   onRemove,
   onHandlePointerDown,
   onHandleKeyDown,
+  onArrowNavigate,
 }: RowProps) {
   const isUrl = /^https?:\/\/\S+$/.test(block.text.trim());
   const indent = clampIndent(block.indent);
@@ -1015,7 +1121,27 @@ function BlockRow({
   const backdropRef = useRef<HTMLDivElement>(null);
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
+    if (
+      (e.key === "ArrowUp" || e.key === "ArrowDown") &&
+      !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey &&
+      e.currentTarget.selectionStart === e.currentTarget.selectionEnd
+    ) {
+      // Each block is its own textarea, so native arrows only move
+      // within this block. On the first or last visual line, cross
+      // to the neighbouring block instead; inside a wrapping block
+      // the native line move runs first.
+      const el = e.currentTarget;
+      const caret = el.selectionStart ?? 0;
+      const font = window.getComputedStyle(el).font;
+      const lines = visualLines(el.value, el.clientWidth, font);
+      const lineIndex = caretLineIndex(lines, caret);
+      const atEdge = e.key === "ArrowUp" ? lineIndex === 0 : lineIndex === lines.length - 1;
+      if (atEdge) {
+        e.preventDefault();
+        const x = textWidth(el.value.slice(lines[lineIndex].start, caret), font);
+        onArrowNavigate(e.key === "ArrowUp" ? -1 : 1, x);
+      }
+    } else if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       onEnter();
     } else if (e.key === " " && e.currentTarget.selectionStart === block.text.length) {

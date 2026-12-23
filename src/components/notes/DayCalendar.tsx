@@ -487,12 +487,31 @@ export default function DayCalendar({
     }
   };
 
+  // Height is proportional to duration at ROW_H px per hour, with a
+  // 18px floor (22.5 minutes at this scale) so a short block still
+  // fits one 14px label line plus borders and padding. The old 40px
+  // floor made every event under 50 minutes the same near-hour
+  // height, so a 13 minute and a 30 minute block rendered identically
+  // and back-to-back short events overlapped by 29.6px. With the 18px
+  // floor they read 18px and 24px, overlap down to the 7.6px floor
+  // excess, which is inherent when a label line is taller than the
+  // time slot.
+  const MIN_BLOCK_H = 18;
+  const blockHeight = (start: number, end: number) =>
+    Math.max(((end - start) / 60) * ROW_H, MIN_BLOCK_H);
+  const blockPaddingTop = (start: number, end: number) => {
+    const duration = end - start;
+    if (duration > 60) return 14;
+    if (duration > 30) return 9;
+    // Center the single label line in the short block.
+    return Math.max(0, (blockHeight(start, end) - 16) / 2);
+  };
   const blockGeometry = (start: number, end: number, column: number, columns: number) => ({
     top: ((start - FIRST_HOUR * 60) / 60) * ROW_H + ROW_H / 2,
-    height: Math.max(((end - start) / 60) * ROW_H, 40),
+    height: blockHeight(start, end),
     left: `calc(68px + (100% - 84px) * ${column / columns})`,
     width: `calc((100% - 84px) / ${columns} - ${columns > 1 ? 4 : 0}px)`,
-    paddingTop: end - start > 60 ? 14 : 9,
+    paddingTop: blockPaddingTop(start, end),
   });
 
   return (
@@ -527,7 +546,13 @@ export default function DayCalendar({
 
         {placed.map(({ event, column, columns }) => {
           const tall = event.end - event.start > 60;
+          const short = event.end - event.start <= 30;
           const dragging = drag?.id === event.id;
+          const geometry = blockGeometry(event.start, event.end, column, columns);
+          // Edge zones scale down on short blocks so a center strip
+          // remains for whole-event move drags: a third of the height
+          // each, capped at the usual 16px, never under 6px.
+          const edgeH = Math.min(16, Math.max(6, geometry.height / 3));
           return (
             <article
               key={event.id}
@@ -547,22 +572,26 @@ export default function DayCalendar({
                 // Long press picks the block up, it does not open a menu.
                 if (pendingRef.current?.event.id === event.id) e.preventDefault();
               }}
-              className={`group/event absolute select-none overflow-hidden rounded-lg border border-event-line bg-event-fill px-4 ${
+              className={`group/event absolute select-none overflow-hidden border border-event-line bg-event-fill ${
+                short ? "rounded-[4px] px-2" : "rounded-[4px] px-4"
+              } ${
                 dragging ? "cursor-grabbing opacity-40" : "cursor-grab"
               } ${resize?.id === event.id ? "ring-1 ring-[var(--donate)]" : ""}`}
-              style={blockGeometry(event.start, event.end, column, columns)}
+              style={geometry}
             >
               <span
                 aria-hidden="true"
                 data-resize-edge="start"
                 onPointerDown={(e) => startResizeDrag(event, "start", e)}
-                className="absolute inset-x-0 top-0 z-10 h-4 cursor-ns-resize touch-none rounded-t-lg transition-colors hover:bg-[var(--donate)]/20"
+                style={{ height: edgeH }}
+                className="absolute inset-x-0 top-0 z-10 cursor-ns-resize touch-none rounded-t-[4px] transition-colors hover:bg-[var(--donate)]/20"
               />
               <span
                 aria-hidden="true"
                 data-resize-edge="end"
                 onPointerDown={(e) => startResizeDrag(event, "end", e)}
-                className="absolute inset-x-0 bottom-0 z-10 h-4 cursor-ns-resize touch-none rounded-b-lg transition-colors hover:bg-[var(--donate)]/20"
+                style={{ height: edgeH }}
+                className="absolute inset-x-0 bottom-0 z-10 cursor-ns-resize touch-none rounded-b-[4px] transition-colors hover:bg-[var(--donate)]/20"
               />
               {tall ? (
                 <>
@@ -572,7 +601,7 @@ export default function DayCalendar({
                   </p>
                 </>
               ) : (
-                <p className="truncate text-[12px] leading-4 text-time-accent">
+                <p className={`truncate text-time-accent ${short ? "text-[11px] leading-[14px]" : "text-[12px] leading-4"}`}>
                   {event.title} · {formatClock(event.start)} – {formatClock(event.end)}
                 </p>
               )}
@@ -584,7 +613,7 @@ export default function DayCalendar({
           <article
             aria-hidden="true"
             data-reschedule-preview
-            className="pointer-events-none absolute z-20 overflow-hidden rounded-lg border-2 border-dashed border-[var(--donate)] bg-event-fill px-4 opacity-80"
+            className="pointer-events-none absolute z-20 overflow-hidden rounded-[4px] border-2 border-dashed border-[var(--donate)] bg-event-fill px-4 opacity-80"
             style={blockGeometry(drag.start, drag.start + drag.duration, drag.column, drag.columns)}
           >
             <p className="truncate text-[12px] leading-4 text-time-accent">
@@ -596,13 +625,13 @@ export default function DayCalendar({
         {dropPreview ? (
           <article
             aria-hidden="true"
-            className="absolute z-20 overflow-hidden rounded-lg border-2 border-dashed border-[var(--donate)] bg-event-fill px-4 opacity-80"
+            className="absolute z-20 overflow-hidden rounded-[4px] border-2 border-dashed border-[var(--donate)] bg-event-fill px-4 opacity-80"
             style={{
               top: ((dropPreview.start - FIRST_HOUR * 60) / 60) * ROW_H + ROW_H / 2,
-              height: Math.max(((dropPreview.end - dropPreview.start) / 60) * ROW_H, 30),
+              height: blockHeight(dropPreview.start, dropPreview.end),
               left: "68px",
               width: "calc(100% - 84px)",
-              paddingTop: dropPreview.end - dropPreview.start > 60 ? 14 : 9,
+              paddingTop: blockPaddingTop(dropPreview.start, dropPreview.end),
             }}
           >
             <p className="truncate text-[12px] leading-4 text-time-accent">
