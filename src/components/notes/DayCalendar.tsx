@@ -43,7 +43,7 @@ export default function DayCalendar({ day, isToday, events }: Props) {
       aria-label={`Calendar for ${heading}`}
       className="flex min-h-0 flex-col rounded-xl border border-border bg-card px-6 pb-6 pt-[26px]"
     >
-      <h2 className="text-center text-[16px] font-normal leading-[21px] text-[#FAFAFA]">
+      <h2 className="text-center text-[16px] font-normal leading-[21px] text-ink-strong">
         {heading}
       </h2>
       <div className="mt-4 border-t border-border" />
@@ -55,10 +55,10 @@ export default function DayCalendar({ day, isToday, events }: Props) {
             className="absolute left-0 right-0 flex items-center gap-4"
             style={{ top: (hour - FIRST_HOUR) * ROW_H, height: ROW_H }}
           >
-            <span className="w-11 shrink-0 text-right text-[11px] leading-[14px] text-[#52525B]">
+            <span className="w-11 shrink-0 text-right text-[11px] leading-[14px] text-ink-fainter">
               {formatClock(hour * 60).replace(":00", "")}
             </span>
-            <span className="h-px flex-1 bg-[#232329]" />
+            <span className="h-px flex-1 bg-grid-line" />
           </div>
         ))}
 
@@ -71,18 +71,18 @@ export default function DayCalendar({ day, isToday, events }: Props) {
           return (
             <article
               key={event.id}
-              className="absolute overflow-hidden rounded-lg border border-[rgba(225,232,255,0.35)] bg-[rgba(225,232,255,0.10)] px-4"
+              className="absolute overflow-hidden rounded-lg border border-event-line bg-event-fill px-4"
               style={{ top, height, left, width, paddingTop: tall ? 14 : 9 }}
             >
               {tall ? (
                 <>
-                  <p className="truncate text-[13px] leading-4 text-[#E1E8FF]">{event.title}</p>
-                  <p className="mt-1 text-[11px] leading-[14px] text-[#A1A1AA]">
+                  <p className="truncate text-[13px] leading-4 text-time-accent">{event.title}</p>
+                  <p className="mt-1 text-[11px] leading-[14px] text-ink-muted">
                     {formatClock(event.start)} – {formatClock(event.end)}
                   </p>
                 </>
               ) : (
-                <p className="truncate text-[12px] leading-4 text-[#E1E8FF]">
+                <p className="truncate text-[12px] leading-4 text-time-accent">
                   {event.title} · {formatClock(event.start)} – {formatClock(event.end)}
                 </p>
               )}

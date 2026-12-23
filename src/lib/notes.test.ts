@@ -18,10 +18,20 @@ describe("parseTimeRange", () => {
     expect(parseTimeRange("14:00-15:30")).toEqual({ start: 840, end: 930 });
   });
 
+  it("parses single-letter meridiems", () => {
+    expect(parseTimeRange("9a - 2")).toEqual({ start: 540, end: 840 });
+    expect(parseTimeRange("5p - 7:25p")).toEqual({ start: 1020, end: 1165 });
+    expect(parseTimeRange("9a-2p")).toEqual({ start: 540, end: 840 });
+  });
+
   it("rejects non-ranges", () => {
     expect(parseTimeRange("wash laundry")).toBeNull();
     expect(parseTimeRange("10am")).toBeNull();
     expect(parseTimeRange("25pm - 26pm")).toBeNull();
+    // A trailing word is not a meridiem: the a in apples and the p in
+    // pizzas do not count, so neither range parses at all.
+    expect(parseTimeRange("12 apples - 1")).toBeNull();
+    expect(parseTimeRange("5 pizzas - 7")).toBeNull();
   });
 });
 

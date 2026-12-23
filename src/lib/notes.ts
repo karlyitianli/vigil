@@ -82,7 +82,7 @@ export interface TimeRange {
   end: number;
 }
 
-const TIME_TOKEN = String.raw`(\d{1,2})(?::(\d{2}))?\s*(am|pm)?`;
+const TIME_TOKEN = String.raw`(\d{1,2})(?::(\d{2}))?\s*(am|pm|a|p)?(?![a-z])`;
 const RANGE_RE = new RegExp(
   String.raw`${TIME_TOKEN}\s*(?:-|–|—|to)\s*${TIME_TOKEN}`,
   "i",
@@ -94,7 +94,7 @@ function toMinutes(hour: string, minute: string | undefined, meridiem: string | 
   if (m > 59) return null;
   if (meridiem) {
     if (h < 1 || h > 12) return null;
-    const pm = meridiem.toLowerCase() === "pm";
+    const pm = meridiem.toLowerCase().startsWith("p");
     if (h === 12) h = pm ? 12 : 0;
     else if (pm) h += 12;
   } else if (h > 23) {
@@ -103,7 +103,7 @@ function toMinutes(hour: string, minute: string | undefined, meridiem: string | 
   return h * 60 + m;
 }
 
-/** Parse "8am - 10am", "5pm - 7:25pm", "9:00 – 11:00 AM", "14:00-15:30".
+/** Parse "8am - 10am", "5pm - 7:25pm", "9a - 2", "9:00 – 11:00 AM", "14:00-15:30".
     A missing meridiem on one side inherits the other side, rolling forward
     when that would invert the range ("11 - 1pm" reads as 11am to 1pm). */
 export function parseTimeRange(text: string): TimeRange | null {

@@ -10,11 +10,19 @@ import '@fontsource/ibm-plex-sans/600.css'
 import './index.css'
 import App from './App.tsx'
 
-// Dark is the app's default aesthetic (the Dec 10 Figma frame); a light
-// theme and toggle come later. Pin the class rather than following
-// prefers-color-scheme so the rendered theme never depends on the OS
-// setting, extension new-tab pages included.
-document.documentElement.classList.add('dark')
+// Dark is the default for new visitors; clicking the nav candle flips
+// to the warm light theme and the choice persists in localStorage
+// under vigil.theme.v1. No OS preference detection, so the rendered
+// theme never depends on the system setting, extension new-tab pages
+// included. The inline script in index.html sets the class before
+// first paint; this is the same read as a fallback.
+try {
+  if (window.localStorage.getItem('vigil.theme.v1') !== 'light') {
+    document.documentElement.classList.add('dark')
+  }
+} catch {
+  document.documentElement.classList.add('dark')
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

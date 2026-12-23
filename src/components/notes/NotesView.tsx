@@ -110,22 +110,22 @@ export default function NotesView() {
         aria-label="Notes"
         className="flex min-h-[calc(100vh-72px-72px)] flex-col rounded-xl border border-border bg-card p-6"
       >
-        <div className="flex items-center justify-between gap-4">
-          <p className="flex items-center gap-2.5 text-[16px] leading-[21px] text-[#FAFAFA]">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <p className="flex min-w-0 flex-wrap items-center gap-2.5 text-[16px] leading-[21px] text-ink-strong">
             <span>{MONTH_NAMES[m - 1]}</span>
-            <span className="text-[#52525B]">/</span>
+            <span className="text-ink-fainter">/</span>
             <span>Week {isoWeek(day)}</span>
-            <span className="text-[#52525B]">/</span>
+            <span className="text-ink-fainter">/</span>
             <span>
               {DAY_NAMES[dayOfWeek(day)]}, {d}
             </span>
           </p>
-          <div className="flex items-center gap-5 text-[#71717A]">
+          <div className="flex shrink-0 items-center gap-5 text-ink-faint">
             {!isToday ? (
               <button
                 type="button"
                 onClick={() => goToDay(todayKey)}
-                className="cursor-pointer text-[14px] leading-[18px] text-[#E4E4E7] transition-colors hover:text-[#FAFAFA]"
+                className="cursor-pointer text-[14px] leading-[18px] text-ink-body transition-colors hover:text-ink-strong"
               >
                 Today
               </button>
@@ -134,7 +134,7 @@ export default function NotesView() {
               type="button"
               aria-label="Previous day"
               onClick={() => goToDay(addDays(day, -1))}
-              className="cursor-pointer transition-colors hover:text-[#FAFAFA]"
+              className="cursor-pointer transition-colors hover:text-ink-strong"
             >
               <ArrowLeft size={16} />
             </button>
@@ -142,7 +142,7 @@ export default function NotesView() {
               type="button"
               aria-label="Next day"
               onClick={() => goToDay(addDays(day, 1))}
-              className="cursor-pointer transition-colors hover:text-[#FAFAFA]"
+              className="cursor-pointer transition-colors hover:text-ink-strong"
             >
               <ArrowRight size={16} />
             </button>
@@ -153,7 +153,7 @@ export default function NotesView() {
         </div>
         <div className="mt-[18px] border-t border-border" />
 
-        <div ref={listRef} className="mt-7 flex flex-col gap-7">
+        <div ref={listRef} className="mt-6 flex flex-col gap-2">
           {blocks.map((block) => (
             <BlockRow
               key={block.id}
@@ -173,7 +173,7 @@ export default function NotesView() {
             focusIdRef.current = block.id;
             update([...blocks, block]);
           }}
-          className="mt-7 cursor-pointer self-start text-[14px] leading-[18px] text-[#52525B] transition-colors hover:text-[#A1A1AA]"
+          className="mt-7 cursor-pointer self-start text-[14px] leading-[18px] text-ink-fainter transition-colors hover:text-ink-muted"
         >
           + Add a task
         </button>
@@ -233,17 +233,17 @@ function BlockRow({ block, marker, onPatch, onEnter, onRemove }: RowProps) {
           className={`mt-[2px] flex h-[17px] w-[17px] shrink-0 cursor-pointer items-center justify-center rounded-[4px] border-[1.5px] transition-colors ${
             block.done
               ? "border-[#1F53FF] bg-[#1F53FF] text-white"
-              : "border-[#52525B] text-transparent hover:border-[#71717A]"
+              : "border-ink-fainter text-transparent hover:border-ink-faint"
           }`}
         >
           <Check size={12} weight="bold" />
         </button>
       ) : block.kind === "bullet" ? (
-        <span aria-hidden="true" className="mt-[1px] w-[17px] shrink-0 text-center text-[16px] leading-[21px] text-[#71717A]">
+        <span aria-hidden="true" className="mt-[1px] w-[17px] shrink-0 text-center text-[16px] leading-[21px] text-ink-faint">
           •
         </span>
       ) : (
-        <span aria-hidden="true" className="mt-[1px] w-[17px] shrink-0 text-[16px] leading-[21px] text-[#71717A]">
+        <span aria-hidden="true" className="mt-[1px] w-[17px] shrink-0 text-[16px] leading-[21px] text-ink-faint">
           {marker ?? 1}.
         </span>
       )}
@@ -256,9 +256,9 @@ function BlockRow({ block, marker, onPatch, onEnter, onRemove }: RowProps) {
           aria-label={block.kind === "task" ? "Task title" : "Note text"}
           onChange={(e) => onPatch({ text: e.target.value })}
           onKeyDown={onKeyDown}
-          className={`max-w-full resize-none bg-transparent text-[16px] leading-[21px] outline-none placeholder:text-[#52525B] [field-sizing:content] ${
-            block.done ? "text-[#71717A] line-through" : "text-[#E4E4E7]"
-          } ${isUrl ? "underline decoration-[#71717A] underline-offset-2" : ""}`}
+          className={`max-w-full resize-none bg-transparent text-[16px] leading-[21px] outline-none placeholder:text-ink-fainter [field-sizing:content] ${
+            block.done ? "text-ink-faint line-through" : "text-ink-body"
+          } ${isUrl ? "underline decoration-ink-faint underline-offset-2" : ""}`}
         />
         {block.kind === "task" ? (
           <input
@@ -273,7 +273,7 @@ function BlockRow({ block, marker, onPatch, onEnter, onRemove }: RowProps) {
                 onEnter();
               }
             }}
-            className={`shrink-0 bg-transparent text-[16px] leading-[21px] text-[#E1E8FF] outline-none placeholder:text-[#52525B] ${
+            className={`shrink-0 bg-transparent text-[16px] leading-[21px] text-time-accent outline-none placeholder:text-ink-fainter ${
               block.time ? "" : "opacity-0 transition-opacity focus:opacity-100 group-hover:opacity-60"
             }`}
           />
@@ -284,7 +284,7 @@ function BlockRow({ block, marker, onPatch, onEnter, onRemove }: RowProps) {
             target="_blank"
             rel="noreferrer"
             aria-label="Open link"
-            className="shrink-0 text-[13px] leading-[18px] text-[#71717A] opacity-0 transition-opacity hover:text-[#FAFAFA] group-hover:opacity-100"
+            className="shrink-0 text-[13px] leading-[18px] text-ink-faint opacity-0 transition-opacity hover:text-ink-strong group-hover:opacity-100"
           >
             Open
           </a>

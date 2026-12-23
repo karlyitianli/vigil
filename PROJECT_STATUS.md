@@ -660,14 +660,33 @@ today; breadcrumb is dynamic (Month / Week N / Weekday, D), Today control
 hidden while viewing today. Nav candle is the exact same candle component as the full-size
 version, original 80px slot, halo, glow, and gust hover shiver
 included, uniformly scaled to 40px height in the nav (no compact
-variant, per Karl's Dec 22 correction), and is a button with a no-op
-click. Wax rim tab fixed in the candle CSS at Karl's Dec 22 call: the
-top ellipse pseudo-element had no explicit left, so its static position
-landed at half the candle width and the rim protruded right; it is now
-pinned left: 0, top: 0, flush and symmetric at both sizes;
-Karl's future direction is click to toggle themes (light vs dark etc),
-not built yet. Hash routing: #time, #notes, #about. Verified locally:
-build passes, 37 tests pass, Playwright screenshots and interaction probes
-(period switch, date nav, Today visibility, checkbox, derived calendar
-event, candle shiver and settle, no overflow at 1280/390). Not pushed;
-Karl approves screenshots before push.
+variant, per Karl's Dec 22 correction). Wax rim tab fixed in the
+candle CSS at Karl's Dec 22 call: the top ellipse pseudo-element had
+no explicit left, so its static position landed at half the candle
+width and the rim protruded right; it is now pinned left: 0, top: 0,
+flush and symmetric at both sizes. Hash routing: #time, #notes,
+#about. That batch pushed Dec 22 as commit 046dfee and deployed live.
+
+Follow-up batch (Dec 22 evening, local, pending Karl screenshot
+approval, not pushed): notes list spacing tightened to margin-top
+24px and row-gap 8px (mt-6 gap-2, add-task button keeps mt-7); time
+parser accepts single-letter meridiems ("9a - 2" derives 9 AM to
+2 PM, "5p - 7:25p" works, trailing words like apples or pizzas do
+not parse as meridiem). Candle theme toggle built per Karl's Dec 22
+calls: clicking the white candle in dark mode flips to light mode
+with the original reddish amber candle (original pen colors, same
+geometry and gust hover), clicking again flips back; choice persists
+in localStorage under vigil.theme.v1, dark stays the default for new
+visitors, no OS preference detection, inline script in index.html
+sets the class before first paint. Light palette is provisional:
+background #F9D29F exactly, warm cream panels #FFF8EC, soft tan
+borders #E3C493, warm brown text #3E2410, accent blue kept for
+Donate, share bars, checkbox, and now-line, time labels darker blue
+#2447C9. Theme flip fades about 300ms, reduced motion flips
+instantly. Semantic ink tokens replace hardcoded dark hex values in
+nav, notes, calendar, and About; dark values are exact, so dark
+rendering is unchanged apart from notes spacing. Verified locally:
+build passes, 38 tests pass, Playwright probe screenshots both
+themes and views, toggle both ways, reload persistence, computed
+light background rgb(249, 210, 159), gust shiver in both themes,
+no horizontal overflow at 390 in light mode.

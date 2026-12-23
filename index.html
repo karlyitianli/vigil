@@ -14,6 +14,27 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#101012" />
+    <style>
+      /* Pre-paint field color so a persisted light theme never flashes
+         dark, and the dark default never flashes white. */
+      html { background: #101012; }
+      html:not(.dark) { background: #ffffff; }
+    </style>
+    <script>
+      // Theme before first paint: dark unless the candle toggle stored
+      // light under vigil.theme.v1. Mirrors App.tsx and main.tsx.
+      try {
+        if (localStorage.getItem('vigil.theme.v1') === 'light') {
+          document
+            .querySelector('meta[name="theme-color"]')
+            .setAttribute('content', '#FFFFFF');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {
+        document.documentElement.classList.add('dark');
+      }
+    </script>
     <meta name="description" content="Vigil: intentional screen time reports. A front-end prototype on sample data." />
     <title>Vigil</title>
   </head>

@@ -25,6 +25,23 @@ import { eachDay } from "@/lib/dates";
 
 export type PeriodId = "today" | "week" | "month" | "quarter" | "year";
 
+export type Theme = "dark" | "light";
+
+/** Persisted theme choice. Dark is the default for new visitors; the
+    candle in the nav toggles. The inline script in index.html reads
+    the same key before first paint, so reloads do not flash. */
+export const THEME_STORAGE_KEY = "vigil.theme.v1";
+
+function initialTheme(): Theme {
+  try {
+    return window.localStorage.getItem(THEME_STORAGE_KEY) === "light"
+      ? "light"
+      : "dark";
+  } catch {
+    return "dark";
+  }
+}
+
 export default function App() {
   const [data, setData] = useState<Dataset | null>(null);
   const [period, setPeriod] = useState<PeriodId>("today");
@@ -38,6 +55,22 @@ export default function App() {
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
+  const [theme, setTheme] = useState<Theme>(() => initialTheme());
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Storage can be unavailable (private mode); the toggle still works
+      // for the session, it just does not persist.
+    }
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", theme === "dark" ? "#101012" : "#FFFFFF");
+  }, [theme]);
+  const toggleTheme = () =>
+    setTheme((current) => (current === "dark" ? "light" : "dark"));
+
   const goTo = (next: Destination) => {
     setDestination(next);
     window.location.hash = next;
@@ -144,7 +177,12 @@ export default function App() {
 
   const shell = (children: ReactNode) => (
     <main className="min-h-screen bg-background text-foreground">
-      <TopNav value={destination} onChange={goTo} />
+      <TopNav
+        value={destination}
+        onChange={goTo}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
       {children}
     </main>
   );

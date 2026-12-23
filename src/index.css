@@ -11,30 +11,46 @@
 
 :root {
   color-scheme: light;
+  /* Light palette (Dec 22, provisional): Karl's #F9D29F field, warm
+     cream panels close to the field, like dark mode card lift,, warm brown text, derived from the reddish
+     amber candle. Dark stays the default; clicking the candle flips. */
   --radius: 0.75rem;
   --background: #ffffff;
-  --foreground: #1a1a1a;
-  --card: #ffffff;
-  --card-foreground: #1a1a1a;
-  --popover: #ffffff;
-  --popover-foreground: #1a1a1a;
-  --primary: #233e96;
+  --foreground: #3e2410;
+  --card: #fff3dc;
+  --card-foreground: #3e2410;
+  --popover: #fffaf0;
+  --popover-foreground: #3e2410;
+  --primary: #a8540f;
   --primary-foreground: #ffffff;
-  --secondary: #f4f4f5;
-  --secondary-foreground: #1a1a1a;
-  --muted: #f4f4f5;
-  --muted-foreground: #52525b;
-  --accent: #f4f4f5;
-  --accent-foreground: #1a1a1a;
+  --secondary: #f7e3c2;
+  --secondary-foreground: #3e2410;
+  --muted: #fbe9cc;
+  --muted-foreground: #7a5a38;
+  --accent: #f3ddba;
+  --accent-foreground: #5a3a1a;
   --destructive: #b3261e;
-  --border: #e4e4e7;
-  --input: #e4e4e7;
-  --ring: #233e96;
-  --chart-1: #233e96;
+  --border: #e8d3ae;
+  --input: #e8d3ae;
+  --ring: #a8540f;
+  --donate: #a8540f;
+  --donate-hover: #8f470c;
+  --chart-1: #1f53ff;
   --chart-2: #7a9e7e;
   --chart-3: #5b7fa6;
   --chart-4: #b0654a;
   --chart-5: #8d7fb8;
+  /* Semantic inks for notes, calendar, and nav, so components carry no
+     hardcoded dark hex values. */
+  --ink-strong: #3e2410;
+  --ink-body: #4a2e14;
+  --ink-muted: #7a5a38;
+  --ink-faint: #8a6a45;
+  --ink-fainter: #a07b52;
+  --time-accent: #2447c9;
+  --grid-line: #eee0c8;
+  --event-fill: rgba(216, 122, 31, 0.14);
+  --event-line: rgba(168, 84, 15, 0.45);
 }
 
 .dark {
@@ -59,11 +75,24 @@
   --border: #26262b;
   --input: #26262b;
   --ring: #8b9cf5;
+  --donate: #1f53ff;
+  --donate-hover: #1a47d9;
   --chart-1: #8b9cf5;
   --chart-2: #93bc96;
   --chart-3: #84a8cc;
   --chart-4: #cf8a6d;
   --chart-5: #ab9fd4;
+  /* Semantic inks, exact values the components hardcoded before the
+     theme toggle, so dark rendering is unchanged. */
+  --ink-strong: #fafafa;
+  --ink-body: #e4e4e7;
+  --ink-muted: #a1a1aa;
+  --ink-faint: #71717a;
+  --ink-fainter: #52525b;
+  --time-accent: #e1e8ff;
+  --grid-line: #232329;
+  --event-fill: rgba(225, 232, 255, 0.1);
+  --event-line: rgba(225, 232, 255, 0.35);
 }
 
 @theme inline {
@@ -90,6 +119,15 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-ink-strong: var(--ink-strong);
+  --color-ink-body: var(--ink-body);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-ink-fainter: var(--ink-fainter);
+  --color-time-accent: var(--time-accent);
+  --color-grid-line: var(--grid-line);
+  --color-event-fill: var(--event-fill);
+  --color-event-line: var(--event-line);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -105,6 +143,21 @@
     font-family: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system,
       "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Theme flip fades like light filling the room, about 300ms on
+   background, border, and text color. Reduced motion flips instantly.
+   The period pill keeps its inline transform transition, which wins
+   over this rule. */
+@media (prefers-reduced-motion: no-preference) {
+  body,
+  main,
+  main * {
+    transition:
+      background-color 300ms ease,
+      border-color 300ms ease,
+      color 300ms ease;
   }
 }
 
@@ -308,6 +361,47 @@
   0%,
   100% { opacity: 0.55; }
   50% { opacity: 0.85; }
+}
+
+/* Light theme candle: the original reddish amber pen, same geometry,
+   gust hover, and breathing, colors only. Values ported from
+   codepen-candle-original.html. The rim stays pinned left 0 top 0. */
+html:not(.dark) .vigil-candle .vc-candle {
+  box-shadow: inset 20px -30px 50px 0 rgba(0, 0, 0, 0.4),
+    inset -20px 0 50px 0 rgba(0, 0, 0, 0.4);
+  background: linear-gradient(#e48825, #e78e0e, #833c03, #4c1a03 50%, #1c0900);
+}
+
+html:not(.dark) .vigil-candle .vc-candle::before {
+  border-color: #d47401;
+  background: radial-gradient(#eaa121, #8e4901 45%, #b86409 80%);
+}
+
+html:not(.dark) .vigil-candle .vc-candle::after {
+  box-shadow: 0 0 20px 0 rgba(0, 0, 0, 0.5);
+  background: radial-gradient(rgba(0, 0, 0, 0.6), transparent 45%);
+}
+
+html:not(.dark) .vigil-candle .vc-thread {
+  background: linear-gradient(#d6994a, #4b232c, #121212, black, #e8bb31 90%);
+}
+
+html:not(.dark) .vigil-candle .vc-flame {
+  background: linear-gradient(white 80%, transparent);
+}
+
+html:not(.dark) .vigil-candle .vc-flame::before {
+  box-shadow: 0 0 15px 0 rgba(247, 93, 0, 0.4), 0 -6px 4px 0 rgba(247, 128, 0, 0.7);
+}
+
+html:not(.dark) .vigil-candle .vc-glow {
+  background: rgba(0, 133, 255, 0.7);
+  box-shadow: 0 -40px 30px 0 #dc8a0c, 0 40px 50px 0 #dc8a0c,
+    inset 3px 0 2px 0 rgba(0, 133, 255, 0.6), inset -3px 0 2px 0 rgba(0, 133, 255, 0.6);
+}
+
+html:not(.dark) .vigil-candle .vc-blinking-glow {
+  background: #ff6000;
 }
 
 @media (prefers-reduced-motion: reduce) {
