@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { eventsFromBlocks, parseTimeRange, type NoteBlock } from "@/lib/notes";
+import {
+  calendarDropPatch,
+  clampIndent,
+  eventsFromBlocks,
+  minutesFromGridOffset,
+  numberedMarkers,
+  parseTimeRange,
+  reorderBlocks,
+  shortcutKind,
+  snapDropStart,
+  type NoteBlock,
+} from "@/lib/notes";
 
 describe("parseTimeRange", () => {
   it("parses the frame's ranges", () => {
@@ -48,5 +59,71 @@ describe("eventsFromBlocks", () => {
       { id: "1", title: "wash laundry at", start: 480, end: 600 },
       { id: "4", title: "deep work", start: 540, end: 660 },
     ]);
+  });
+});
+
+describe("reorderBlocks", () => {
+  const blocks: NoteBlock[] = [
+    { id: "1", kind: "task", text: "a", done: false },
+    { id: "2", kind: "bullet", text: "b" },
+    { id: "3", kind: "task", text: "c", done: false },
+  ];
+  it("moves a block down and up", () => {
+    expect(reorderBlocks(blocks, 0, 3).map((b) => b.id)).toEqual(["2", "3", "1"]);
+    expect(reorderBlocks(blocks, 2, 0).map((b) => b.id)).toEqual(["3", "1", "2"]);
+  });
+  it("treats its own slot as a no-op", () => {
+    expect(reorderBlocks(blocks, 1, 1)).toBe(blocks);
+    expect(reorderBlocks(blocks, 1, 2)).toBe(blocks);
+  });
+});
+
+describe("shortcuts and indent", () => {
+  it("detects checkbox and bullet shortcuts only when exact", () => {
+    expect(shortcutKind("[]")).toBe("task");
+    expect(shortcutKind("-")).toBe("bullet");
+    expect(shortcutKind("[] done")).toBeNull();
+    expect(shortcutKind("a -")).toBeNull();
+  });
+  it("clamps indent to 0 through 3", () => {
+    expect(clampIndent(undefined)).toBe(0);
+    expect(clampIndent(-1)).toBe(0);
+    expect(clampIndent(2)).toBe(2);
+    expect(clampIndent(9)).toBe(3);
+  });
+  it("counts numbered markers within indent runs", () => {
+    const blocks: NoteBlock[] = [
+      { id: "1", kind: "numbered", text: "a" },
+      { id: "2", kind: "numbered", text: "b", indent: 1 },
+      { id: "3", kind: "numbered", text: "c", indent: 1 },
+      { id: "4", kind: "numbered", text: "d" },
+    ];
+    const markers = numberedMarkers(blocks);
+    expect([markers.get("1"), markers.get("2"), markers.get("3"), markers.get("4")]).toEqual([1, 1, 2, 2]);
+  });
+});
+
+describe("calendar drop", () => {
+  it("snaps to 15 minutes inside the grid", () => {
+    expect(snapDropStart(547, 60)).toBe(540);
+    expect(snapDropStart(553, 60)).toBe(555);
+    expect(snapDropStart(100, 60)).toBe(360);
+    expect(snapDropStart(1430, 60)).toBe(1380);
+  });
+  it("maps grid offsets to minutes", () => {
+    expect(minutesFromGridOffset(18)).toBe(360);
+    expect(minutesFromGridOffset(18 + 36 * 3)).toBe(540);
+  });
+  it("defaults to one hour and formats the time field", () => {
+    const block: NoteBlock = { id: "1", kind: "task", text: "work", done: false };
+    expect(calendarDropPatch(block, 540)).toEqual({ time: "9am - 10am" });
+  });
+  it("preserves an existing duration including minutes", () => {
+    const block: NoteBlock = { id: "1", kind: "task", text: "work", time: "8:55pm - 10pm", done: false };
+    expect(calendarDropPatch(block, 728)).toEqual({ time: "12:15pm - 1:20pm" });
+  });
+  it("strips a title range when setting the field", () => {
+    const block: NoteBlock = { id: "1", kind: "task", text: "deep work 9am - 11am", done: false };
+    expect(calendarDropPatch(block, 780)).toEqual({ time: "1pm - 3pm", text: "deep work" });
   });
 });

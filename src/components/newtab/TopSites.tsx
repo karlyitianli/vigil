@@ -91,7 +91,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
   const visible = sorted.slice(start, start + rowsPerPage);
   if (rollups.length === 0) {
     return (
-      <Card className="rounded-lg border-border bg-card py-0 shadow-none">
+      <Card className="rounded-lg border-border bg-[var(--surface)] py-0 shadow-none">
         <div className="py-16 text-center text-[14px] text-muted-foreground">
           No browsing recorded for this period.
         </div>
@@ -100,7 +100,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
   }
 
   return (
-    <Card className="gap-0 overflow-hidden rounded-lg border-border bg-card py-0 shadow-none">
+    <Card className="gap-0 overflow-hidden rounded-lg border-border bg-[var(--surface)] py-0 shadow-none">
       <Table>
         <colgroup>
           <col className="w-[62px]" />
@@ -111,7 +111,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
           <col className="hidden w-[220px] md:table-column" />
         </colgroup>
         <TableHeader>
-          <TableRow className="h-[38px] border-b border-border bg-muted hover:bg-muted">
+          <TableRow className="h-[38px] border-b border-border bg-[var(--surface-band)] hover:bg-[var(--surface-band)]">
             <SortHead label="Rank" className={HEAD_CELL} pad="pl-4" sortKey="rank" sort={sort} onSort={setSort} />
             <SortHead label="Website" className={HEAD_CELL} pad="pl-4" sortKey="website" sort={sort} onSort={setSort} />
             <SortHead label="Category" className={`${HEAD_CELL} hidden md:table-cell`} pad="pl-4" sortKey="category" sort={sort} onSort={setSort} />
@@ -226,14 +226,14 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
         </TableBody>
       </Table>
 
-      <div className="flex h-[52px] shrink-0 items-center justify-between border-t border-border bg-muted px-4">
+      <div className="flex h-[52px] shrink-0 items-center justify-between border-t border-border bg-[var(--surface-band)] px-4">
         <label className="hidden items-center gap-2 text-[12px] md:flex font-normal leading-4 text-muted-foreground">
           Rows per page
           <span className="relative block h-7 w-[54px]">
             <select
               value={rowsPerPage}
               onChange={(e) => setRowsPerPage(Number(e.target.value))}
-              className="h-full w-full appearance-none rounded-md border border-border bg-card pl-2 pr-1 text-[12px] font-medium leading-4 text-foreground outline-none"
+              className="h-full w-full appearance-none rounded-md border border-border bg-[var(--surface)] pl-2 pr-1 text-[12px] font-medium leading-4 text-foreground outline-none"
             >
               {ROWS_PER_PAGE_OPTIONS.map((n) => (
                 <option key={n} value={n}>

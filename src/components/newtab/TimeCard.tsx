@@ -140,7 +140,7 @@ export default function TimeCard({
   const secs = rest % 60;
 
   return (
-    <Card className="rounded-lg border-border bg-card py-6 shadow-none">
+    <Card className="rounded-lg border-border bg-[var(--surface)] py-6 shadow-none">
       <CardContent className="flex items-start justify-center p-0">
         {showDays ? (
           <>

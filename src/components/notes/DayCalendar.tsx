@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type RefObject } from "react";
 
 import { formatClock, type CalendarEvent } from "@/lib/notes";
 import { dayOfWeek, parseKey, type DateKey } from "@/lib/dates";
@@ -13,15 +13,25 @@ const FIRST_HOUR = 6; // 6 AM
 const LAST_HOUR = 23; // 11 PM label, grid ends at midnight
 const ROW_H = 36;
 
+export interface DropPreview {
+  title: string;
+  start: number;
+  end: number;
+}
+
 interface Props {
   day: DateKey;
   isToday: boolean;
   events: CalendarEvent[];
+  /** Highlighted while a task drag hovers the panel. */
+  dropActive?: boolean;
+  dropPreview?: DropPreview | null;
+  sectionRef?: RefObject<HTMLElement | null>;
 }
 
 /** Day calendar panel: events derived from timed tasks in the notes, on an
     hour grid from 6 AM to 11 PM, with a blue now-line on today. */
-export default function DayCalendar({ day, isToday, events }: Props) {
+export default function DayCalendar({ day, isToday, events, dropActive, dropPreview, sectionRef }: Props) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 30_000);
@@ -40,15 +50,18 @@ export default function DayCalendar({ day, isToday, events }: Props) {
 
   return (
     <section
+      ref={sectionRef}
       aria-label={`Calendar for ${heading}`}
-      className="flex min-h-0 flex-col rounded-xl border border-border bg-card px-6 pb-6 pt-[26px]"
+      className={`flex min-h-0 flex-col rounded-xl border bg-card px-6 pb-6 pt-[26px] transition-shadow ${
+        dropActive ? "border-[var(--donate)] shadow-[0_0_0_2px_var(--donate)]" : "border-border"
+      }`}
     >
       <h2 className="text-center text-[16px] font-normal leading-[21px] text-ink-strong">
         {heading}
       </h2>
       <div className="mt-4 border-t border-border" />
 
-      <div className="relative mt-[18px]" style={{ height: gridH }}>
+      <div data-calendar-grid className="relative mt-[18px]" style={{ height: gridH }}>
         {hours.map((hour) => (
           <div
             key={hour}
@@ -89,6 +102,24 @@ export default function DayCalendar({ day, isToday, events }: Props) {
             </article>
           );
         })}
+
+        {dropPreview ? (
+          <article
+            aria-hidden="true"
+            className="absolute z-20 overflow-hidden rounded-lg border-2 border-dashed border-[var(--donate)] bg-event-fill px-4 opacity-80"
+            style={{
+              top: ((dropPreview.start - FIRST_HOUR * 60) / 60) * ROW_H + ROW_H / 2,
+              height: Math.max(((dropPreview.end - dropPreview.start) / 60) * ROW_H, 30),
+              left: "68px",
+              width: "calc(100% - 84px)",
+              paddingTop: dropPreview.end - dropPreview.start > 60 ? 14 : 9,
+            }}
+          >
+            <p className="truncate text-[12px] leading-4 text-time-accent">
+              {dropPreview.title || "Task"} · {formatClock(dropPreview.start)} – {formatClock(dropPreview.end)}
+            </p>
+          </article>
+        ) : null}
 
         {showNow ? (
           <div

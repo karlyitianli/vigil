@@ -15,6 +15,15 @@ export interface NoteBlock {
   /** Task time range as typed, e.g. "8am - 10am". Tasks only. */
   time?: string;
   done?: boolean;
+  /** Indent level for sub-bullets, 0 to 3. Absent reads as 0. */
+  indent?: number;
+}
+
+export const MAX_INDENT = 3;
+
+export function clampIndent(indent: number | undefined): number {
+  if (!indent || Number.isNaN(indent)) return 0;
+  return Math.min(MAX_INDENT, Math.max(0, Math.floor(indent)));
 }
 
 export const NOTES_STORAGE_KEY = "vigil.notes.v1";
@@ -35,7 +44,8 @@ function isBlock(value: unknown): value is NoteBlock {
     (b.kind === "task" || b.kind === "bullet" || b.kind === "numbered" || b.kind === "text") &&
     typeof b.text === "string" &&
     (b.time === undefined || typeof b.time === "string") &&
-    (b.done === undefined || typeof b.done === "boolean")
+    (b.done === undefined || typeof b.done === "boolean") &&
+    (b.indent === undefined || typeof b.indent === "number")
   );
 }
 
@@ -48,7 +58,8 @@ function readStore(): NotesStore {
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
     const store: NotesStore = {};
     for (const [day, blocks] of Object.entries(parsed as Record<string, unknown>)) {
-      if (Array.isArray(blocks)) store[day] = blocks.filter(isBlock);
+      if (Array.isArray(blocks))
+        store[day] = blocks.filter(isBlock).map((b) => ({ ...b, indent: clampIndent(b.indent) }));
     }
     return store;
   } catch {
@@ -160,4 +171,96 @@ export function formatClock(minutes: number): string {
   const meridiem = h24 >= 12 ? "PM" : "AM";
   const h = h24 % 12 === 0 ? 12 : h24 % 12;
   return `${h}:${String(m).padStart(2, "0")} ${meridiem}`;
+}
+
+// --- Block editing helpers -------------------------------------------------
+
+/** Move the block at fromIndex to insertionIndex, an index into the
+    original list from 0 to length. Dropping at its own slot, or the slot
+    right after itself, returns the list unchanged. */
+export function reorderBlocks(
+  blocks: NoteBlock[],
+  fromIndex: number,
+  insertionIndex: number,
+): NoteBlock[] {
+  if (fromIndex < 0 || fromIndex >= blocks.length) return blocks;
+  const target = Math.min(blocks.length, Math.max(0, insertionIndex));
+  if (target === fromIndex || target === fromIndex + 1) return blocks;
+  const next = [...blocks];
+  const [moved] = next.splice(fromIndex, 1);
+  next.splice(target > fromIndex ? target - 1 : target, 0, moved);
+  return next;
+}
+
+/** Markdown shortcut at the start of a block: "[]" makes a task, "-"
+    makes a bullet. The caller triggers this on the space after the
+    shortcut text, so only the exact shortcut matches here. */
+export function shortcutKind(text: string): BlockKind | null {
+  if (text === "[]") return "task";
+  if (text === "-") return "bullet";
+  return null;
+}
+
+/** Numbered markers count within a consecutive run at the same indent.
+    A different kind or a shallower block resets deeper runs. */
+export function numberedMarkers(blocks: NoteBlock[]): Map<string, number> {
+  const map = new Map<string, number>();
+  const counters = new Map<number, number>();
+  for (const block of blocks) {
+    const indent = clampIndent(block.indent);
+    for (const level of [...counters.keys()]) {
+      if (level > indent) counters.delete(level);
+    }
+    if (block.kind === "numbered") {
+      const next = (counters.get(indent) ?? 0) + 1;
+      counters.set(indent, next);
+      map.set(block.id, next);
+    } else {
+      counters.delete(indent);
+    }
+  }
+  return map;
+}
+
+/** Snap minutes to a 15 minute increment, clamped to the calendar grid,
+    6 AM to midnight, leaving room for the given duration. */
+export function snapDropStart(minutes: number, duration: number): number {
+  const snapped = Math.round(minutes / 15) * 15;
+  return Math.min(1440 - duration, Math.max(360, snapped));
+}
+
+/** Minutes from midnight for a y offset inside the calendar grid, whose
+    first hour line sits half a row below the grid top. */
+export function minutesFromGridOffset(offsetY: number, rowH = 36, firstHour = 6): number {
+  return firstHour * 60 + ((offsetY - rowH / 2) / rowH) * 60;
+}
+
+function formatTimeField(minutes: number): string {
+  const h24 = Math.floor(minutes / 60) % 24;
+  const m = minutes % 60;
+  const meridiem = h24 >= 12 ? "pm" : "am";
+  const h = h24 % 12 === 0 ? 12 : h24 % 12;
+  return m === 0 ? `${h}${meridiem}` : `${h}:${String(m).padStart(2, "0")}${meridiem}`;
+}
+
+/** Time field text for a task dropped on the calendar at startMinutes.
+    An existing parseable range keeps its duration, otherwise one hour.
+    Returns the patch to apply, stripping a range typed in the title so
+    the title does not carry stale times next to the new field. */
+export function calendarDropPatch(
+  block: NoteBlock,
+  startMinutes: number,
+): Partial<NoteBlock> {
+  const fromField = block.time ? parseTimeRange(block.time) : null;
+  const titleMatch = fromField ? null : RANGE_RE.exec(block.text);
+  const fromTitle = titleMatch ? parseTimeRange(block.text) : null;
+  const existing = fromField ?? fromTitle;
+  const duration = existing ? existing.end - existing.start : 60;
+  const start = snapDropStart(startMinutes, duration);
+  const time = `${formatTimeField(start)} - ${formatTimeField(start + duration)}`;
+  if (fromTitle && titleMatch) {
+    const text = block.text.slice(0, titleMatch.index).replace(/\s+at\s*$/i, "").trim();
+    return { time, text: text || block.text };
+  }
+  return { time };
 }

@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Command } from "@phosphor-icons/react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Check, Command, X } from "@phosphor-icons/react";
 
-import DayCalendar from "@/components/notes/DayCalendar";
+import DayCalendar, { type DropPreview } from "@/components/notes/DayCalendar";
 import {
   addDays,
   dayOfWeek,
@@ -10,10 +10,18 @@ import {
 } from "@/lib/dates";
 import { localDayKey } from "@/data/load";
 import {
+  calendarDropPatch,
+  clampIndent,
   emptyBlock,
   eventsFromBlocks,
   loadBlocks,
+  minutesFromGridOffset,
+  numberedMarkers,
+  parseTimeRange,
+  reorderBlocks,
   saveBlocks,
+  shortcutKind,
+  snapDropStart,
   type BlockKind,
   type NoteBlock,
 } from "@/lib/notes";
@@ -35,25 +43,47 @@ function isoWeek(key: DateKey): number {
   return Math.ceil(((date.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
 }
 
+interface DragState {
+  id: string;
+  mode: "pointer" | "keyboard";
+  /** Insertion index into the original list, 0 to length. */
+  insertion: number;
+  /** Ghost geometry for pointer drags. */
+  ghost: { left: number; top: number; width: number } | null;
+  /** Insertion line offset from the list top, null when over the calendar. */
+  lineTop: number | null;
+  overCalendar: boolean;
+  preview: DropPreview | null;
+}
+
 export default function NotesView() {
   const todayKey = localDayKey(new Date());
   const [day, setDay] = useState<DateKey>(todayKey);
   const [blocks, setBlocks] = useState<NoteBlock[]>(() => blocksForDay(todayKey));
+  const [drag, setDrag] = useState<DragState | null>(null);
+  const [announcement, setAnnouncement] = useState("");
   const focusIdRef = useRef<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const calendarRef = useRef<HTMLElement>(null);
+  const blocksRef = useRef(blocks);
+  blocksRef.current = blocks;
+  const dayRef = useRef(day);
+  dayRef.current = day;
 
   const isToday = day === todayKey;
   const events = useMemo(() => eventsFromBlocks(blocks), [blocks]);
+  const markers = useMemo(() => numberedMarkers(blocks), [blocks]);
 
   const goToDay = (next: DateKey) => {
+    setDrag(null);
     setDay(next);
     setBlocks(blocksForDay(next));
   };
 
-  const update = (next: NoteBlock[]) => {
+  const update = useCallback((next: NoteBlock[]) => {
     setBlocks(next);
-    saveBlocks(day, next);
-  };
+    saveBlocks(dayRef.current, next);
+  }, []);
 
   // Focus the block an Enter or Backspace just created or landed on.
   useEffect(() => {
@@ -72,8 +102,8 @@ export default function NotesView() {
   const patch = (id: string, change: Partial<NoteBlock>) =>
     update(blocks.map((b) => (b.id === id ? { ...b, ...change } : b)));
 
-  const insertAfter = (id: string, kind: BlockKind) => {
-    const block = emptyBlock(kind);
+  const insertAfter = (id: string, kind: BlockKind, indent: number) => {
+    const block = { ...emptyBlock(kind), indent };
     const index = blocks.findIndex((b) => b.id === id);
     focusIdRef.current = block.id;
     update([...blocks.slice(0, index + 1), block, ...blocks.slice(index + 1)]);
@@ -82,27 +112,258 @@ export default function NotesView() {
   const removeBlock = (id: string) => {
     const index = blocks.findIndex((b) => b.id === id);
     const next = blocks.filter((b) => b.id !== id);
+    if (next.length === 0) {
+      const fresh = emptyBlock("task");
+      focusIdRef.current = fresh.id;
+      update([fresh]);
+      return;
+    }
     const focus = next[Math.max(0, index - 1)];
-    if (focus) focusIdRef.current = focus.id;
-    update(next.length > 0 ? next : [emptyBlock("task")]);
+    focusIdRef.current = focus.id;
+    update(next);
+  };
+
+  const rowElements = useCallback((): HTMLElement[] => {
+    if (!listRef.current) return [];
+    return [...listRef.current.querySelectorAll<HTMLElement>("[data-block-id]")];
+  }, []);
+
+  /** Insertion index and line offset for a pointer y over the list. */
+  const insertionForY = useCallback(
+    (clientY: number): { insertion: number; lineTop: number } => {
+      const rows = rowElements();
+      const listRect = listRef.current?.getBoundingClientRect();
+      let insertion = rows.length;
+      for (let i = 0; i < rows.length; i++) {
+        const rect = rows[i].getBoundingClientRect();
+        if (clientY < rect.top + rect.height / 2) {
+          insertion = i;
+          break;
+        }
+      }
+      let lineTop = 0;
+      if (listRect && rows.length > 0) {
+        if (insertion === 0) {
+          lineTop = rows[0].getBoundingClientRect().top - listRect.top - 5;
+        } else if (insertion >= rows.length) {
+          const last = rows[rows.length - 1].getBoundingClientRect();
+          lineTop = last.bottom - listRect.top + 3;
+        } else {
+          const above = rows[insertion - 1].getBoundingClientRect();
+          const below = rows[insertion].getBoundingClientRect();
+          lineTop = (above.bottom + below.top) / 2 - listRect.top - 1;
+        }
+      }
+      return { insertion, lineTop };
+    },
+    [rowElements],
+  );
+
+  const lineTopForInsertion = useCallback(
+    (insertion: number): number => {
+      const rows = rowElements();
+      const listRect = listRef.current?.getBoundingClientRect();
+      if (!listRect || rows.length === 0) return 0;
+      if (insertion === 0) return rows[0].getBoundingClientRect().top - listRect.top - 5;
+      if (insertion >= rows.length) {
+        return rows[rows.length - 1].getBoundingClientRect().bottom - listRect.top + 3;
+      }
+      const above = rows[insertion - 1].getBoundingClientRect();
+      const below = rows[insertion].getBoundingClientRect();
+      return (above.bottom + below.top) / 2 - listRect.top - 1;
+    },
+    [rowElements],
+  );
+
+  /** Calendar drop preview for a task at a pointer position, or null. */
+  const previewForPointer = useCallback(
+    (block: NoteBlock, clientX: number, clientY: number): DropPreview | null => {
+      const section = calendarRef.current;
+      if (!section || block.kind !== "task") return null;
+      const rect = section.getBoundingClientRect();
+      if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) {
+        return null;
+      }
+      const grid = section.querySelector<HTMLElement>("[data-calendar-grid]");
+      if (!grid) return null;
+      const gridRect = grid.getBoundingClientRect();
+      const existing =
+        (block.time ? parseTimeRange(block.time) : null) ?? parseTimeRange(block.text);
+      const duration = existing ? existing.end - existing.start : 60;
+      const start = snapDropStart(minutesFromGridOffset(clientY - gridRect.top), duration);
+      return { title: block.text.trim(), start, end: start + duration };
+    },
+    [],
+  );
+
+  const overCalendarAt = useCallback((clientX: number, clientY: number): boolean => {
+    const rect = calendarRef.current?.getBoundingClientRect();
+    if (!rect) return false;
+    return clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
+  }, []);
+
+  const startPointerDrag = useCallback(
+    (block: NoteBlock, event: React.PointerEvent<HTMLButtonElement>) => {
+      const row = rowElements().find((el) => el.dataset.blockId === block.id);
+      if (!row) return;
+      const rowRect = row.getBoundingClientRect();
+      const offsetY = event.clientY - rowRect.top;
+      const isTouch = event.pointerType === "touch";
+      let active = false;
+      let cancelled = false;
+      let longPress: number | undefined;
+
+      const activate = (clientX: number, clientY: number) => {
+        active = true;
+        const { insertion, lineTop } = insertionForY(clientY);
+        setDrag({
+          id: block.id,
+          mode: "pointer",
+          insertion,
+          ghost: { left: rowRect.left, top: clientY - offsetY, width: rowRect.width },
+          lineTop,
+          overCalendar: overCalendarAt(clientX, clientY),
+          preview: previewForPointer(block, clientX, clientY),
+        });
+        setAnnouncement(`Picked up ${block.text || "block"}.`);
+      };
+
+      if (isTouch) {
+        longPress = window.setTimeout(() => activate(event.clientX, event.clientY), 250);
+      }
+
+      const onMove = (move: PointerEvent) => {
+        if (cancelled) return;
+        if (!active) {
+          if (isTouch) {
+            if (Math.hypot(move.clientX - event.clientX, move.clientY - event.clientY) > 10) {
+              window.clearTimeout(longPress);
+              cleanup();
+            }
+            return;
+          }
+          if (Math.hypot(move.clientX - event.clientX, move.clientY - event.clientY) < 4) return;
+          activate(move.clientX, move.clientY);
+          return;
+        }
+        move.preventDefault();
+        // Gentle auto-scroll near viewport edges.
+        if (move.clientY < 60) window.scrollBy(0, -12);
+        else if (move.clientY > window.innerHeight - 60) window.scrollBy(0, 12);
+        const overCalendar = overCalendarAt(move.clientX, move.clientY);
+        const { insertion, lineTop } = insertionForY(move.clientY);
+        setDrag({
+          id: block.id,
+          mode: "pointer",
+          insertion,
+          ghost: { left: rowRect.left, top: move.clientY - offsetY, width: rowRect.width },
+          lineTop: overCalendar ? null : lineTop,
+          overCalendar,
+          preview: previewForPointer(block, move.clientX, move.clientY),
+        });
+      };
+
+      const onUp = (up: PointerEvent) => {
+        window.clearTimeout(longPress);
+        cleanup();
+        if (!active || cancelled) return;
+        const current = blocksRef.current;
+        const from = current.findIndex((b) => b.id === block.id);
+        const preview = previewForPointer(block, up.clientX, up.clientY);
+        if (preview && block.kind === "task") {
+          const change = calendarDropPatch(block, preview.start);
+          update(current.map((b) => (b.id === block.id ? { ...b, ...change } : b)));
+          setAnnouncement(`Scheduled ${block.text || "task"} at ${change.time}.`);
+        } else if (overCalendarAt(up.clientX, up.clientY)) {
+          // Only tasks drop on the calendar; anything else cancels.
+          setAnnouncement("Drop cancelled. Only tasks can be scheduled on the calendar.");
+        } else {
+          const { insertion } = insertionForY(up.clientY);
+          const next = reorderBlocks(current, from, insertion);
+          if (next !== current) update(next);
+          setAnnouncement(`Dropped ${block.text || "block"} at position ${insertion + 1}.`);
+        }
+        setDrag(null);
+      };
+
+      const onKey = (key: KeyboardEvent) => {
+        if (key.key !== "Escape") return;
+        cancelled = true;
+        window.clearTimeout(longPress);
+        cleanup();
+        setDrag(null);
+        setAnnouncement("Drag cancelled.");
+      };
+
+      const cleanup = () => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onUp);
+        window.removeEventListener("keydown", onKey);
+        document.body.style.userSelect = "";
+        document.body.style.touchAction = "";
+      };
+
+      document.body.style.userSelect = "none";
+      if (isTouch) document.body.style.touchAction = "none";
+      window.addEventListener("pointermove", onMove, { passive: false });
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onUp);
+      window.addEventListener("keydown", onKey);
+    },
+    [insertionForY, overCalendarAt, previewForPointer, rowElements, update],
+  );
+
+  const keyboardDragKey = (block: NoteBlock, e: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key === "Delete" || e.key === "Backspace") {
+      e.preventDefault();
+      removeBlock(block.id);
+      setAnnouncement(`Deleted ${block.text || "block"}.`);
+      return;
+    }
+    if (drag?.mode === "keyboard" && drag.id === block.id) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        const insertion = Math.min(
+          blocks.length,
+          Math.max(0, drag.insertion + (e.key === "ArrowDown" ? 1 : -1)),
+        );
+        setDrag({ ...drag, insertion, lineTop: lineTopForInsertion(insertion) });
+        setAnnouncement(`Position ${insertion + 1} of ${blocks.length + 1}.`);
+      } else if (e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        const from = blocks.findIndex((b) => b.id === block.id);
+        const next = reorderBlocks(blocks, from, drag.insertion);
+        if (next !== blocks) update(next);
+        setDrag(null);
+        setAnnouncement(`Dropped ${block.text || "block"}.`);
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        setDrag(null);
+        setAnnouncement("Drag cancelled.");
+      }
+      return;
+    }
+    if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      const from = blocks.findIndex((b) => b.id === block.id);
+      setDrag({
+        id: block.id,
+        mode: "keyboard",
+        insertion: from,
+        ghost: null,
+        lineTop: lineTopForInsertion(from),
+        overCalendar: false,
+        preview: null,
+      });
+      setAnnouncement(
+        `Picked up ${block.text || "block"}. Arrow keys move, Space drops, Escape cancels.`,
+      );
+    }
   };
 
   const { m, d } = parseKey(day);
-
-  // Numbered markers count within each consecutive run, like the frame.
-  const markers = useMemo(() => {
-    const map = new Map<string, number>();
-    let run = 0;
-    for (const block of blocks) {
-      if (block.kind === "numbered") {
-        run += 1;
-        map.set(block.id, run);
-      } else {
-        run = 0;
-      }
-    }
-    return map;
-  }, [blocks]);
+  const draggedBlock = drag ? blocks.find((b) => b.id === drag.id) : undefined;
 
   return (
     <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-6 px-5 pb-8 pt-10 md:px-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -153,17 +414,28 @@ export default function NotesView() {
         </div>
         <div className="mt-[18px] border-t border-border" />
 
-        <div ref={listRef} className="mt-6 flex flex-col gap-2">
+        <div ref={listRef} className="relative mt-6 flex flex-col gap-2">
           {blocks.map((block) => (
             <BlockRow
               key={block.id}
               block={block}
               marker={markers.get(block.id)}
+              dragging={drag?.id === block.id}
               onPatch={(change) => patch(block.id, change)}
-              onEnter={() => insertAfter(block.id, block.kind)}
+              onEnter={() => insertAfter(block.id, block.kind, clampIndent(block.indent))}
               onRemove={() => removeBlock(block.id)}
+              onHandlePointerDown={(e) => startPointerDrag(block, e)}
+              onHandleKeyDown={(e) => keyboardDragKey(block, e)}
             />
           ))}
+          {drag && drag.lineTop !== null ? (
+            <div
+              aria-hidden="true"
+              data-insertion-line
+              className="pointer-events-none absolute left-0 right-0 z-10 h-[2px] rounded bg-[var(--donate)]"
+              style={{ top: drag.lineTop }}
+            />
+          ) : null}
         </div>
 
         <button
@@ -179,7 +451,48 @@ export default function NotesView() {
         </button>
       </section>
 
-      <DayCalendar day={day} isToday={isToday} events={events} />
+      <DayCalendar
+        day={day}
+        isToday={isToday}
+        events={events}
+        sectionRef={calendarRef}
+        dropActive={!!drag?.overCalendar && draggedBlock?.kind === "task"}
+        dropPreview={drag?.preview ?? null}
+      />
+
+      {drag?.ghost && draggedBlock ? (
+        <div
+          aria-hidden="true"
+          data-drag-ghost
+          className="pointer-events-none fixed z-50 flex items-start gap-[11px] rounded-md bg-card px-2 py-1 opacity-75 shadow-lg ring-1 ring-border"
+          style={{
+            left: drag.ghost.left,
+            top: drag.ghost.top,
+            width: drag.ghost.width,
+            paddingLeft: `${visualIndent(draggedBlock) + 8}px`,
+          }}
+        >
+          <span className="mt-[2px] flex h-[17px] w-[17px] shrink-0 items-center justify-center text-ink-faint">
+            {draggedBlock.kind === "task" ? (
+              <span className="block h-[17px] w-[17px] rounded-[4px] border-[1.5px] border-ink-fainter" />
+            ) : draggedBlock.kind === "bullet" ? (
+              "•"
+            ) : (
+              `${markers.get(draggedBlock.id) ?? 1}.`
+            )}
+          </span>
+          <span className="text-[16px] leading-[21px] text-ink-body">
+            {draggedBlock.text || "Write a task"}
+            {draggedBlock.time ? (
+              <span className="ml-2.5 text-time-accent">{draggedBlock.time}</span>
+            ) : null}
+          </span>
+        </div>
+      ) : null}
+
+      <p aria-live="polite" className="sr-only">
+        {announcement}
+      </p>
     </div>
   );
 }
@@ -192,37 +505,88 @@ function blocksForDay(day: DateKey): NoteBlock[] {
   return [emptyBlock("task")];
 }
 
+/** Left padding in px: indent levels, plus the bullet base indent the
+    frame shows under its parent task. */
+function visualIndent(block: NoteBlock): number {
+  return clampIndent(block.indent) * 28 + (block.kind === "bullet" ? 28 : 0);
+}
+
 interface RowProps {
   block: NoteBlock;
   marker?: number;
+  dragging: boolean;
   onPatch: (change: Partial<NoteBlock>) => void;
   onEnter: () => void;
   onRemove: () => void;
+  onHandlePointerDown: (e: React.PointerEvent<HTMLButtonElement>) => void;
+  onHandleKeyDown: (e: React.KeyboardEvent<HTMLButtonElement>) => void;
 }
 
-function BlockRow({ block, marker, onPatch, onEnter, onRemove }: RowProps) {
+function BlockRow({
+  block,
+  marker,
+  dragging,
+  onPatch,
+  onEnter,
+  onRemove,
+  onHandlePointerDown,
+  onHandleKeyDown,
+}: RowProps) {
   const isUrl = /^https?:\/\/\S+$/.test(block.text.trim());
-  const indent = block.kind === "bullet" ? "pl-7" : "";
+  const indent = clampIndent(block.indent);
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       onEnter();
+    } else if (e.key === " " && e.currentTarget.selectionStart === block.text.length) {
+      // Markdown shortcuts: "[]" then space makes a checkbox, "-" then
+      // space makes a bullet. Only the exact shortcut text converts.
+      const kind = shortcutKind(block.text);
+      if (kind && kind !== block.kind) {
+        e.preventDefault();
+        onPatch({
+          kind,
+          text: "",
+          ...(kind === "task" ? { done: false } : { done: undefined, time: undefined }),
+        });
+      } else if (kind === block.kind) {
+        e.preventDefault();
+        onPatch({ text: "" });
+      }
     } else if (e.key === "Backspace" && block.text === "") {
       e.preventDefault();
-      onRemove();
+      if (indent > 0) onPatch({ indent: indent - 1 });
+      else onRemove();
     } else if (e.key === "Tab") {
-      // Tab cycles the block kind: task to bullet to numbered, Shift+Tab back.
+      // Tab indents into a sub-bullet, Shift+Tab outdents.
       e.preventDefault();
-      const order: BlockKind[] = ["task", "bullet", "numbered"];
-      const index = order.indexOf(block.kind);
-      const next = order[(index + (e.shiftKey ? order.length - 1 : 1)) % order.length];
-      onPatch({ kind: next, ...(next === "task" ? { done: block.done ?? false } : {}) });
+      onPatch({ indent: clampIndent(indent + (e.shiftKey ? -1 : 1)) });
     }
   };
 
   return (
-    <div data-block-id={block.id} className={`group flex items-start gap-[11px] ${indent}`}>
+    <div
+      data-block-id={block.id}
+      className={`group relative flex items-start gap-[11px] ${dragging ? "opacity-40" : ""}`}
+      style={{ paddingLeft: `${visualIndent(block)}px` }}
+    >
+      <button
+        type="button"
+        data-drag-handle
+        aria-label={`Drag to reorder ${block.text || block.kind}`}
+        onPointerDown={onHandlePointerDown}
+        onKeyDown={onHandleKeyDown}
+        className="absolute top-[1px] flex h-[20px] w-[18px] cursor-grab touch-none items-center justify-center rounded text-ink-fainter opacity-0 transition-opacity hover:text-ink-muted focus:opacity-100 focus:outline-none focus:ring-1 focus:ring-[var(--donate)] group-hover:opacity-100 group-focus-within:opacity-100 active:cursor-grabbing [@media(hover:none)]:opacity-60"
+        style={{ left: `${visualIndent(block) - 24}px` }}
+      >
+        <span aria-hidden="true" className="grid grid-cols-2 gap-[2.5px]">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <span key={i} className="h-[3px] w-[3px] rounded-full bg-current" />
+          ))}
+        </span>
+      </button>
+
       {block.kind === "task" ? (
         <button
           type="button"
@@ -290,6 +654,15 @@ function BlockRow({ block, marker, onPatch, onEnter, onRemove }: RowProps) {
           </a>
         ) : null}
       </div>
+
+      <button
+        type="button"
+        aria-label={`Delete ${block.text || block.kind}`}
+        onClick={onRemove}
+        className="mt-[1px] flex h-[20px] w-[20px] shrink-0 cursor-pointer items-center justify-center rounded text-ink-fainter opacity-0 transition-opacity hover:text-ink-strong focus:opacity-100 focus:outline-none focus:ring-1 focus:ring-[var(--donate)] group-hover:opacity-100"
+      >
+        <X size={14} />
+      </button>
     </div>
   );
 }

@@ -35,6 +35,9 @@
   --ring: #a8540f;
   --donate: #a8540f;
   --donate-hover: #8f470c;
+  --pill-hover: #fbe9cc;
+  --surface: #ffffff;
+  --surface-band: #fffaf0;
   --chart-1: #1f53ff;
   --chart-2: #7a9e7e;
   --chart-3: #5b7fa6;
@@ -77,6 +80,9 @@
   --ring: #8b9cf5;
   --donate: #1f53ff;
   --donate-hover: #1a47d9;
+  --pill-hover: rgba(250, 250, 250, 0.1);
+  --surface: #151518;
+  --surface-band: #1c1c20;
   --chart-1: #8b9cf5;
   --chart-2: #93bc96;
   --chart-3: #84a8cc;
@@ -208,6 +214,7 @@
 
 .vigil-candle .vc-candle {
   bottom: 0;
+  left: 0;
   width: 150px;
   height: 300px;
   border-radius: 150px / 40px;
@@ -223,6 +230,7 @@
      lands at half the candle width and the rim protrudes right as a tab. */
   left: 0;
   top: 0;
+  box-sizing: border-box;
   width: 100%;
   height: 40px;
   border-radius: 50%;
@@ -278,6 +286,11 @@
 .vigil-candle .vc-flame::before {
   content: "";
   position: absolute;
+  /* Pin to the flame box: without left and top the glow outline falls
+     back to static position and reads offset right of the flame. */
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
   width: 100%;
   height: 100%;
   border-radius: 50% 50% 20% 20%;

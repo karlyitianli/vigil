@@ -667,8 +667,7 @@ width and the rim protruded right; it is now pinned left: 0, top: 0,
 flush and symmetric at both sizes. Hash routing: #time, #notes,
 #about. That batch pushed Dec 22 as commit 046dfee and deployed live.
 
-Follow-up batch (Dec 22 evening, local, pending Karl screenshot
-approval, not pushed): notes list spacing tightened to margin-top
+Follow-up batch (Dec 22 evening, pushed as commit 6e81f4e): notes list spacing tightened to margin-top
 24px and row-gap 8px (mt-6 gap-2, add-task button keeps mt-7); time
 parser accepts single-letter meridiems ("9a - 2" derives 9 AM to
 2 PM, "5p - 7:25p" works, trailing words like apples or pizzas do
@@ -679,9 +678,10 @@ geometry and gust hover), clicking again flips back; choice persists
 in localStorage under vigil.theme.v1, dark stays the default for new
 visitors, no OS preference detection, inline script in index.html
 sets the class before first paint. Light palette is provisional:
-background #F9D29F exactly, warm cream panels #FFF8EC, soft tan
-borders #E3C493, warm brown text #3E2410, accent blue kept for
-Donate, share bars, checkbox, and now-line, time labels darker blue
+background reset to #FFFFFF at Karl's call, warm cream panels
+#FFF3DC, soft tan borders, warm brown text #3E2410, Donate reddish
+#A8540F in light mode matching selected pagination, accent blue kept
+for share bars, checkbox, and now-line, time labels darker blue
 #2447C9. Theme flip fades about 300ms, reduced motion flips
 instantly. Semantic ink tokens replace hardcoded dark hex values in
 nav, notes, calendar, and About; dark values are exact, so dark
@@ -690,3 +690,27 @@ build passes, 38 tests pass, Playwright probe screenshots both
 themes and views, toggle both ways, reload persistence, computed
 light background rgb(249, 210, 159), gust shiver in both themes,
 no horizontal overflow at 390 in light mode.
+
+Drag and editing batch (Dec 22 late evening, local, pending Karl
+screenshot approval, not pushed): handle-only drag reorder for every
+block kind, bullets drag alone with their own handle, translucent
+ghost plus insertion line matching the Tiblo reference, Escape
+cancels, keyboard pickup with arrows, touch long-press. Tasks, and
+only tasks, can drop onto the calendar: dashed preview snapped to
+15 minutes, drop sets the time field preserving existing duration
+or defaulting to one hour, list position unchanged. Calendar block
+reschedule drag is a follow-up, not built. Markdown shortcuts:
+"[]" then space creates a checkbox, "-" then space creates a bullet.
+Tab indents into sub-bullets up to level 3, Shift+Tab outdents,
+replacing Tab kind cycling. Blocks delete via hover x, Delete key
+on the handle, or Backspace on an empty block. Candle outline
+audit: flame glow pseudo-element pinned left 0 top 0 with explicit
+border-box, candle body left pinned, rim and flame centered in
+both themes. Light mode fixes: period pill hover warm cream
+#fbe9cc instead of grey, timer card and Top sites table white
+surfaces via a separate surface token, header and footer very
+light warm tint, Notes panels keep cream. Verified locally: build
+passes, 48 tests pass, Playwright probe 21 of 21 checks including
+reorder persistence, calendar drop, bullet calendar cancel, Escape,
+keyboard drag, shortcuts, indent, deletion, candle pinning, and
+390 overflow.
