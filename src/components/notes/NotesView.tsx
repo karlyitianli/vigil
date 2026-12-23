@@ -1098,56 +1098,48 @@ function BlockRow({
       )}
 
       <div className="flex min-w-0 flex-1 items-baseline gap-x-2.5">
-        {inline ? (
+        {/* One stable editor for every block: mirror backdrop plus a
+            transparent textarea, whether or not an inline time
+            matches. Swapping between a plain textarea and this
+            overlay when a match first appears remounted the element
+            and dropped focus and caret, so the structure never
+            changes while typing, only the backdrop text and span. */}
+        <div
+          data-inline-editor
+          className="relative grid min-w-0 flex-1 overflow-hidden align-baseline"
+        >
           <div
-            data-inline-editor
-            className="relative grid min-w-0 flex-1 overflow-hidden align-baseline"
+            ref={backdropRef}
+            aria-hidden="true"
+            data-inline-backdrop
+            className={`pointer-events-none col-start-1 row-start-1 min-w-0 select-none whitespace-pre-wrap break-words py-[1px] font-sans text-[16px] leading-[21px] ${
+              block.done ? "text-ink-faint line-through" : "text-ink-task"
+            } ${isUrl ? "underline decoration-ink-faint underline-offset-2" : ""}`}
           >
-            {/* Mirror backdrop: identical font, size, line height,
-                padding, and wrapping as the textarea above it, with
-                only the matched time span colored. The textarea text
-                is transparent, caret and selection stay visible. */}
-            <div
-              ref={backdropRef}
-              aria-hidden="true"
-              data-inline-backdrop
-              className={`pointer-events-none col-start-1 row-start-1 min-w-0 select-none whitespace-pre-wrap break-words py-[1px] font-sans text-[16px] leading-[21px] ${
-                block.done ? "text-ink-faint line-through" : "text-ink-task"
-              } ${isUrl ? "underline decoration-ink-faint underline-offset-2" : ""}`}
-            >
-              {coloredInlineText(block.text, inline, !!block.done)}
-              {"\u200b"}
-            </div>
-            <textarea
-              value={block.text}
-              rows={1}
-              aria-label={`${block.kind === "task" ? "Task" : block.kind === "bullet" ? "Bullet" : "Numbered item"} ${index + 1}${block.text ? `: ${block.text}` : ""}`}
-              onChange={(e) => onPatch({ text: e.target.value })}
-              onKeyDown={onKeyDown}
-              onScroll={(e) => {
-                const backdrop = backdropRef.current;
-                if (backdrop) {
-                  backdrop.style.transform = `translate(${-e.currentTarget.scrollLeft}px, ${-e.currentTarget.scrollTop}px)`;
-                }
-              }}
-              className={`col-start-1 row-start-1 min-h-6 w-full min-w-0 resize-none bg-transparent py-[1px] font-sans text-[16px] leading-[21px] text-transparent outline-none focus-visible:outline-none selection:bg-[color-mix(in_srgb,var(--accent-strong)_28%,transparent)] selection:text-transparent ${
-                block.done ? "caret-[var(--ink-faint)]" : "caret-[var(--ink-task)]"
-              }`}
-            />
+            {block.text ? (
+              coloredInlineText(block.text, inline, !!block.done)
+            ) : block.kind === "task" ? null : (
+              <span className="text-ink-fainter">Write something</span>
+            )}
+            {"\u200b"}
           </div>
-        ) : (
           <textarea
             value={block.text}
             rows={1}
-            placeholder={block.kind === "task" ? undefined : "Write something"}
             aria-label={`${block.kind === "task" ? "Task" : block.kind === "bullet" ? "Bullet" : "Numbered item"} ${index + 1}${block.text ? `: ${block.text}` : ""}`}
             onChange={(e) => onPatch({ text: e.target.value })}
             onKeyDown={onKeyDown}
-            className={`min-h-6 w-full min-w-0 flex-1 resize-none bg-transparent py-[1px] font-sans text-[16px] leading-[21px] outline-none focus-visible:outline-none placeholder:text-ink-fainter ${
-              block.done ? "text-ink-faint line-through" : "text-ink-task"
-            } ${isUrl ? "underline decoration-ink-faint underline-offset-2" : ""}`}
+            onScroll={(e) => {
+              const backdrop = backdropRef.current;
+              if (backdrop) {
+                backdrop.style.transform = `translate(${-e.currentTarget.scrollLeft}px, ${-e.currentTarget.scrollTop}px)`;
+              }
+            }}
+            className={`col-start-1 row-start-1 min-h-6 w-full min-w-0 resize-none bg-transparent py-[1px] font-sans text-[16px] leading-[21px] text-transparent outline-none focus-visible:outline-none selection:bg-[color-mix(in_srgb,var(--accent-strong)_28%,transparent)] selection:text-transparent ${
+              block.done ? "caret-[var(--ink-faint)]" : "caret-[var(--ink-task)]"
+            }`}
           />
-        )}
+        </div>
         {isUrl ? (
           <a
             href={block.text.trim()}
