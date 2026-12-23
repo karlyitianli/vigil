@@ -7,6 +7,7 @@ import {
   clampSplitPercent,
   eventsFromBlocks,
   findInlineTime,
+  migrateLegacyBlock,
   minutesFromGridOffset,
   numberedMarkers,
   parseTimeRange,
@@ -40,6 +41,9 @@ describe("parseTimeRange", () => {
     expect(parseTimeRange("9a - 2")).toEqual({ start: 540, end: 840 });
     expect(parseTimeRange("5p - 7:25p")).toEqual({ start: 1020, end: 1165 });
     expect(parseTimeRange("9a-2p")).toEqual({ start: 540, end: 840 });
+    expect(parseTimeRange("11p - 1130p")).toEqual({ start: 1380, end: 1410 });
+    expect(parseTimeRange("11a - 1130a")).toEqual({ start: 660, end: 690 });
+    expect(parseTimeRange("9a - 2p")).toEqual({ start: 540, end: 840 });
   });
 
   it("rejects non-ranges", () => {
@@ -98,6 +102,22 @@ describe("findInlineTime", () => {
     });
     expect(parseTimeRange("11pm - 1130pm")).toEqual({ start: 1380, end: 1410 });
   });
+  it("parses single-letter meridiems inline, compact included", () => {
+    expect(findInlineTime("finish 11p - 1130p working on vigil")).toMatchObject({
+      range: { start: 1380, end: 1410 }, title: "finish working on vigil",
+    });
+    expect(findInlineTime("standup 11a - 1130a daily")?.range).toEqual({ start: 660, end: 690 });
+    expect(findInlineTime("call 9a - 2p please")?.range).toEqual({ start: 540, end: 840 });
+    expect(findInlineTime("gym 930p tonight")).toMatchObject({
+      range: { start: 1290, end: 1350 }, title: "gym tonight",
+    });
+    expect(findInlineTime("call mom 3p")).toMatchObject({
+      range: { start: 900, end: 960 }, title: "call mom",
+    });
+    expect(findInlineTime("call mom 3a")).toMatchObject({
+      range: { start: 180, end: 240 }, title: "call mom",
+    });
+  });
   it("rejects invalid compact times and bare compact numbers", () => {
     expect(findInlineTime("working on vigil 11pm - 1160pm")).toBeNull();
     expect(findInlineTime("call mom 1160pm")).toBeNull();
@@ -112,33 +132,58 @@ describe("findInlineTime", () => {
     expect(findInlineTime("ship 2026-12-22 release")).toBeNull();
     expect(findInlineTime("upgrade 2.5 - 3.5 soon")).toBeNull();
     expect(findInlineTime("call mom 3")).toBeNull();
+    expect(findInlineTime("buy 3 apples")).toBeNull();
+    expect(findInlineTime("order 5 pizzas")).toBeNull();
+    expect(findInlineTime("meet 3pizzas - 5pizzas")).toBeNull();
     expect(findInlineTime("score 8:00-10 final")).toBeNull();
   });
 });
 
 describe("eventsFromBlocks", () => {
   const blocks: NoteBlock[] = [
-    { id: "1", kind: "task", text: "wash laundry at", time: "8am - 10am", done: false },
+    { id: "1", kind: "task", text: "wash laundry 8am - 10am", done: false },
     { id: "2", kind: "task", text: "heres a task", done: false },
     { id: "3", kind: "bullet", text: "heres a bullet?" },
     { id: "4", kind: "task", text: "deep work 9am - 11am", done: false },
   ];
 
-  it("time field wins over inline text, title still stripped", () => {
-    const withBoth: NoteBlock[] = [
-      { id: "9", kind: "task", text: "gym 5pm - 6pm", time: "7am - 8am", done: false },
-      { id: "10", kind: "task", text: "buy 2 - 3 apples", done: false },
-    ];
-    expect(eventsFromBlocks(withBoth)).toEqual([
-      { id: "9", title: "gym", start: 420, end: 480 },
-    ]);
-  });
-
-  it("derives events from timed tasks only, sorted by start", () => {
+  it("derives events from inline task times only, sorted by start", () => {
     expect(eventsFromBlocks(blocks)).toEqual([
-      { id: "1", title: "wash laundry at", start: 480, end: 600 },
+      { id: "1", title: "wash laundry", start: 480, end: 600 },
       { id: "4", title: "deep work", start: 540, end: 660 },
     ]);
+  });
+});
+
+describe("legacy time field migration", () => {
+  it("appends a stored range when the text has no inline time", () => {
+    const migrated = migrateLegacyBlock({
+      id: "1", kind: "task", text: "wash laundry", time: "8am - 10am", done: false,
+    });
+    expect(migrated).toEqual({
+      id: "1", kind: "task", text: "wash laundry 8am - 10am", done: false, indent: 0,
+    });
+    expect(eventsFromBlocks([migrated])).toEqual([
+      { id: "1", title: "wash laundry", start: 480, end: 600 },
+    ]);
+  });
+  it("inline time wins and the stored field is dropped", () => {
+    expect(migrateLegacyBlock({
+      id: "2", kind: "task", text: "gym 5pm - 6pm", time: "7am - 8am", done: false,
+    })).toEqual({ id: "2", kind: "task", text: "gym 5pm - 6pm", done: false, indent: 0 });
+  });
+  it("drops unparseable stored values and non-task times", () => {
+    expect(migrateLegacyBlock({
+      id: "3", kind: "task", text: "work", time: "whenever", done: false,
+    }).text).toBe("work");
+    expect(migrateLegacyBlock({
+      id: "4", kind: "bullet", text: "note", time: "8am - 10am",
+    }).text).toBe("note");
+  });
+  it("formats migrated minutes only when nonzero", () => {
+    expect(migrateLegacyBlock({
+      id: "5", kind: "task", text: "work", time: "8:55pm - 10pm", done: false,
+    }).text).toBe("work 8:55pm - 10pm");
   });
 });
 
@@ -196,21 +241,21 @@ describe("calendar drop", () => {
     expect(minutesFromGridOffset(18 + 36 * 3)).toBe(180);
     expect(minutesFromGridOffset(18 + 36 * 6)).toBe(360);
   });
-  it("defaults to one hour and formats the time field", () => {
+  it("defaults to one hour and appends the inline range", () => {
     const block: NoteBlock = { id: "1", kind: "task", text: "work", done: false };
-    expect(calendarDropPatch(block, 540)).toEqual({ time: "9am - 10am" });
+    expect(calendarDropPatch(block, 540)).toEqual({ text: "work 9am - 10am" });
   });
   it("preserves an existing duration including minutes", () => {
-    const block: NoteBlock = { id: "1", kind: "task", text: "work", time: "8:55pm - 10pm", done: false };
-    expect(calendarDropPatch(block, 728)).toEqual({ time: "12:15pm - 1:20pm" });
+    const block: NoteBlock = { id: "1", kind: "task", text: "work 8:55pm - 10pm", done: false };
+    expect(calendarDropPatch(block, 728)).toEqual({ text: "work 12:15pm - 1:20pm" });
   });
-  it("strips a title range when setting the field", () => {
+  it("replaces a title range in place", () => {
     const block: NoteBlock = { id: "1", kind: "task", text: "deep work 9am - 11am", done: false };
-    expect(calendarDropPatch(block, 780)).toEqual({ time: "1pm - 3pm", text: "deep work" });
+    expect(calendarDropPatch(block, 780)).toEqual({ text: "deep work 1pm - 3pm" });
   });
-  it("strips a middle inline range and keeps the tail", () => {
+  it("replaces a middle inline range and keeps the tail", () => {
     const block: NoteBlock = { id: "1", kind: "task", text: "what if 11pm - 12am long task", done: false };
-    expect(calendarDropPatch(block, 780)).toEqual({ time: "1pm - 2pm", text: "what if long task" });
+    expect(calendarDropPatch(block, 780)).toEqual({ text: "what if 1pm - 2pm long task" });
   });
 });
 
@@ -236,18 +281,18 @@ describe("calendar reschedule", () => {
     expect(clampRescheduleStart(600, 1500)).toBe(0);
     expect(snapRescheduleStart(600, 1440)).toBe(0);
   });
-  it("preserves duration and offset in the time field format", () => {
-    const block: NoteBlock = { id: "1", kind: "task", text: "work", time: "8:55pm - 10pm", done: false };
-    expect(reschedulePatch(block, 550)).toEqual({ time: "9:10am - 10:15am" });
+  it("preserves duration and offset in the inline text format", () => {
+    const block: NoteBlock = { id: "1", kind: "task", text: "work 8:55pm - 10pm", done: false };
+    expect(reschedulePatch(block, 550)).toEqual({ text: "work 9:10am - 10:15am" });
   });
   it("clamps reschedule patches at both day edges", () => {
-    const block: NoteBlock = { id: "1", kind: "task", text: "work", time: "9am - 10am", done: false };
-    expect(reschedulePatch(block, -60)).toEqual({ time: "12am - 1am" });
-    expect(reschedulePatch(block, 1400)).toEqual({ time: "11pm - 12am" });
+    const block: NoteBlock = { id: "1", kind: "task", text: "work 9am - 10am", done: false };
+    expect(reschedulePatch(block, -60)).toEqual({ text: "work 12am - 1am" });
+    expect(reschedulePatch(block, 1400)).toEqual({ text: "work 11pm - 12am" });
   });
-  it("strips a title range when rescheduling", () => {
+  it("replaces a title range when rescheduling", () => {
     const block: NoteBlock = { id: "1", kind: "task", text: "deep work 9am - 11am", done: false };
-    expect(reschedulePatch(block, 780)).toEqual({ time: "1pm - 3pm", text: "deep work" });
+    expect(reschedulePatch(block, 780)).toEqual({ text: "deep work 1pm - 3pm" });
   });
 });
 
@@ -264,9 +309,13 @@ describe("calendar resize", () => {
     expect(resizeRange({ start: 60, end: 120 }, "start", -30)).toEqual({ start: 0, end: 120 });
     expect(resizeRange({ start: 1380, end: 1410 }, "end", 1500)).toEqual({ start: 1380, end: 1440 });
   });
-  it("writes the resized range to the time field", () => {
-    const block: NoteBlock = { id: "1", kind: "task", text: "work", time: "9am - 10am", done: false };
-    expect(rangePatch(block, 540, 635)).toEqual({ time: "9am - 10:35am" });
+  it("writes the resized range into the inline span", () => {
+    const block: NoteBlock = { id: "1", kind: "task", text: "work 9am - 10am", done: false };
+    expect(rangePatch(block, 540, 635)).toEqual({ text: "work 9am - 10:35am" });
+  });
+  it("appends the resized range when no inline span exists", () => {
+    const block: NoteBlock = { id: "1", kind: "task", text: "work", done: false };
+    expect(rangePatch(block, 1380, 1410)).toEqual({ text: "work 11pm - 11:30pm" });
   });
 });
 

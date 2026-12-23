@@ -39,7 +39,7 @@ interface Props {
   /** Apply a reschedule. Returns true when the time actually changed,
       in which case the caller announces it, mirroring the task drop. */
   onReschedule: (id: string, startMinutes: number) => boolean;
-  /** Edge resize: called live during the drag so the task time field
+  /** Edge resize: called live during the drag so the inline time in the task text
       follows, again with the original range on Escape, and once more
       on release. */
   onResize: (id: string, startMinutes: number, endMinutes: number) => void;
@@ -89,7 +89,7 @@ interface PendingPointer {
     reschedule, mirroring the notes list drag: dashed preview, dimmed
     original, Escape cancels, touch long-press, keyboard pickup with
     arrows. Top and bottom edges drag to resize in 5 minute steps with
-    the time field updating live. Overlap is allowed, as in the resting
+    the inline time updating live. Overlap is allowed, as in the resting
     render. */
 export default function DayCalendar({
   day,
@@ -367,7 +367,7 @@ export default function DayCalendar({
       if (next.start === current.start && next.end === current.end) return;
       current = next;
       setResize({ id: event.id, edge, title: event.title, original, current });
-      // Live: the task time field follows the edge, as in the reference.
+      // Live: the inline time in the task text follows the edge, as in the reference.
       callbacksRef.current.onResize(event.id, current.start, current.end);
     };
 
@@ -503,17 +503,13 @@ export default function DayCalendar({
         dropActive ? "shadow-[inset_0_0_0_2px_var(--donate)]" : ""
       }`}
     >
-      <h2 className="shrink-0 px-6 pt-[26px] text-center text-[16px] font-normal leading-[21px] text-ink-strong">
-        {heading}
-      </h2>
-
       <div
         ref={scrollRef}
         data-calendar-scroll
         tabIndex={0}
         role="region"
         aria-label={`Day calendar for ${heading}. Scroll to see all 24 hours. Events are buttons: Space picks up, arrows move, Shift plus arrows resize, Space drops.`}
-        className="mt-[18px] min-h-0 flex-1 overflow-y-auto px-6 pb-6"
+        className="mt-6 min-h-0 flex-1 overflow-y-auto px-6 pb-6"
       >
       <div ref={gridRef} data-calendar-grid className="relative" style={{ height: gridH }}>
         {hours.map((hour) => (

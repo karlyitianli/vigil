@@ -12,8 +12,6 @@ export interface NoteBlock {
   id: string;
   kind: BlockKind;
   text: string;
-  /** Task time range as typed, e.g. "8am - 10am". Tasks only. */
-  time?: string;
   done?: boolean;
   /** Indent level for sub-bullets, 0 to 3. Absent reads as 0. */
   indent?: number;
@@ -36,9 +34,14 @@ export function emptyBlock(kind: BlockKind = "task"): NoteBlock {
     : { id: newId(), kind, text: "" };
 }
 
-function isBlock(value: unknown): value is NoteBlock {
+interface LegacyNoteBlock extends NoteBlock {
+  /** Removed separate time field, read only for migration. */
+  time?: string;
+}
+
+function isBlock(value: unknown): value is LegacyNoteBlock {
   if (!value || typeof value !== "object") return false;
-  const b = value as NoteBlock;
+  const b = value as LegacyNoteBlock;
   return (
     typeof b.id === "string" &&
     (b.kind === "task" || b.kind === "bullet" || b.kind === "numbered" || b.kind === "text") &&
@@ -47,6 +50,21 @@ function isBlock(value: unknown): value is NoteBlock {
     (b.done === undefined || typeof b.done === "boolean") &&
     (b.indent === undefined || typeof b.indent === "number")
   );
+}
+
+/** Migrate a stored block to inline time only. A legacy time field
+    range is appended to the text when the text has no inline time,
+    so no schedule is lost. Inline time wins when both exist, and
+    the legacy field is always dropped. */
+export function migrateLegacyBlock(block: LegacyNoteBlock): NoteBlock {
+  const { time, ...rest } = block;
+  const migrated: NoteBlock = { ...rest, indent: clampIndent(block.indent) };
+  if (block.kind !== "task" || !time) return migrated;
+  const range = parseTimeRange(time);
+  if (!range || findInlineTime(block.text)) return migrated;
+  const suffix = formatInlineRange(range.start, range.end);
+  migrated.text = block.text.trim() ? `${block.text.trimEnd()} ${suffix}` : suffix;
+  return migrated;
 }
 
 function readStore(): NotesStore {
@@ -59,7 +77,7 @@ function readStore(): NotesStore {
     const store: NotesStore = {};
     for (const [day, blocks] of Object.entries(parsed as Record<string, unknown>)) {
       if (Array.isArray(blocks))
-        store[day] = blocks.filter(isBlock).map((b) => ({ ...b, indent: clampIndent(b.indent) }));
+        store[day] = blocks.filter(isBlock).map(migrateLegacyBlock);
     }
     return store;
   } catch {
@@ -78,7 +96,12 @@ export function saveBlocks(day: DateKey, blocks: NoteBlock[]): void {
   if (typeof localStorage === "undefined") return;
   try {
     const store = readStore();
-    store[day] = blocks;
+    // Strip any legacy time field a caller still carries so the
+    // removed field is never written back.
+    store[day] = blocks.map((block) => {
+      const { time: _legacyTime, ...rest } = block as LegacyNoteBlock;
+      return rest;
+    });
     localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(store));
   } catch {
     // Storage full or blocked; the in-memory list keeps working.
@@ -94,20 +117,22 @@ export interface TimeRange {
 }
 
 // One time token, compact form first: "1130pm" is 11:30 PM and
-// "930am" is 9:30 AM. Compact needs a full am/pm and valid minutes,
-// so plain numbers and quantities never read as times. The normal
+// "930am" is 9:30 AM. Compact needs an explicit meridiem, full or
+// single letter ("1130p", "930a"), and valid minutes, so plain
+// numbers and quantities never read as times. The normal
 // form covers "8", "8:30", "8am", "8 am", and single-letter "9a".
 // Capture groups per token: compact hour, minute, meridiem, then
 // normal hour, minute, meridiem. tokenParts normalizes the two.
-const TIME_TOKEN = String.raw`(?:(\d{1,2})(\d{2})\s*(am|pm)|(\d{1,2})(?::(\d{2}))?\s*(am|pm|a|p)?)(?![a-z])`;
+const TIME_TOKEN = String.raw`(?:(\d{1,2})(\d{2})\s*(am|pm|a|p)|(\d{1,2})(?::(\d{2}))?\s*(am|pm|a|p)?)(?![a-z])`;
 const RANGE_RE = new RegExp(
   String.raw`${TIME_TOKEN}\s*(?:-|–|—|to)\s*${TIME_TOKEN}`,
   "i",
 );
 const RANGE_RE_G = new RegExp(RANGE_RE.source, "gi");
-// A lone start time needs an explicit am/pm so quantities and dates
-// never schedule anything: "call mom 3pm" counts, "call mom 3" does not.
-const SINGLE_RE_G = /(?:(\d{1,2})(\d{2})\s*(am|pm)|(\d{1,2})(?::(\d{2}))?\s*(am|pm))(?![a-z])/gi;
+// A lone start time needs an explicit meridiem, full or single
+// letter, so quantities and dates never schedule anything:
+// "call mom 3pm" and "call mom 3p" count, "call mom 3" does not.
+const SINGLE_RE_G = /(?:(\d{1,2})(\d{2})\s*(am|pm|a|p)|(\d{1,2})(?::(\d{2}))?\s*(am|pm|a|p))(?![a-z])/gi;
 
 interface TokenParts {
   hour: string;
@@ -162,9 +187,9 @@ function rangeFromMatch(match: RegExpExecArray): TimeRange | null {
     and compact "11pm - 1130pm" (11:30 PM).
     A missing meridiem on one side inherits the other side, rolling forward
     when that would invert the range ("11 - 1pm" reads as 11am to 1pm).
-    This is the permissive parser for the dedicated time field, where the
-    user typed a range on purpose. Inline detection in task text uses
-    findInlineTime, which is stricter. */
+    Permissive range parser, used for legacy time field migration.
+    Inline detection in task text uses findInlineTime, which is
+    stricter. */
 export function parseTimeRange(text: string): TimeRange | null {
   const match = RANGE_RE.exec(text);
   if (!match) return null;
@@ -194,7 +219,8 @@ function titleWithout(text: string, index: number, length: number): string {
 /** First time expression anywhere in task text: a range ("wash laundry
     at 8am - 10am", "what if 11pm - 12am you have a long task", "8 to
     10am", "from 8am to 10am", "14:00-15:30") or a lone start with an
-    explicit am/pm ("call mom 3pm", one hour). Strictness rule: a range
+    explicit meridiem ("call mom 3pm", "call mom 3p", one hour).
+    Strictness rule: a range
     counts only with at least one meridiem or colon minutes on both
     sides, so quantities ("2 - 3 apples"), dates, and versions never
     schedule. The earliest valid expression wins. */
@@ -240,11 +266,10 @@ export function findInlineTime(text: string): InlineTime | null {
   return best;
 }
 
-/** The range that schedules a task: the time field wins when filled,
-    otherwise the first inline time in the task text. */
+/** The range that schedules a task: the first inline time in the
+    task text. Inline time is the only schedule source. */
 export function blockTimeRange(block: NoteBlock): TimeRange | null {
-  const fromField = block.time ? parseTimeRange(block.time) : null;
-  return fromField ?? findInlineTime(block.text)?.range ?? null;
+  return block.kind === "task" ? findInlineTime(block.text)?.range ?? null : null;
 }
 
 export interface CalendarEvent {
@@ -254,16 +279,15 @@ export interface CalendarEvent {
   end: number;
 }
 
-/** Events derived from timed tasks. The time field wins over inline
-    text; an inline time anywhere in the title also counts, with the
-    matched span stripped from the title shown on the calendar. */
+/** Events derived from timed tasks. An inline time anywhere in the
+    text counts, with the matched span stripped from the title shown
+    on the calendar. */
 export function eventsFromBlocks(blocks: NoteBlock[]): CalendarEvent[] {
   const events: CalendarEvent[] = [];
   for (const block of blocks) {
     if (block.kind !== "task") continue;
     const inline = findInlineTime(block.text);
-    const fromField = block.time ? parseTimeRange(block.time) : null;
-    const range = fromField ?? inline?.range;
+    const range = inline?.range;
     if (!range) continue;
     const title = inline ? inline.title : block.text.trim();
     events.push({ id: block.id, title, ...range });
@@ -342,12 +366,19 @@ export function minutesFromGridOffset(offsetY: number, rowH = 36, firstHour = 0)
   return firstHour * 60 + ((offsetY - rowH / 2) / rowH) * 60;
 }
 
-function formatTimeField(minutes: number): string {
+function formatInlineTime(minutes: number): string {
   const h24 = Math.floor(minutes / 60) % 24;
   const m = minutes % 60;
   const meridiem = h24 >= 12 ? "pm" : "am";
   const h = h24 % 12 === 0 ? 12 : h24 % 12;
   return m === 0 ? `${h}${meridiem}` : `${h}:${String(m).padStart(2, "0")}${meridiem}`;
+}
+
+/** Inline range text written into task text, minutes only when
+    nonzero and a meridiem on both ends: "9am - 10am",
+    "11pm - 11:30pm". */
+export function formatInlineRange(start: number, end: number): string {
+  return `${formatInlineTime(start)} - ${formatInlineTime(end)}`;
 }
 
 interface ExistingRange {
@@ -356,36 +387,42 @@ interface ExistingRange {
 }
 
 function existingRange(block: NoteBlock): ExistingRange {
-  const fromField = block.time ? parseTimeRange(block.time) : null;
-  const inline = fromField ? null : findInlineTime(block.text);
-  return { range: fromField ?? inline?.range ?? null, inline };
+  const inline = findInlineTime(block.text);
+  return { range: inline?.range ?? null, inline };
 }
 
+/** Patch writing a range into the task text: replace the existing
+    inline span in place, otherwise append the range at the end. */
 function patchAtStart(
+  block: NoteBlock,
   start: number,
   duration: number,
   inline: InlineTime | null,
 ): Partial<NoteBlock> {
-  const time = `${formatTimeField(start)} - ${formatTimeField(start + duration)}`;
+  const rangeText = formatInlineRange(start, start + duration);
   if (inline) {
-    // The written field wins from here on; strip the inline span so the
-    // title does not carry a stale second time.
-    return { time, text: inline.title };
+    return {
+      text:
+        block.text.slice(0, inline.index) +
+        rangeText +
+        block.text.slice(inline.index + inline.length),
+    };
   }
-  return { time };
+  const trimmed = block.text.trimEnd();
+  return { text: trimmed ? `${trimmed} ${rangeText}` : rangeText };
 }
 
-/** Time field text for a task dropped on the calendar at startMinutes.
-    An existing parseable range keeps its duration, otherwise one hour.
-    Returns the patch to apply, stripping a range typed in the title so
-    the title does not carry stale times next to the new field. */
+/** Patch for a task dropped on the calendar at startMinutes. An
+    existing inline range keeps its duration, otherwise one hour.
+    The new range replaces the inline span or is appended to the
+    text. */
 export function calendarDropPatch(
   block: NoteBlock,
   startMinutes: number,
 ): Partial<NoteBlock> {
   const { range, inline } = existingRange(block);
   const duration = range ? range.end - range.start : 60;
-  return patchAtStart(snapDropStart(startMinutes, duration), duration, inline);
+  return patchAtStart(block, snapDropStart(startMinutes, duration), duration, inline);
 }
 
 // --- Calendar block reschedule and resize ----------------------------------
@@ -411,15 +448,15 @@ export function snapRescheduleStart(minutes: number, duration: number): number {
 
 /** Patch for a calendar block rescheduled to startMinutes. The caller
     snaps pointer drags first; this only clamps, so keyboard moves of
-    exactly 15 minutes from an unsnapped start survive. Duration and the
-    time field format match calendarDropPatch. */
+    exactly 15 minutes from an unsnapped start survive. Duration and
+    the inline text format match calendarDropPatch. */
 export function reschedulePatch(
   block: NoteBlock,
   startMinutes: number,
 ): Partial<NoteBlock> {
   const { range, inline } = existingRange(block);
   const duration = range ? range.end - range.start : 60;
-  return patchAtStart(clampRescheduleStart(startMinutes, duration), duration, inline);
+  return patchAtStart(block, clampRescheduleStart(startMinutes, duration), duration, inline);
 }
 
 /** Patch for a calendar block resized to an exact range. The caller
@@ -430,7 +467,7 @@ export function rangePatch(
   endMinutes: number,
 ): Partial<NoteBlock> {
   const { inline } = existingRange(block);
-  return patchAtStart(startMinutes, endMinutes - startMinutes, inline);
+  return patchAtStart(block, startMinutes, endMinutes - startMinutes, inline);
 }
 
 export const MIN_EVENT_MINUTES = 15;

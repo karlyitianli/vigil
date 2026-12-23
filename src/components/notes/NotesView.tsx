@@ -22,10 +22,10 @@ import {
   emptyBlock,
   eventsFromBlocks,
   findInlineTime,
+  formatInlineRange,
   loadBlocks,
   minutesFromGridOffset,
   numberedMarkers,
-  parseTimeRange,
   rangePatch,
   reorderBlocks,
   reschedulePatch,
@@ -106,6 +106,12 @@ export default function NotesView() {
   blocksRef.current = blocks;
   const dayRef = useRef(day);
   dayRef.current = day;
+  const openMenuRef = useRef(openMenu);
+  const dragRef = useRef(drag);
+  useEffect(() => {
+    openMenuRef.current = openMenu;
+    dragRef.current = drag;
+  });
 
   useEffect(() => {
     const query = window.matchMedia("(min-width: 1024px)");
@@ -134,6 +140,39 @@ export default function NotesView() {
     setDay(next);
     setBlocks(blocksForDay(next));
   };
+
+  // Left and right arrow keys step days, same as the arrow buttons.
+  // NotesView only mounts in the Notes view, so Time and About are
+  // untouched. Arrows keep their native meaning while editing text,
+  // while a breadcrumb menu is open, during a drag pickup, and on
+  // the divider separator, and modifier combos stay browser or OS
+  // shortcuts.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      if (openMenuRef.current || dragRef.current) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target?.closest(
+          'textarea, input, select, [contenteditable="true"], [role="separator"], [data-calendar-event][aria-pressed="true"]',
+        )
+      ) {
+        return;
+      }
+      event.preventDefault();
+      const next = addDays(dayRef.current, event.key === "ArrowRight" ? 1 : -1);
+      setDrag(null);
+      setDay(next);
+      setBlocks(blocksForDay(next));
+      const parts = parseKey(next);
+      setAnnouncement(
+        `${DAY_NAMES[dayOfWeek(next)]}, ${MONTH_NAMES[parts.m - 1]} ${parts.d}`,
+      );
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const viewed = parseKey(day);
 
@@ -563,7 +602,7 @@ export default function NotesView() {
         if (preview && block.kind === "task") {
           const change = calendarDropPatch(block, preview.start);
           update(current.map((b) => (b.id === block.id ? { ...b, ...change } : b)));
-          setAnnouncement(`Scheduled ${block.text || "task"} at ${change.time}.`);
+          setAnnouncement(`Scheduled ${block.text || "task"} at ${formatInlineRange(preview.start, preview.end)}.`);
         } else if (overCalendarAt(up.clientX, up.clientY)) {
           // Only tasks drop on the calendar; anything else cancels.
           setAnnouncement("Drop cancelled. Only tasks can be scheduled on the calendar.");
@@ -653,8 +692,8 @@ export default function NotesView() {
   };
 
   /** Calendar block rescheduled by dragging it in DayCalendar. List order
-      is untouched, only the time field changes, in the same format the
-      calendar drop writes. */
+      is untouched, only the inline time in the task text changes, in
+      the same format the calendar drop writes. */
   const reschedule = useCallback(
     (id: string, startMinutes: number): boolean => {
       const current = blocksRef.current;
@@ -662,26 +701,28 @@ export default function NotesView() {
       if (!block || block.kind !== "task") return false;
       const change = reschedulePatch(block, startMinutes);
       const existing = blockTimeRange(block);
-      const next = change.time ? parseTimeRange(change.time) : null;
+      const next = change.text ? findInlineTime(change.text)?.range : null;
       if (existing && next && existing.start === next.start && existing.end === next.end) {
         return false;
       }
       update(current.map((b) => (b.id === id ? { ...b, ...change } : b)));
-      setAnnouncement(`Scheduled ${block.text || "task"} at ${change.time}.`);
+      setAnnouncement(
+        `Scheduled ${block.text || "task"} at ${next ? formatInlineRange(next.start, next.end) : ""}.`,
+      );
       return true;
     },
     [update],
   );
 
-  /** Calendar edge resize, called live during the drag so the task
-      time field follows the edge. */
+  /** Calendar edge resize, called live during the drag so the inline
+      time in the task text follows the edge. */
   const resizeEvent = useCallback(
     (id: string, startMinutes: number, endMinutes: number) => {
       const current = blocksRef.current;
       const block = current.find((b) => b.id === id);
       if (!block || block.kind !== "task") return;
       const change = rangePatch(block, startMinutes, endMinutes);
-      if (change.time === block.time && change.text === undefined) return;
+      if (change.text === block.text) return;
       update(current.map((b) => (b.id === id ? { ...b, ...change } : b)));
     },
     [update],
@@ -767,7 +808,8 @@ export default function NotesView() {
             ) : null}
             <button
               type="button"
-              aria-label="Previous day"
+              aria-label="Previous day (Left arrow key)"
+              title="Previous day (Left arrow key)"
               onClick={() => goToDay(addDays(day, -1))}
               className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-[var(--pill-hover)] hover:text-ink-strong active:bg-[var(--pill-hover)]"
             >
@@ -775,7 +817,8 @@ export default function NotesView() {
             </button>
             <button
               type="button"
-              aria-label="Next day"
+              aria-label="Next day (Right arrow key)"
+              title="Next day (Right arrow key)"
               onClick={() => goToDay(addDays(day, 1))}
               className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-[var(--pill-hover)] hover:text-ink-strong active:bg-[var(--pill-hover)]"
             >
@@ -863,7 +906,7 @@ export default function NotesView() {
         <div
           aria-hidden="true"
           data-drag-ghost
-          className="pointer-events-none fixed z-50 flex items-start gap-[11px] rounded-md bg-background px-2 py-1 opacity-90 shadow-lg ring-1 ring-border"
+          className="pointer-events-none fixed z-50 flex items-start gap-[8px] rounded-md bg-background px-2 py-1 opacity-90 shadow-lg ring-1 ring-border"
           style={{
             left: drag.ghost.left,
             top: drag.ghost.top,
@@ -882,9 +925,6 @@ export default function NotesView() {
           </span>
           <span className="text-[16px] leading-[21px] text-ink-task">
             {coloredInlineText(draggedBlock.text, activeInlineTime(draggedBlock), !!draggedBlock.done)}
-            {draggedBlock.time ? (
-              <span className="ml-2.5 text-time-accent">{draggedBlock.time}</span>
-            ) : null}
           </span>
         </div>
       ) : null}
@@ -920,12 +960,10 @@ function visualIndent(block: NoteBlock): number {
   return clampIndent(block.indent) * 28 + (block.kind === "bullet" ? 28 : 0);
 }
 
-/** Inline time that actually schedules the task. A valid time field
-    wins, so its inline span stays uncolored rather than implying the
-    inline text is the active schedule. */
+/** Inline time that schedules the task, colored in the editor and
+    drag ghost. Tasks only. */
 function activeInlineTime(block: NoteBlock): InlineTime | null {
   if (block.kind !== "task") return null;
-  if (block.time && parseTimeRange(block.time)) return null;
   return findInlineTime(block.text);
 }
 
@@ -989,7 +1027,7 @@ function BlockRow({
         onPatch({
           kind,
           text: "",
-          ...(kind === "task" ? { done: false } : { done: undefined, time: undefined }),
+          ...(kind === "task" ? { done: false } : { done: undefined }),
         });
       } else if (kind === block.kind) {
         e.preventDefault();
@@ -1010,7 +1048,7 @@ function BlockRow({
   return (
     <div
       data-block-id={block.id}
-      className={`group relative flex items-start gap-[11px] ${dragging ? "opacity-40" : ""}`}
+      className={`group relative flex items-start gap-[8px] ${dragging ? "opacity-40" : ""}`}
       style={{ paddingLeft: `${visualIndent(block)}px` }}
     >
       <button
@@ -1110,25 +1148,6 @@ function BlockRow({
             } ${isUrl ? "underline decoration-ink-faint underline-offset-2" : ""}`}
           />
         )}
-        {block.kind === "task" ? (
-          <input
-            value={block.time ?? ""}
-            aria-label={`Time range for ${block.text || `task ${index + 1}`}`}
-            size={Math.max((block.time ?? "").length, 4)}
-            onChange={(e) => onPatch({ time: e.target.value || undefined })}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                onEnter();
-              }
-            }}
-            className={`min-h-6 shrink-0 rounded-sm bg-transparent outline-none focus-visible:outline-none text-[16px] leading-[21px] text-time-accent placeholder:text-ink-fainter ${
-              block.time
-                ? "px-0.5"
-                : "w-0 px-0 opacity-0 transition-all focus:w-[4ch] focus:px-0.5 focus:opacity-100 group-hover:w-[4ch] group-hover:px-0.5 group-hover:opacity-100"
-            }`}
-          />
-        ) : null}
         {isUrl ? (
           <a
             href={block.text.trim()}
