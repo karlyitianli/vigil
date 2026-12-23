@@ -596,7 +596,7 @@ function BlockRow({
           onClick={() => onPatch({ done: !block.done })}
           className={`mt-[2px] flex h-[17px] w-[17px] shrink-0 cursor-pointer items-center justify-center rounded-[4px] border-[1.5px] transition-colors ${
             block.done
-              ? "border-[#1F53FF] bg-[#1F53FF] text-white"
+              ? "border-[var(--accent-strong)] bg-[var(--accent-strong)] text-white"
               : "border-ink-fainter text-transparent hover:border-ink-faint"
           }`}
         >

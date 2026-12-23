@@ -127,8 +127,8 @@ export default function DayCalendar({ day, isToday, events, dropActive, dropPrev
             className="absolute left-0 right-0 z-10 flex items-center"
             style={{ top: ((nowMinutes - FIRST_HOUR * 60) / 60) * ROW_H + ROW_H / 2 }}
           >
-            <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-[#1F53FF]" />
-            <span className="h-px flex-1 bg-[#1F53FF]" />
+            <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-[var(--accent-strong)]" />
+            <span className="h-px flex-1 bg-[var(--accent-strong)]" />
           </div>
         ) : null}
       </div>

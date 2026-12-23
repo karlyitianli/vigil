@@ -38,7 +38,7 @@
   --pill-hover: #fbe9cc;
   --surface: #ffffff;
   --surface-band: #fffaf0;
-  --chart-1: #1f53ff;
+  --chart-1: #a8540f;
   --chart-2: #7a9e7e;
   --chart-3: #5b7fa6;
   --chart-4: #b0654a;
@@ -50,7 +50,8 @@
   --ink-muted: #7a5a38;
   --ink-faint: #8a6a45;
   --ink-fainter: #a07b52;
-  --time-accent: #2447c9;
+  --time-accent: #a8540f;
+  --accent-strong: #a8540f;
   --grid-line: #eee0c8;
   --event-fill: rgba(216, 122, 31, 0.14);
   --event-line: rgba(168, 84, 15, 0.45);
@@ -96,6 +97,7 @@
   --ink-faint: #71717a;
   --ink-fainter: #52525b;
   --time-accent: #e1e8ff;
+  --accent-strong: #1f53ff;
   --grid-line: #232329;
   --event-fill: rgba(225, 232, 255, 0.1);
   --event-line: rgba(225, 232, 255, 0.35);
