@@ -828,3 +828,21 @@ theme-notes-bleed-dark.png, theme-calendar-resize.png.
 - Block row gap 11px to 8px at Karl's direction, same row component for task, bullet, and numbered rows, drag ghost matches. Indent offsets unchanged at 28px per level plus bullet base. Checkbox stays 16px visual with a 24px hit area, text baseline alignment verified in screenshots.
 - Arrow day navigation and calendar h2 removal from the local batch above stay.
 - Verified locally: build passes, 76 tests pass (migration, single-letter, and inline write cases added), lint 0 errors and 14 pre-existing warnings, Playwright probe theme-shots/inline-only-probe.mjs 15 of 15 checks (no time input in DOM, legacy migration derives event, single-letter range and accent colors both themes, computed 8px gap on all block kinds, checkbox sizes, full-width click editing, calendar drop appends inline range, edge resize updates inline span, stored blocks carry no time field, 390 overflow zero). Screenshots vigil-figma/arrow-days-light.png and arrow-days-dark.png overwritten.
+
+## Textarea radius removed (Dec 22, local, pending approval)
+
+- rounded-sm class removed from the block textareas at Karl's direction Dec 22, 2026, both the plain textarea and the transparent textarea over the inline coloring backdrop. Task, bullet, and numbered rows share the block editor, so all three lose the radius. The mirror backdrop carried no radius class. The drag ghost keeps its rounded-md card container, which is ghost chrome, not a textarea match.
+
+## Body doubling nav name candidates (Dec 22, idea only, do not build)
+
+Future idea from Karl Dec 22, 2026: allow people to book time with a body double, MVP could open a Cal.com link to Karl's calendar. No nav item built, no Cal.com link supplied yet, name undecided. Current nav is Time, Notes, About, Donate, short nouns.
+
+Candidates, saved at Karl's direction Dec 22, 2026:
+
+- Body double: literal, searchable, people who know the term self-select, people who do not may be confused
+- Focus together: warm, explains itself, longer
+- Cowork: familiar, implies shared workspace more than presence
+- Double up: playful, vague
+- Book focus: action plus benefit, fits a Cal.com link
+
+Earlier recommendation in chat: Focus together for a broad MVP where Karl hosts, Body double for the ADHD and digital wellness audience that already knows the term. Karl has not picked.

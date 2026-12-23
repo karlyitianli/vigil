@@ -1130,7 +1130,7 @@ function BlockRow({
                   backdrop.style.transform = `translate(${-e.currentTarget.scrollLeft}px, ${-e.currentTarget.scrollTop}px)`;
                 }
               }}
-              className={`col-start-1 row-start-1 min-h-6 w-full min-w-0 resize-none rounded-sm bg-transparent py-[1px] font-sans text-[16px] leading-[21px] text-transparent outline-none focus-visible:outline-none selection:bg-[color-mix(in_srgb,var(--accent-strong)_28%,transparent)] selection:text-transparent ${
+              className={`col-start-1 row-start-1 min-h-6 w-full min-w-0 resize-none bg-transparent py-[1px] font-sans text-[16px] leading-[21px] text-transparent outline-none focus-visible:outline-none selection:bg-[color-mix(in_srgb,var(--accent-strong)_28%,transparent)] selection:text-transparent ${
                 block.done ? "caret-[var(--ink-faint)]" : "caret-[var(--ink-task)]"
               }`}
             />
@@ -1143,7 +1143,7 @@ function BlockRow({
             aria-label={`${block.kind === "task" ? "Task" : block.kind === "bullet" ? "Bullet" : "Numbered item"} ${index + 1}${block.text ? `: ${block.text}` : ""}`}
             onChange={(e) => onPatch({ text: e.target.value })}
             onKeyDown={onKeyDown}
-            className={`min-h-6 w-full min-w-0 flex-1 resize-none rounded-sm bg-transparent py-[1px] font-sans text-[16px] leading-[21px] outline-none focus-visible:outline-none placeholder:text-ink-fainter ${
+            className={`min-h-6 w-full min-w-0 flex-1 resize-none bg-transparent py-[1px] font-sans text-[16px] leading-[21px] outline-none focus-visible:outline-none placeholder:text-ink-fainter ${
               block.done ? "text-ink-faint line-through" : "text-ink-task"
             } ${isUrl ? "underline decoration-ink-faint underline-offset-2" : ""}`}
           />
