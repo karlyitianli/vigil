@@ -47,6 +47,9 @@
      hardcoded dark hex values. */
   --ink-strong: #3e2410;
   --ink-body: #4a2e14;
+  /* Notes block text reads near-black in light mode, Karl Dec 22.
+     Scoped token so warm surfaces elsewhere keep ink-body. */
+  --ink-task: #1c1713;
   --ink-muted: #7a5a38;
   --ink-faint: #7f5c38;
   --ink-fainter: #8a653d;
@@ -93,6 +96,7 @@
      theme toggle, so dark rendering is unchanged. */
   --ink-strong: #fafafa;
   --ink-body: #e4e4e7;
+  --ink-task: #e4e4e7;
   --ink-muted: #a1a1aa;
   --ink-faint: #8e8e97;
   --ink-fainter: #85858f;
@@ -129,6 +133,7 @@
   --color-chart-5: var(--chart-5);
   --color-ink-strong: var(--ink-strong);
   --color-ink-body: var(--ink-body);
+  --color-ink-task: var(--ink-task);
   --color-ink-muted: var(--ink-muted);
   --color-ink-faint: var(--ink-faint);
   --color-ink-fainter: var(--ink-fainter);

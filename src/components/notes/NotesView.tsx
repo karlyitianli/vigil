@@ -5,7 +5,10 @@ import DayCalendar, { type DropPreview } from "@/components/notes/DayCalendar";
 import {
   addDays,
   dayOfWeek,
+  daysInMonth,
   parseKey,
+  startOfWeek,
+  toKey,
   type DateKey,
 } from "@/lib/dates";
 import { localDayKey } from "@/data/load";
@@ -18,6 +21,7 @@ import {
   DEFAULT_SPLIT_PERCENT,
   emptyBlock,
   eventsFromBlocks,
+  findInlineTime,
   loadBlocks,
   minutesFromGridOffset,
   numberedMarkers,
@@ -30,6 +34,7 @@ import {
   SPLIT_STORAGE_KEY,
   snapDropStart,
   type BlockKind,
+  type InlineTime,
   type NoteBlock,
 } from "@/lib/notes";
 
@@ -38,6 +43,21 @@ const MONTH_NAMES = [
   "July", "August", "September", "October", "November", "December",
 ];
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const SHORT_MONTH_NAMES = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+type MenuKind = "month" | "week" | "day";
+
+interface BreadcrumbMenuItem {
+  key: string;
+  label: string;
+  detail?: string;
+  checked: boolean;
+  muted: boolean;
+  target: DateKey;
+}
 
 /** ISO week number for the breadcrumb, matching the frame's "Week 52". */
 function isoWeek(key: DateKey): number {
@@ -75,6 +95,10 @@ export default function NotesView() {
   splitRef.current = split;
   const containerRef = useRef<HTMLDivElement>(null);
   const [announcement, setAnnouncement] = useState("");
+  const [openMenu, setOpenMenu] = useState<MenuKind | null>(null);
+  const [menuYear, setMenuYear] = useState(() => parseKey(todayKey).y);
+  const breadcrumbRef = useRef<HTMLDivElement>(null);
+  const segmentRefs = useRef<Partial<Record<MenuKind, HTMLButtonElement | null>>>({});
   const focusIdRef = useRef<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const calendarRef = useRef<HTMLElement>(null);
@@ -110,6 +134,235 @@ export default function NotesView() {
     setDay(next);
     setBlocks(blocksForDay(next));
   };
+
+  const viewed = parseKey(day);
+
+  const closeMenu = useCallback((focusKind?: MenuKind) => {
+    setOpenMenu(null);
+    if (focusKind) {
+      window.requestAnimationFrame(() => segmentRefs.current[focusKind]?.focus());
+    }
+  }, []);
+
+  const toggleMenu = (kind: MenuKind) => {
+    if (openMenu === kind) {
+      closeMenu(kind);
+      return;
+    }
+    setMenuYear(viewed.y);
+    setOpenMenu(kind);
+  };
+
+  const selectMenuTarget = (kind: MenuKind, target: DateKey) => {
+    goToDay(target);
+    closeMenu(kind);
+  };
+
+  // Menus close on outside pointer down. Escape and arrow keys are
+  // handled on the menu itself so focus returns to the segment.
+  useEffect(() => {
+    if (!openMenu) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!breadcrumbRef.current?.contains(event.target as Node)) setOpenMenu(null);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [openMenu]);
+
+  // Opening a menu lands focus on the checked item, or the first item.
+  useEffect(() => {
+    if (!openMenu) return;
+    const frame = window.requestAnimationFrame(() => {
+      const menu = document.getElementById(`breadcrumb-menu-${openMenu}`);
+      const target =
+        menu?.querySelector<HTMLElement>('[role="menuitemradio"][aria-checked="true"]') ??
+        menu?.querySelector<HTMLElement>('[role="menuitemradio"]');
+      target?.focus();
+      target?.scrollIntoView({ block: "nearest" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [openMenu]);
+
+  const monthMenuItems = (): BreadcrumbMenuItem[] =>
+    MONTH_NAMES.map((label, index) => {
+      const month = index + 1;
+      const target = toKey(menuYear, month, Math.min(viewed.d, daysInMonth(menuYear, month)));
+      return {
+        key: `month-${menuYear}-${month}`,
+        label,
+        checked: menuYear === viewed.y && month === viewed.m,
+        muted: target < todayKey,
+        target,
+      };
+    });
+
+  // Week rule: Sunday to Saturday weeks that intersect the viewed
+  // month, labelled by the ISO week of their Monday with the full
+  // date range. Selecting jumps to that Monday.
+  const weekMenuItems = (): BreadcrumbMenuItem[] => {
+    const monthStart = toKey(viewed.y, viewed.m, 1);
+    const monthEnd = toKey(viewed.y, viewed.m, daysInMonth(viewed.y, viewed.m));
+    const items: BreadcrumbMenuItem[] = [];
+    for (let sunday = startOfWeek(monthStart); sunday <= monthEnd; sunday = addDays(sunday, 7)) {
+      const monday = addDays(sunday, 1);
+      const saturday = addDays(sunday, 6);
+      const a = parseKey(sunday);
+      const b = parseKey(saturday);
+      const detail =
+        a.m === b.m
+          ? `${SHORT_MONTH_NAMES[a.m - 1]} ${a.d} – ${b.d}`
+          : `${SHORT_MONTH_NAMES[a.m - 1]} ${a.d} – ${SHORT_MONTH_NAMES[b.m - 1]} ${b.d}`;
+      items.push({
+        key: `week-${sunday}`,
+        label: `Week ${isoWeek(monday)}`,
+        detail,
+        checked: day >= sunday && day <= saturday,
+        muted: saturday < todayKey,
+        target: monday,
+      });
+    }
+    return items;
+  };
+
+  const dayMenuItems = (): BreadcrumbMenuItem[] => {
+    const sunday = startOfWeek(day);
+    return DAY_NAMES.map((label, index) => {
+      const target = addDays(sunday, index);
+      return {
+        key: `day-${target}`,
+        label: `${label}, ${parseKey(target).d}`,
+        checked: target === day,
+        muted: target < todayKey,
+        target,
+      };
+    });
+  };
+
+  const menuKeyDown = (kind: MenuKind) => (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeMenu(kind);
+      return;
+    }
+    if (event.key === "Tab") {
+      setOpenMenu(null);
+      return;
+    }
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+    const items = [
+      ...event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitemradio"]'),
+    ];
+    if (items.length === 0) return;
+    event.preventDefault();
+    const current = items.indexOf(document.activeElement as HTMLElement);
+    const next =
+      event.key === "Home"
+        ? 0
+        : event.key === "End"
+          ? items.length - 1
+          : event.key === "ArrowDown"
+            ? (current + 1) % items.length
+            : (current - 1 + items.length) % items.length;
+    items[next].focus();
+  };
+
+  const renderMenu = (kind: MenuKind, items: BreadcrumbMenuItem[], alignClass: string) => {
+    if (openMenu !== kind) return null;
+    return (
+      <div
+        id={`breadcrumb-menu-${kind}`}
+        role="menu"
+        aria-label={kind === "month" ? "Choose month" : kind === "week" ? "Choose week" : "Choose day"}
+        data-breadcrumb-menu={kind}
+        onKeyDown={menuKeyDown(kind)}
+        className={`absolute ${alignClass} top-full z-50 mt-2 max-h-[min(430px,72dvh)] overflow-y-auto rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-xl ${kind === "day" ? "w-max" : "min-w-[240px]"}`}
+      >
+        {kind === "month" ? (
+          <div className="flex items-center justify-between px-1 pb-1">
+            <button
+              type="button"
+              aria-label="Previous year"
+              onClick={() => setMenuYear((year) => year - 1)}
+              className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-ink-faint transition-colors hover:bg-[var(--pill-hover)] hover:text-ink-strong active:bg-[var(--pill-hover)]"
+            >
+              <ArrowLeft size={14} />
+            </button>
+            <span className="text-[14px] font-medium leading-[18px]">{menuYear}</span>
+            <button
+              type="button"
+              aria-label="Next year"
+              onClick={() => setMenuYear((year) => year + 1)}
+              className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-ink-faint transition-colors hover:bg-[var(--pill-hover)] hover:text-ink-strong active:bg-[var(--pill-hover)]"
+            >
+              <ArrowRight size={14} />
+            </button>
+          </div>
+        ) : null}
+        {items.map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            role="menuitemradio"
+            aria-checked={item.checked}
+            aria-current={kind === "day" && item.target === todayKey ? "date" : undefined}
+            aria-label={kind === "day" && item.target === todayKey ? `${item.label}, today` : undefined}
+            data-menu-target={item.target}
+            onClick={() => selectMenuTarget(kind, item.target)}
+            className={`flex min-h-9 w-full cursor-pointer items-center justify-between gap-6 rounded-lg px-3 py-2 text-left text-[15px] leading-[20px] transition-colors hover:bg-[var(--pill-hover)] focus:bg-[var(--pill-hover)] active:bg-[var(--pill-hover)] ${
+              item.muted
+                ? "text-ink-faint"
+                : item.checked
+                  ? "font-semibold text-ink-strong"
+                  : "font-medium text-ink-strong"
+            }`}
+          >
+            <span className="flex items-center gap-2 whitespace-nowrap">
+              <span>{item.label}</span>
+              {item.checked ? <Check size={14} weight="bold" aria-hidden="true" /> : null}
+            </span>
+            {item.detail ? (
+              <span className="whitespace-nowrap text-[13px] font-normal leading-[18px] text-ink-faint">{item.detail}</span>
+            ) : null}
+          </button>
+        ))}
+      </div>
+    );
+  };
+
+  const renderSegment = (
+    kind: MenuKind,
+    label: string,
+    items: BreadcrumbMenuItem[],
+    alignClass: string,
+  ) => (
+    <span className="relative inline-flex">
+      <button
+        type="button"
+        ref={(el) => {
+          segmentRefs.current[kind] = el;
+        }}
+        data-breadcrumb-segment={kind}
+        aria-haspopup="menu"
+        aria-expanded={openMenu === kind}
+        aria-controls={`breadcrumb-menu-${kind}`}
+        onClick={() => toggleMenu(kind)}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown" && openMenu !== kind) {
+            event.preventDefault();
+            setMenuYear(viewed.y);
+            setOpenMenu(kind);
+          } else if (event.key === "Escape" && openMenu === kind) {
+            event.preventDefault();
+            closeMenu(kind);
+          }
+        }}
+        className="cursor-pointer rounded-md px-2 py-1 text-left transition-colors hover:bg-[var(--pill-hover)] active:bg-[var(--pill-hover)] aria-expanded:bg-[var(--pill-hover)]"
+      >
+        {label}
+      </button>
+      {renderMenu(kind, items, alignClass)}
+    </span>
+  );
 
   const update = useCallback((next: NoteBlock[]) => {
     setBlocks(next);
@@ -480,28 +733,34 @@ export default function NotesView() {
       <section
         aria-label="Notes"
         data-notes-panel
-        className="flex min-w-0 flex-col px-6 pb-8 pt-8 lg:min-h-0 lg:overflow-y-auto lg:px-10"
+        className="flex min-w-0 flex-col px-6 pb-6 pt-6 lg:min-h-0 lg:overflow-y-auto lg:px-10"
         style={isDesktop ? { flex: `0 0 ${split}%` } : undefined}
       >
         <h1 className="sr-only">
           Notes for {DAY_NAMES[dayOfWeek(day)]}, {MONTH_NAMES[m - 1]} {d}
         </h1>
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <p className="flex min-w-0 flex-wrap items-center gap-2.5 text-[16px] leading-[21px] text-ink-strong">
-            <span>{MONTH_NAMES[m - 1]}</span>
-            <span className="text-ink-fainter">/</span>
-            <span>Week {isoWeek(day)}</span>
-            <span className="text-ink-fainter">/</span>
-            <span>
-              {DAY_NAMES[dayOfWeek(day)]}, {d}
-            </span>
-          </p>
-          <div className="flex shrink-0 items-center gap-5 text-ink-faint">
+          <div
+            ref={breadcrumbRef}
+            className="flex min-w-0 flex-wrap items-center gap-1 text-[16px] leading-[21px] text-ink-strong"
+          >
+            {renderSegment("month", MONTH_NAMES[m - 1], monthMenuItems(), "left-0")}
+            <span aria-hidden="true" className="text-ink-fainter">/</span>
+            {renderSegment("week", `Week ${isoWeek(day)}`, weekMenuItems(), "left-0")}
+            <span aria-hidden="true" className="text-ink-fainter">/</span>
+            {renderSegment(
+              "day",
+              `${DAY_NAMES[dayOfWeek(day)]}, ${d}`,
+              dayMenuItems(),
+              "right-0",
+            )}
+          </div>
+          <div className="flex shrink-0 items-center gap-2 text-ink-faint">
             {!isToday ? (
               <button
                 type="button"
                 onClick={() => goToDay(todayKey)}
-                className="flex min-h-6 cursor-pointer items-center px-1 text-[14px] leading-[18px] text-ink-body transition-colors hover:text-ink-strong"
+                className="flex min-h-6 cursor-pointer items-center rounded-md px-2.5 text-[14px] leading-[18px] text-ink-body transition-colors hover:bg-[var(--pill-hover)] hover:text-ink-strong active:bg-[var(--pill-hover)]"
               >
                 Today
               </button>
@@ -510,7 +769,7 @@ export default function NotesView() {
               type="button"
               aria-label="Previous day"
               onClick={() => goToDay(addDays(day, -1))}
-              className="flex h-6 w-6 cursor-pointer items-center justify-center rounded transition-colors hover:text-ink-strong"
+              className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-[var(--pill-hover)] hover:text-ink-strong active:bg-[var(--pill-hover)]"
             >
               <ArrowLeft size={16} />
             </button>
@@ -518,11 +777,11 @@ export default function NotesView() {
               type="button"
               aria-label="Next day"
               onClick={() => goToDay(addDays(day, 1))}
-              className="flex h-6 w-6 cursor-pointer items-center justify-center rounded transition-colors hover:text-ink-strong"
+              className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-[var(--pill-hover)] hover:text-ink-strong active:bg-[var(--pill-hover)]"
             >
               <ArrowRight size={16} />
             </button>
-            <span aria-hidden="true" className="flex items-center">
+            <span aria-hidden="true" className="ml-2 flex items-center">
               <Command size={16} />
             </span>
           </div>
@@ -621,8 +880,8 @@ export default function NotesView() {
               `${markers.get(draggedBlock.id) ?? 1}.`
             )}
           </span>
-          <span className="text-[16px] leading-[21px] text-ink-body">
-            {draggedBlock.text}
+          <span className="text-[16px] leading-[21px] text-ink-task">
+            {coloredInlineText(draggedBlock.text, activeInlineTime(draggedBlock), !!draggedBlock.done)}
             {draggedBlock.time ? (
               <span className="ml-2.5 text-time-accent">{draggedBlock.time}</span>
             ) : null}
@@ -661,6 +920,34 @@ function visualIndent(block: NoteBlock): number {
   return clampIndent(block.indent) * 28 + (block.kind === "bullet" ? 28 : 0);
 }
 
+/** Inline time that actually schedules the task. A valid time field
+    wins, so its inline span stays uncolored rather than implying the
+    inline text is the active schedule. */
+function activeInlineTime(block: NoteBlock): InlineTime | null {
+  if (block.kind !== "task") return null;
+  if (block.time && parseTimeRange(block.time)) return null;
+  return findInlineTime(block.text);
+}
+
+/** Task text with only the matched time span in the accent color:
+    blue in dark like the Donate button, reddish in light. Done tasks
+    keep the accent span struck through with the rest. */
+function coloredInlineText(text: string, inline: InlineTime | null, done: boolean) {
+  if (!inline) return text;
+  return (
+    <>
+      {text.slice(0, inline.index)}
+      <span
+        data-inline-time
+        className={`text-[var(--accent-strong)] ${done ? "line-through" : ""}`}
+      >
+        {text.slice(inline.index, inline.index + inline.length)}
+      </span>
+      {text.slice(inline.index + inline.length)}
+    </>
+  );
+}
+
 interface RowProps {
   block: NoteBlock;
   index: number;
@@ -686,6 +973,8 @@ function BlockRow({
 }: RowProps) {
   const isUrl = /^https?:\/\/\S+$/.test(block.text.trim());
   const indent = clampIndent(block.indent);
+  const inline = activeInlineTime(block);
+  const backdropRef = useRef<HTMLDivElement>(null);
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -770,18 +1059,57 @@ function BlockRow({
         </span>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2.5">
-        <textarea
-          value={block.text}
-          rows={1}
-          placeholder={block.kind === "task" ? undefined : "Write something"}
-          aria-label={`${block.kind === "task" ? "Task" : block.kind === "bullet" ? "Bullet" : "Numbered item"} ${index + 1}${block.text ? `: ${block.text}` : ""}`}
-          onChange={(e) => onPatch({ text: e.target.value })}
-          onKeyDown={onKeyDown}
-          className={`min-h-6 max-w-full resize-none rounded-sm bg-transparent py-[1px] outline-none focus-visible:outline-none text-[16px] leading-[21px] placeholder:text-ink-fainter [field-sizing:content] ${
-            block.done ? "text-ink-faint line-through" : "text-ink-body"
-          } ${isUrl ? "underline decoration-ink-faint underline-offset-2" : ""}`}
-        />
+      <div className="flex min-w-0 flex-1 items-baseline gap-x-2.5">
+        {inline ? (
+          <div
+            data-inline-editor
+            className="relative grid min-w-0 flex-1 overflow-hidden align-baseline"
+          >
+            {/* Mirror backdrop: identical font, size, line height,
+                padding, and wrapping as the textarea above it, with
+                only the matched time span colored. The textarea text
+                is transparent, caret and selection stay visible. */}
+            <div
+              ref={backdropRef}
+              aria-hidden="true"
+              data-inline-backdrop
+              className={`pointer-events-none col-start-1 row-start-1 min-w-0 select-none whitespace-pre-wrap break-words py-[1px] font-sans text-[16px] leading-[21px] ${
+                block.done ? "text-ink-faint line-through" : "text-ink-task"
+              } ${isUrl ? "underline decoration-ink-faint underline-offset-2" : ""}`}
+            >
+              {coloredInlineText(block.text, inline, !!block.done)}
+              {"\u200b"}
+            </div>
+            <textarea
+              value={block.text}
+              rows={1}
+              aria-label={`${block.kind === "task" ? "Task" : block.kind === "bullet" ? "Bullet" : "Numbered item"} ${index + 1}${block.text ? `: ${block.text}` : ""}`}
+              onChange={(e) => onPatch({ text: e.target.value })}
+              onKeyDown={onKeyDown}
+              onScroll={(e) => {
+                const backdrop = backdropRef.current;
+                if (backdrop) {
+                  backdrop.style.transform = `translate(${-e.currentTarget.scrollLeft}px, ${-e.currentTarget.scrollTop}px)`;
+                }
+              }}
+              className={`col-start-1 row-start-1 min-h-6 w-full min-w-0 resize-none rounded-sm bg-transparent py-[1px] font-sans text-[16px] leading-[21px] text-transparent outline-none focus-visible:outline-none selection:bg-[color-mix(in_srgb,var(--accent-strong)_28%,transparent)] selection:text-transparent ${
+                block.done ? "caret-[var(--ink-faint)]" : "caret-[var(--ink-task)]"
+              }`}
+            />
+          </div>
+        ) : (
+          <textarea
+            value={block.text}
+            rows={1}
+            placeholder={block.kind === "task" ? undefined : "Write something"}
+            aria-label={`${block.kind === "task" ? "Task" : block.kind === "bullet" ? "Bullet" : "Numbered item"} ${index + 1}${block.text ? `: ${block.text}` : ""}`}
+            onChange={(e) => onPatch({ text: e.target.value })}
+            onKeyDown={onKeyDown}
+            className={`min-h-6 w-full min-w-0 flex-1 resize-none rounded-sm bg-transparent py-[1px] font-sans text-[16px] leading-[21px] outline-none focus-visible:outline-none placeholder:text-ink-fainter ${
+              block.done ? "text-ink-faint line-through" : "text-ink-task"
+            } ${isUrl ? "underline decoration-ink-faint underline-offset-2" : ""}`}
+          />
+        )}
         {block.kind === "task" ? (
           <input
             value={block.time ?? ""}
@@ -794,8 +1122,10 @@ function BlockRow({
                 onEnter();
               }
             }}
-            className={`min-h-6 shrink-0 rounded-sm bg-transparent px-0.5 outline-none focus-visible:outline-none text-[16px] leading-[21px] text-time-accent placeholder:text-ink-fainter ${
-              block.time ? "" : "opacity-0 transition-opacity focus:opacity-100 group-hover:opacity-100"
+            className={`min-h-6 shrink-0 rounded-sm bg-transparent outline-none focus-visible:outline-none text-[16px] leading-[21px] text-time-accent placeholder:text-ink-fainter ${
+              block.time
+                ? "px-0.5"
+                : "w-0 px-0 opacity-0 transition-all focus:w-[4ch] focus:px-0.5 focus:opacity-100 group-hover:w-[4ch] group-hover:px-0.5 group-hover:opacity-100"
             }`}
           />
         ) : null}

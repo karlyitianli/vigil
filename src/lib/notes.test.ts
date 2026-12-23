@@ -85,6 +85,26 @@ describe("findInlineTime", () => {
     expect(findInlineTime("3pm call then 5pm - 6pm gym")?.range).toEqual({ start: 900, end: 960 });
     expect(findInlineTime("gym 5pm - 6pm then 3pm call")?.range).toEqual({ start: 1020, end: 1080 });
   });
+  it("parses compact times without a colon", () => {
+    expect(findInlineTime("working on vigil 11pm - 1130pm")).toMatchObject({
+      range: { start: 1380, end: 1410 }, title: "working on vigil",
+    });
+    expect(findInlineTime("working on vigil 11pm - 11:30pm")?.range).toEqual({ start: 1380, end: 1410 });
+    expect(findInlineTime("gym 930am - 1030am")?.range).toEqual({ start: 570, end: 630 });
+    expect(findInlineTime("lunch 1230pm - 115pm")?.range).toEqual({ start: 750, end: 795 });
+    expect(findInlineTime("focus 1130 pm - 1159 pm")?.range).toEqual({ start: 1410, end: 1439 });
+    expect(findInlineTime("call mom 1130pm")).toMatchObject({
+      range: { start: 1410, end: 1440 }, title: "call mom",
+    });
+    expect(parseTimeRange("11pm - 1130pm")).toEqual({ start: 1380, end: 1410 });
+  });
+  it("rejects invalid compact times and bare compact numbers", () => {
+    expect(findInlineTime("working on vigil 11pm - 1160pm")).toBeNull();
+    expect(findInlineTime("call mom 1160pm")).toBeNull();
+    expect(findInlineTime("call mom 1130")).toBeNull();
+    expect(findInlineTime("room 1130 - 1230")).toBeNull();
+    expect(findInlineTime("score 1299pm final")).toBeNull();
+  });
   it("rejects quantities, dates, versions, and bare numbers", () => {
     expect(findInlineTime("buy 2 - 3 apples")).toBeNull();
     expect(findInlineTime("12 apples - 1")).toBeNull();

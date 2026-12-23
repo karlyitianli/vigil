@@ -93,7 +93,13 @@ export interface TimeRange {
   end: number;
 }
 
-const TIME_TOKEN = String.raw`(\d{1,2})(?::(\d{2}))?\s*(am|pm|a|p)?(?![a-z])`;
+// One time token, compact form first: "1130pm" is 11:30 PM and
+// "930am" is 9:30 AM. Compact needs a full am/pm and valid minutes,
+// so plain numbers and quantities never read as times. The normal
+// form covers "8", "8:30", "8am", "8 am", and single-letter "9a".
+// Capture groups per token: compact hour, minute, meridiem, then
+// normal hour, minute, meridiem. tokenParts normalizes the two.
+const TIME_TOKEN = String.raw`(?:(\d{1,2})(\d{2})\s*(am|pm)|(\d{1,2})(?::(\d{2}))?\s*(am|pm|a|p)?)(?![a-z])`;
 const RANGE_RE = new RegExp(
   String.raw`${TIME_TOKEN}\s*(?:-|–|—|to)\s*${TIME_TOKEN}`,
   "i",
@@ -101,7 +107,21 @@ const RANGE_RE = new RegExp(
 const RANGE_RE_G = new RegExp(RANGE_RE.source, "gi");
 // A lone start time needs an explicit am/pm so quantities and dates
 // never schedule anything: "call mom 3pm" counts, "call mom 3" does not.
-const SINGLE_RE_G = /(\d{1,2})(?::(\d{2}))?\s*(am|pm)(?![a-z])/gi;
+const SINGLE_RE_G = /(?:(\d{1,2})(\d{2})\s*(am|pm)|(\d{1,2})(?::(\d{2}))?\s*(am|pm))(?![a-z])/gi;
+
+interface TokenParts {
+  hour: string;
+  minute: string | undefined;
+  meridiem: string | undefined;
+}
+
+/** Groups at offset..offset+5 of a TIME_TOKEN match, either form. */
+function tokenParts(match: RegExpExecArray, offset: number): TokenParts {
+  if (match[offset] !== undefined) {
+    return { hour: match[offset], minute: match[offset + 1], meridiem: match[offset + 2] };
+  }
+  return { hour: match[offset + 3], minute: match[offset + 4], meridiem: match[offset + 5] };
+}
 
 function toMinutes(hour: string, minute: string | undefined, meridiem: string | undefined): number | null {
   let h = Number(hour);
@@ -119,9 +139,12 @@ function toMinutes(hour: string, minute: string | undefined, meridiem: string | 
 }
 
 function rangeFromMatch(match: RegExpExecArray): TimeRange | null {
-  const [, h1, m1, mer1, h2, m2, mer2] = match;
-  let start = toMinutes(h1, m1, mer1 ?? mer2);
-  let end = toMinutes(h2, m2, mer2 ?? mer1);
+  const first = tokenParts(match, 1);
+  const second = tokenParts(match, 7);
+  const mer1 = first.meridiem;
+  const mer2 = second.meridiem;
+  let start = toMinutes(first.hour, first.minute, mer1 ?? mer2);
+  let end = toMinutes(second.hour, second.minute, mer2 ?? mer1);
   if (start === null || end === null) return null;
   if (end === 0 && start > 0 && mer2?.toLowerCase().startsWith("a")) end = 1440; // "11pm - 12am"
   if (end <= start) {
@@ -135,7 +158,8 @@ function rangeFromMatch(match: RegExpExecArray): TimeRange | null {
   return { start, end };
 }
 
-/** Parse "8am - 10am", "5pm - 7:25pm", "9a - 2", "9:00 – 11:00 AM", "14:00-15:30".
+/** Parse "8am - 10am", "5pm - 7:25pm", "9a - 2", "9:00 – 11:00 AM", "14:00-15:30",
+    and compact "11pm - 1130pm" (11:30 PM).
     A missing meridiem on one side inherits the other side, rolling forward
     when that would invert the range ("11 - 1pm" reads as 11am to 1pm).
     This is the permissive parser for the dedicated time field, where the
@@ -176,13 +200,20 @@ function titleWithout(text: string, index: number, length: number): string {
     schedule. The earliest valid expression wins. */
 export function findInlineTime(text: string): InlineTime | null {
   let best: InlineTime | null = null;
+  // A range-shaped expression with invalid values ("11pm - 1160pm")
+  // schedules nothing, and its start must not fall back to a lone time.
+  const invalidSpans: { index: number; end: number }[] = [];
   for (const match of text.matchAll(RANGE_RE_G)) {
-    const [, , min1, mer1, , min2, mer2] = match;
-    if (!mer1 && !mer2 && !(min1 && min2)) continue;
+    const first = tokenParts(match, 1);
+    const second = tokenParts(match, 7);
+    if (!first.meridiem && !second.meridiem && !(first.minute && second.minute)) continue;
     // Not glued to a longer number, date, or version on the left.
     if (match.index > 0 && /[\d.:/]/.test(text[match.index - 1])) continue;
     const range = rangeFromMatch(match);
-    if (!range) continue;
+    if (!range) {
+      invalidSpans.push({ index: match.index, end: match.index + match[0].length });
+      continue;
+    }
     best = {
       range,
       index: match.index,
@@ -193,8 +224,10 @@ export function findInlineTime(text: string): InlineTime | null {
   }
   for (const match of text.matchAll(SINGLE_RE_G)) {
     if (best && match.index >= best.index) break;
+    if (invalidSpans.some((span) => match.index >= span.index && match.index < span.end)) continue;
     if (match.index > 0 && /[\d.:/]/.test(text[match.index - 1])) continue;
-    const start = toMinutes(match[1], match[2], match[3]);
+    const single = tokenParts(match, 1);
+    const start = toMinutes(single.hour, single.minute, single.meridiem);
     if (start === null) continue;
     best = {
       range: { start, end: Math.min(1440, start + 60) },
