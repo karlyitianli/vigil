@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, ArrowUpRight } from "@phosphor-icons/react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowDown, ArrowUp, ArrowUpRight, CaretDown } from "@phosphor-icons/react";
 import { ChevronDown, ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +22,12 @@ import {
 } from "@/components/ui/hover-card";
 import type { DomainRollup } from "@/lib/aggregate";
 import { fmtPct } from "@/lib/format";
+import {
+  isBlockedDomain,
+  loadBlockedDomains,
+  saveBlockedDomains,
+  toggleBlockedDomain,
+} from "@/lib/blocked";
 
 const ROWS_PER_PAGE_OPTIONS = [10, 25, 50];
 
@@ -57,6 +63,57 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<SortState | null>(null);
+  const [blocked, setBlocked] = useState<string[]>(loadBlockedDomains);
+  const [toast, setToast] = useState<{
+    id: number;
+    message: string;
+    previous: string[];
+  } | null>(null);
+  const toastTimer = useRef<number | null>(null);
+  const toastDeadline = useRef(0);
+  const toastRemaining = useRef(6000);
+
+  useEffect(() => {
+    saveBlockedDomains(blocked);
+  }, [blocked]);
+
+  useEffect(() => () => {
+    if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
+  }, []);
+
+  const startToastTimer = (duration: number) => {
+    if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
+    toastRemaining.current = duration;
+    toastDeadline.current = Date.now() + duration;
+    toastTimer.current = window.setTimeout(() => setToast(null), duration);
+  };
+
+  const pauseToastTimer = () => {
+    if (toastTimer.current === null) return;
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = null;
+    toastRemaining.current = Math.max(0, toastDeadline.current - Date.now());
+  };
+
+  const toggleStatus = (domain: string) => {
+    const wasBlocked = isBlockedDomain(domain, blocked);
+    const previous = blocked;
+    setBlocked(toggleBlockedDomain(blocked, domain));
+    setToast({
+      id: Date.now(),
+      message: `Successfully ${wasBlocked ? "allowed" : "blocked"} ${domain}`,
+      previous,
+    });
+    startToastTimer(6000);
+  };
+
+  const undoToast = () => {
+    if (!toast) return;
+    setBlocked(toast.previous);
+    setToast(null);
+    if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
+    toastTimer.current = null;
+  };
 
   const pageCount = Math.max(1, Math.ceil(rollups.length / rowsPerPage));
 
@@ -107,10 +164,11 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
           Top sites by tracked time for the selected period
         </TableCaption>
         <colgroup>
-          <col className="w-[62px]" />
+          <col className="w-[44px] md:w-[62px]" />
           <col />
+          <col className="w-[116px] md:w-[132px]" />
           <col className="hidden w-[180px] md:table-column" />
-          <col className="w-[116px]" />
+          <col className="w-[76px] md:w-[116px]" />
           <col className="hidden w-[88px] md:table-column" />
           <col className="hidden w-[220px] md:table-column" />
         </colgroup>
@@ -118,6 +176,9 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
           <TableRow className="h-[38px] border-b border-border bg-[var(--surface-band)] hover:bg-[var(--surface-band)]">
             <SortHead label="Rank" className={HEAD_CELL} pad="pl-4" sortKey="rank" sort={sort} onSort={setSort} />
             <SortHead label="Website" className={HEAD_CELL} pad="pl-4" sortKey="website" sort={sort} onSort={setSort} />
+            <TableHead scope="col" className={`${HEAD_CELL} pl-4`}>
+              Status
+            </TableHead>
             <SortHead label="Category" className={`${HEAD_CELL} hidden md:table-cell`} pad="pl-4" sortKey="category" sort={sort} onSort={setSort} />
             <SortHead
               label="Time spent"
@@ -148,6 +209,13 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
             >
               <TableCell className={`${BODY_CELL} pl-4`}>{row.rank + 1}</TableCell>
               <DomainCell row={row} />
+              <TableCell className="px-0 py-0 pl-4">
+                <StatusPill
+                  domain={row.domain}
+                  blocked={isBlockedDomain(row.domain, blocked)}
+                  onToggle={() => toggleStatus(row.domain)}
+                />
+              </TableCell>
               <TableCell className="hidden px-0 py-0 pl-4 md:table-cell">
                 <Badge className="h-[22px] rounded-md border-0 bg-accent px-2 py-0 text-[12px] font-medium leading-4 text-foreground">
                   {row.category}
@@ -243,7 +311,59 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
           </div>
         </div>
       </div>
+      {toast && (
+        <div
+          key={toast.id}
+          role="status"
+          aria-live="polite"
+          onMouseEnter={pauseToastTimer}
+          onMouseLeave={() => startToastTimer(toastRemaining.current)}
+          onFocus={pauseToastTimer}
+          onBlur={() => startToastTimer(toastRemaining.current)}
+          className="fixed bottom-6 left-1/2 z-50 flex max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-6 rounded-lg border border-border bg-popover px-4 py-3 text-[14px] leading-5 text-popover-foreground shadow-lg"
+        >
+          <span className="truncate">{toast.message}</span>
+          <button
+            type="button"
+            onClick={undoToast}
+            className="shrink-0 cursor-pointer font-medium text-[var(--accent-strong)] hover:underline"
+          >
+            Undo
+          </button>
+        </div>
+      )}
     </Card>
+  );
+}
+
+function StatusPill({
+  domain,
+  blocked,
+  onToggle,
+}: {
+  domain: string;
+  blocked: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={blocked}
+      aria-label={`${blocked ? "Allow" : "Block"} ${domain}`}
+      title={blocked ? "Click to allow" : "Click to block"}
+      onClick={(event) => {
+        event.stopPropagation();
+        onToggle();
+      }}
+      className="flex h-[22px] w-fit cursor-pointer items-center gap-1 rounded-md border border-border bg-transparent px-2 py-0 text-[12px] font-medium leading-4 text-foreground transition-colors hover:bg-[var(--pill-hover)]"
+    >
+      <span
+        aria-hidden="true"
+        className={`h-2 w-2 shrink-0 rounded-full ${blocked ? "bg-red-500" : "bg-[#34d37a]"}`}
+      />
+      <span>{blocked ? "Blocked" : "Allowed"}</span>
+      <CaretDown size={12} aria-hidden="true" className="shrink-0" />
+    </button>
   );
 }
 
