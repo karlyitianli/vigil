@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  dayKey,
   isBlockedDomain,
   normalizeDomain,
+  parseAttempts,
   parseBlockedDomains,
+  recordAttempt,
   toggleBlockedDomain,
 } from "@/lib/blocked";
 
@@ -52,5 +55,31 @@ describe("blocked domain store", () => {
       "x.com",
     ]);
     expect(parseBlockedDomains(null)).toEqual([]);
+  });
+});
+
+describe("attempt counting", () => {
+  it("increments per domain per day", () => {
+    const first = recordAttempt({}, "mail.google.com", "2026-12-23");
+    expect(first.count).toBe(1);
+    const second = recordAttempt(first.store, "MAIL.google.com", "2026-12-23");
+    expect(second.count).toBe(2);
+    const otherDay = recordAttempt(second.store, "mail.google.com", "2026-12-24");
+    expect(otherDay.count).toBe(1);
+    const otherDomain = recordAttempt(second.store, "x.com", "2026-12-23");
+    expect(otherDomain.count).toBe(1);
+  });
+
+  it("parses persisted attempts with a guard", () => {
+    expect(
+      parseAttempts('{"2026-12-23":{"mail.google.com":2,"bad":-1},"nope":{"x.com":3}}'),
+    ).toEqual({ "2026-12-23": { "mail.google.com": 2 } });
+    expect(parseAttempts("not json")).toEqual({});
+    expect(parseAttempts(null)).toEqual({});
+  });
+
+  it("keys days in local time", () => {
+    expect(dayKey(new Date(2026, 11, 23))).toBe("2026-12-23");
+    expect(dayKey(new Date(2027, 0, 5))).toBe("2027-01-05");
   });
 });

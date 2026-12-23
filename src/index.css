@@ -452,3 +452,19 @@ html:not(.dark) .vigil-candle .vc-blinking-glow {
     transition: transform 200ms ease, width 200ms ease;
   }
 }
+
+/* Block page entrance: content fades in like lights coming up on the
+   candle. Reduced motion gets it instantly. */
+@media (prefers-reduced-motion: no-preference) {
+  .blocked-fade {
+    animation: blocked-fade-in 600ms ease-out;
+  }
+  @keyframes blocked-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

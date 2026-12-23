@@ -13,6 +13,7 @@ import TimeCard from "@/components/newtab/TimeCard";
 import TopSites from "@/components/newtab/TopSites";
 import TopNav, { type Destination } from "@/components/shell/TopNav";
 import ShortcutsModal from "@/components/shell/ShortcutsModal";
+import BlockedView from "@/components/blocked/BlockedView";
 
 // Notes and About are code-split out of the initial bundle: Time is the
 // default destination, so its first load should not carry the notes
@@ -63,8 +64,14 @@ export default function App() {
   const [destination, setDestination] = useState<Destination>(() =>
     destinationFromHash(),
   );
+  // Simple block flow route, outside the nav destinations:
+  // #blocked?domain=mail.google.com.
+  const [flowRoute, setFlowRoute] = useState(() => flowRouteFromHash());
   useEffect(() => {
-    const onHash = () => setDestination(destinationFromHash());
+    const onHash = () => {
+      setDestination(destinationFromHash());
+      setFlowRoute(flowRouteFromHash());
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
@@ -221,6 +228,15 @@ export default function App() {
   // Fallback matches the Time loading placeholder height, so the shell
   // does not jump while a destination chunk loads.
   const destinationFallback = <div className="min-h-[calc(100vh-72px)]" />;
+  if (flowRoute?.kind === "blocked")
+    return (
+      <BlockedView
+        key={flowRoute.domain}
+        domain={flowRoute.domain}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
+    );
   if (destination === "notes")
     return shell(
       <Suspense fallback={destinationFallback}>
@@ -271,4 +287,12 @@ export default function App() {
 function destinationFromHash(): Destination {
   const hash = window.location.hash.replace(/^#\/?/, "");
   return hash === "notes" || hash === "about" ? hash : "time";
+}
+
+function flowRouteFromHash(): { kind: "blocked"; domain: string } | null {
+  const hash = window.location.hash.replace(/^#\/?/, "");
+  const [path, query] = hash.split("?");
+  if (path !== "blocked") return null;
+  const domain = new URLSearchParams(query ?? "").get("domain") ?? "";
+  return { kind: path, domain };
 }

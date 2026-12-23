@@ -82,3 +82,63 @@ export function toggleBlockedDomain(blocked: string[], domain: string): string[]
   }
   return [...blocked, normalized];
 }
+
+export const ATTEMPTS_STORAGE_KEY = "vigil.attempts.v1";
+
+/** Attempts are counted per domain per local day: { "2026-12-23": { "mail.google.com": 2 } }. */
+export type AttemptStore = Record<string, Record<string, number>>;
+
+export function parseAttempts(raw: string | null): AttemptStore {
+  if (!raw) return {};
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const store: AttemptStore = {};
+    for (const [day, domains] of Object.entries(parsed)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) continue;
+      if (!domains || typeof domains !== "object" || Array.isArray(domains)) continue;
+      const clean: Record<string, number> = {};
+      for (const [domain, count] of Object.entries(domains)) {
+        const normalized = normalizeDomain(domain);
+        if (isValidDomain(normalized) && typeof count === "number" && count > 0) {
+          clean[normalized] = Math.floor(count);
+        }
+      }
+      if (Object.keys(clean).length > 0) store[day] = clean;
+    }
+    return store;
+  } catch {
+    return {};
+  }
+}
+
+export function dayKey(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** Pure increment, returns the new store and today's count for the domain. */
+export function recordAttempt(
+  store: AttemptStore,
+  domain: string,
+  day: string,
+): { store: AttemptStore; count: number } {
+  const normalized = normalizeDomain(domain);
+  const count = (store[day]?.[normalized] ?? 0) + 1;
+  return {
+    store: { ...store, [day]: { ...store[day], [normalized]: count } },
+    count,
+  };
+}
+
+/** Log one block page view and return today's attempt count for the domain. */
+export function logAttempt(domain: string, now: Date = new Date()): number {
+  try {
+    const store = parseAttempts(window.localStorage.getItem(ATTEMPTS_STORAGE_KEY));
+    const result = recordAttempt(store, domain, dayKey(now));
+    window.localStorage.setItem(ATTEMPTS_STORAGE_KEY, JSON.stringify(result.store));
+    return result.count;
+  } catch {
+    return 1;
+  }
+}
