@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, ArrowUpRight, CaretDown } from "@phosphor-icons/react";
+import { ArrowDown, ArrowUp, ArrowUpRight, CaretDown, Check } from "@phosphor-icons/react";
 import { ChevronDown, ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -168,8 +168,8 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
           <col />
           <col className="w-[116px] md:w-[132px]" />
           <col className="hidden w-[180px] md:table-column" />
-          <col className="w-[76px] md:w-[116px]" />
           <col className="hidden w-[88px] md:table-column" />
+          <col className="w-[76px] md:w-[116px]" />
           <col className="hidden w-[220px] md:table-column" />
         </colgroup>
         <TableHeader>
@@ -181,19 +181,19 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
             </TableHead>
             <SortHead label="Category" className={`${HEAD_CELL} hidden md:table-cell`} pad="pl-4" sortKey="category" sort={sort} onSort={setSort} />
             <SortHead
+              label="Visits"
+              className={`${HEAD_CELL} hidden md:table-cell`}
+              pad="pl-4"
+              sortKey="visits"
+              sort={sort}
+              onSort={setSort}
+            />
+            <SortHead
               label="Time spent"
               className={HEAD_CELL}
               pad="pr-4"
               align="right"
               sortKey="minutes"
-              sort={sort}
-              onSort={setSort}
-            />
-            <SortHead
-              label="Visits"
-              className={`${HEAD_CELL} hidden md:table-cell`}
-              pad="pl-4"
-              sortKey="visits"
               sort={sort}
               onSort={setSort}
             />
@@ -221,11 +221,11 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
                   {row.category}
                 </Badge>
               </TableCell>
-              <TableCell className={`${BODY_CELL} text-right pr-4`}>
-                {fmtDurationShort(row.minutes)}
-              </TableCell>
               <TableCell className={`${BODY_CELL} hidden pl-4 tabular-nums md:table-cell`}>
                 {row.sessions}
+              </TableCell>
+              <TableCell className={`${BODY_CELL} text-right pr-4`}>
+                {fmtDurationShort(row.minutes)}
               </TableCell>
               <TableCell className="hidden px-0 py-0 pr-4 md:table-cell">
                 <span className="flex items-center gap-1 pl-4">
@@ -322,7 +322,10 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
           onBlur={() => startToastTimer(toastRemaining.current)}
           className="fixed bottom-6 left-1/2 z-50 flex max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-6 rounded-lg border border-border bg-popover px-4 py-3 text-[14px] leading-5 text-popover-foreground shadow-lg"
         >
-          <span className="truncate">{toast.message}</span>
+          <span className="flex min-w-0 items-center gap-2">
+            <Check size={16} aria-hidden="true" className="shrink-0" />
+            <span className="truncate">{toast.message}</span>
+          </span>
           <button
             type="button"
             onClick={undoToast}
