@@ -485,6 +485,9 @@ export default function NotesView() {
         className="flex min-w-0 flex-col px-6 pb-8 pt-8 lg:min-h-0 lg:overflow-y-auto lg:px-10"
         style={isDesktop ? { flex: `0 0 ${split}%` } : undefined}
       >
+        <h1 className="sr-only">
+          Notes for {DAY_NAMES[dayOfWeek(day)]}, {MONTH_NAMES[m - 1]} {d}
+        </h1>
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <p className="flex min-w-0 flex-wrap items-center gap-2.5 text-[16px] leading-[21px] text-ink-strong">
             <span>{MONTH_NAMES[m - 1]}</span>
@@ -500,7 +503,7 @@ export default function NotesView() {
               <button
                 type="button"
                 onClick={() => goToDay(todayKey)}
-                className="cursor-pointer text-[14px] leading-[18px] text-ink-body transition-colors hover:text-ink-strong"
+                className="flex min-h-6 cursor-pointer items-center px-1 text-[14px] leading-[18px] text-ink-body transition-colors hover:text-ink-strong"
               >
                 Today
               </button>
@@ -509,7 +512,7 @@ export default function NotesView() {
               type="button"
               aria-label="Previous day"
               onClick={() => goToDay(addDays(day, -1))}
-              className="cursor-pointer transition-colors hover:text-ink-strong"
+              className="flex h-6 w-6 cursor-pointer items-center justify-center rounded transition-colors hover:text-ink-strong"
             >
               <ArrowLeft size={16} />
             </button>
@@ -517,7 +520,7 @@ export default function NotesView() {
               type="button"
               aria-label="Next day"
               onClick={() => goToDay(addDays(day, 1))}
-              className="cursor-pointer transition-colors hover:text-ink-strong"
+              className="flex h-6 w-6 cursor-pointer items-center justify-center rounded transition-colors hover:text-ink-strong"
             >
               <ArrowRight size={16} />
             </button>
@@ -529,10 +532,11 @@ export default function NotesView() {
         <div className="mt-[24px] border-t border-border" />
 
         <div ref={listRef} className="relative mt-6 flex flex-col gap-2">
-          {blocks.map((block) => (
+          {blocks.map((block, index) => (
             <BlockRow
               key={block.id}
               block={block}
+              index={index}
               marker={markers.get(block.id)}
               dragging={drag?.id === block.id}
               onPatch={(change) => patch(block.id, change)}
@@ -559,11 +563,20 @@ export default function NotesView() {
             focusIdRef.current = block.id;
             update([...blocks, block]);
           }}
-          className="mt-7 cursor-pointer self-start text-[14px] leading-[18px] text-ink-fainter transition-colors hover:text-ink-muted"
+          className="mt-7 flex min-h-6 cursor-pointer items-center self-start px-1 text-[14px] leading-[18px] text-ink-fainter transition-colors hover:text-ink-muted"
         >
           + Add a task
         </button>
       </section>
+
+      {/* Stacked layout separator: static hairline between notes and
+          calendar under the lg breakpoint, matching the vertical
+          divider token. Desktop keeps the single draggable divider. */}
+      <div
+        aria-hidden="true"
+        data-stacked-divider
+        className="h-px w-full shrink-0 bg-border lg:hidden"
+      />
 
       <div
         role="separator"
@@ -577,12 +590,12 @@ export default function NotesView() {
         onPointerDown={startDividerDrag}
         onKeyDown={dividerKey}
         onDoubleClick={() => applySplit(DEFAULT_SPLIT_PERCENT)}
-        className="group relative z-20 mx-[-4px] hidden w-[9px] shrink-0 cursor-col-resize touch-none items-stretch justify-center focus:outline-none lg:flex"
+        className="group relative z-20 mx-[-12px] hidden w-6 shrink-0 cursor-col-resize touch-none items-stretch justify-center lg:flex"
       >
         <span
           aria-hidden="true"
           data-divider-line
-          className="w-px bg-border transition-colors group-hover:bg-[var(--donate)] group-focus:bg-[var(--donate)]"
+          className="w-px bg-[var(--divider)] transition-all group-hover:w-[3px] group-hover:bg-[var(--donate)] group-focus-visible:w-[3px] group-focus-visible:bg-[var(--donate)]"
         />
       </div>
 
@@ -612,9 +625,9 @@ export default function NotesView() {
             paddingLeft: `${visualIndent(draggedBlock) + 8}px`,
           }}
         >
-          <span className="mt-[2px] flex h-[17px] w-[17px] shrink-0 items-center justify-center text-ink-faint">
+          <span className="mt-[2px] flex h-4 w-4 shrink-0 items-center justify-center text-ink-faint">
             {draggedBlock.kind === "task" ? (
-              <span className="block h-[17px] w-[17px] rounded-[4px] border-[1.5px] border-ink-fainter" />
+              <span className="block h-4 w-4 rounded-[4px] border-[1.5px] border-ink-fainter" />
             ) : draggedBlock.kind === "bullet" ? (
               "•"
             ) : (
@@ -663,6 +676,7 @@ function visualIndent(block: NoteBlock): number {
 
 interface RowProps {
   block: NoteBlock;
+  index: number;
   marker?: number;
   dragging: boolean;
   onPatch: (change: Partial<NoteBlock>) => void;
@@ -674,6 +688,7 @@ interface RowProps {
 
 function BlockRow({
   block,
+  index,
   marker,
   dragging,
   onPatch,
@@ -708,10 +723,11 @@ function BlockRow({
       e.preventDefault();
       if (indent > 0) onPatch({ indent: indent - 1 });
       else onRemove();
-    } else if (e.key === "Tab") {
-      // Tab indents into a sub-bullet, Shift+Tab outdents.
+    } else if ((e.metaKey || e.ctrlKey) && (e.key === "]" || e.key === "[")) {
+      // Indent chord: Cmd or Ctrl plus bracket. Tab stays free to move
+      // focus, so the editor is never a keyboard trap.
       e.preventDefault();
-      onPatch({ indent: clampIndent(indent + (e.shiftKey ? -1 : 1)) });
+      onPatch({ indent: clampIndent(indent + (e.key === "]" ? 1 : -1)) });
     }
   };
 
@@ -724,11 +740,11 @@ function BlockRow({
       <button
         type="button"
         data-drag-handle
-        aria-label={`Drag to reorder ${block.text || block.kind}`}
+        aria-label={`Drag to reorder ${block.text || block.kind}. Indent with Command or Control plus right bracket, outdent with left bracket.`}
         onPointerDown={onHandlePointerDown}
         onKeyDown={onHandleKeyDown}
-        className="absolute top-[1px] flex h-[20px] w-[18px] cursor-grab touch-none items-center justify-center rounded text-ink-fainter opacity-0 transition-opacity hover:text-ink-muted focus:opacity-100 focus:outline-none focus:ring-1 focus:ring-[var(--donate)] group-hover:opacity-100 group-focus-within:opacity-100 active:cursor-grabbing [@media(hover:none)]:opacity-60"
-        style={{ left: `${visualIndent(block) - 24}px` }}
+        className="absolute top-0 flex h-6 w-6 cursor-grab touch-none items-center justify-center rounded text-ink-fainter opacity-0 transition-opacity hover:text-ink-muted focus:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100 active:cursor-grabbing [@media(hover:none)]:opacity-60"
+        style={{ left: `${visualIndent(block) - 28}px` }}
       >
         <span aria-hidden="true" className="grid grid-cols-2 gap-[2.5px]">
           {Array.from({ length: 6 }).map((_, i) => (
@@ -744,20 +760,25 @@ function BlockRow({
           aria-checked={!!block.done}
           aria-label={block.text || "Task"}
           onClick={() => onPatch({ done: !block.done })}
-          className={`mt-[2px] flex h-[17px] w-[17px] shrink-0 cursor-pointer items-center justify-center rounded-[4px] border-[1.5px] transition-colors ${
-            block.done
-              ? "border-[var(--accent-strong)] bg-[var(--accent-strong)] text-white"
-              : "border-ink-fainter text-transparent hover:border-ink-faint"
-          }`}
+          className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded"
         >
-          <Check size={12} weight="bold" />
+          <span
+            aria-hidden="true"
+            className={`flex h-4 w-4 items-center justify-center rounded-[4px] border-[1.5px] transition-colors ${
+              block.done
+                ? "border-[var(--accent-strong)] bg-[var(--accent-strong)] text-white"
+                : "border-ink-fainter text-transparent hover:border-ink-faint"
+            }`}
+          >
+            <Check size={11} weight="bold" />
+          </span>
         </button>
       ) : block.kind === "bullet" ? (
-        <span aria-hidden="true" className="mt-[1px] w-[17px] shrink-0 text-center text-[16px] leading-[21px] text-ink-faint">
+        <span aria-hidden="true" className="mt-[1px] w-6 shrink-0 text-center text-[16px] leading-[21px] text-ink-faint">
           •
         </span>
       ) : (
-        <span aria-hidden="true" className="mt-[1px] w-[17px] shrink-0 text-[16px] leading-[21px] text-ink-faint">
+        <span aria-hidden="true" className="mt-[1px] w-6 shrink-0 pl-1 text-[16px] leading-[21px] text-ink-faint">
           {marker ?? 1}.
         </span>
       )}
@@ -767,10 +788,10 @@ function BlockRow({
           value={block.text}
           rows={1}
           placeholder={block.kind === "task" ? "Write a task" : "Write something"}
-          aria-label={block.kind === "task" ? "Task title" : "Note text"}
+          aria-label={`${block.kind === "task" ? "Task" : block.kind === "bullet" ? "Bullet" : "Numbered item"} ${index + 1}${block.text ? `: ${block.text}` : ""}`}
           onChange={(e) => onPatch({ text: e.target.value })}
           onKeyDown={onKeyDown}
-          className={`max-w-full resize-none bg-transparent text-[16px] leading-[21px] outline-none placeholder:text-ink-fainter [field-sizing:content] ${
+          className={`min-h-6 max-w-full resize-none rounded-sm bg-transparent py-[1px] text-[16px] leading-[21px] placeholder:text-ink-fainter [field-sizing:content] ${
             block.done ? "text-ink-faint line-through" : "text-ink-body"
           } ${isUrl ? "underline decoration-ink-faint underline-offset-2" : ""}`}
         />
@@ -778,7 +799,7 @@ function BlockRow({
           <input
             value={block.time ?? ""}
             placeholder="time"
-            aria-label="Task time range"
+            aria-label={`Time range for ${block.text || `task ${index + 1}`}`}
             size={Math.max((block.time ?? "").length, 4)}
             onChange={(e) => onPatch({ time: e.target.value || undefined })}
             onKeyDown={(e) => {
@@ -787,8 +808,8 @@ function BlockRow({
                 onEnter();
               }
             }}
-            className={`shrink-0 bg-transparent text-[16px] leading-[21px] text-time-accent outline-none placeholder:text-ink-fainter ${
-              block.time ? "" : "opacity-0 transition-opacity focus:opacity-100 group-hover:opacity-60"
+            className={`min-h-6 shrink-0 rounded-sm bg-transparent px-0.5 text-[16px] leading-[21px] text-time-accent placeholder:text-ink-fainter ${
+              block.time ? "" : "opacity-0 transition-opacity focus:opacity-100 group-hover:opacity-100"
             }`}
           />
         ) : null}
@@ -798,7 +819,7 @@ function BlockRow({
             target="_blank"
             rel="noreferrer"
             aria-label="Open link"
-            className="shrink-0 text-[13px] leading-[18px] text-ink-faint opacity-0 transition-opacity hover:text-ink-strong group-hover:opacity-100"
+            className="flex min-h-6 shrink-0 items-center rounded px-1 text-[13px] leading-[18px] text-ink-faint opacity-0 transition-opacity hover:text-ink-strong focus:opacity-100 group-hover:opacity-100"
           >
             Open
           </a>
@@ -809,7 +830,7 @@ function BlockRow({
         type="button"
         aria-label={`Delete ${block.text || block.kind}`}
         onClick={onRemove}
-        className="mt-[1px] flex h-[20px] w-[20px] shrink-0 cursor-pointer items-center justify-center rounded text-ink-fainter opacity-0 transition-opacity hover:text-ink-strong focus:opacity-100 focus:outline-none focus:ring-1 focus:ring-[var(--donate)] group-hover:opacity-100"
+        className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded text-ink-fainter opacity-0 transition-opacity hover:text-ink-strong focus:opacity-100 group-hover:opacity-100"
       >
         <X size={14} />
       </button>

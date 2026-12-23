@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
   Table,
+  TableCaption,
   TableBody,
   TableCell,
   TableHead,
@@ -102,6 +103,9 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
   return (
     <Card className="gap-0 overflow-hidden rounded-lg border-border bg-[var(--surface)] py-0 shadow-none">
       <Table>
+        <TableCaption className="sr-only">
+          Top sites by tracked time for the selected period
+        </TableCaption>
         <colgroup>
           <col className="w-[62px]" />
           <col />
@@ -143,56 +147,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
               className="group h-[34px] cursor-pointer border-b border-border hover:bg-muted"
             >
               <TableCell className={`${BODY_CELL} pl-4`}>{row.rank + 1}</TableCell>
-              <TableCell className="group/cell cursor-pointer px-0 py-0 pl-4">
-                <HoverCard>
-                  <HoverCardTrigger asChild>
-                    <span className="flex items-center gap-2">
-                      <Favicon domain={row.domain} />
-                      <span className="truncate text-[14px] font-medium leading-5 text-foreground group-hover/cell:underline group-hover/cell:decoration-2 group-hover/cell:decoration-dotted group-hover/cell:decoration-muted-foreground group-hover/cell:underline-offset-2">
-                        {row.domain}
-                      </span>
-                      <ArrowUpRight
-                        size={16}
-                        className="shrink-0 text-foreground opacity-0 transition-opacity group-hover:opacity-100"
-                      />
-                    </span>
-                  </HoverCardTrigger>
-                  {row.paths && row.paths.length > 0 ? (
-                    <HoverCardContent
-                      className="w-[300px] rounded-lg p-1.5"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <p className="px-2.5 pb-1 pt-1.5 text-[13px] font-normal leading-4 text-muted-foreground">
-                        URL paths
-                      </p>
-                      <ul>
-                        {row.paths.map((p, i) => (
-                          <li key={p.path}>
-                            <a
-                              href={`https://${row.domain}${p.path}`}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="group/path flex h-[38px] items-center gap-2.5 rounded-md px-2.5 transition-colors hover:bg-muted"
-                            >
-                              <span className="w-2.5 text-[14px] leading-5 text-muted-foreground/70">
-                                {i + 1}
-                              </span>
-                              <span className="flex-1 truncate text-[14px] leading-5 text-foreground group-hover/path:text-chart-1 dark:group-hover/path:text-white">
-                                {p.path}
-                              </span>
-                              <ExternalLink
-                                size={16}
-                                strokeWidth={1.75}
-                                className="shrink-0 text-muted-foreground group-hover/path:text-foreground"
-                              />
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    </HoverCardContent>
-                  ) : null}
-                </HoverCard>
-              </TableCell>
+              <DomainCell row={row} />
               <TableCell className="hidden px-0 py-0 pl-4 md:table-cell">
                 <Badge className="h-[22px] rounded-md border-0 bg-accent px-2 py-0 text-[12px] font-medium leading-4 text-foreground">
                   {row.category}
@@ -233,7 +188,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
             <select
               value={rowsPerPage}
               onChange={(e) => setRowsPerPage(Number(e.target.value))}
-              className="h-full w-full appearance-none rounded-md border border-border bg-[var(--surface)] pl-2 pr-1 text-[12px] font-medium leading-4 text-foreground outline-none"
+              className="h-full w-full appearance-none rounded-md border border-border bg-[var(--surface)] pl-2 pr-1 text-[12px] font-medium leading-4 text-foreground"
             >
               {ROWS_PER_PAGE_OPTIONS.map((n) => (
                 <option key={n} value={n}>
@@ -292,6 +247,94 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
   );
 }
 
+
+/** Website cell: the domain is a real link. URL paths are a mouse-hover
+    extra only, removed from keyboard and accessibility access at Karl's
+    direction on Dec 22, 2026. */
+function DomainCell({ row }: { row: DomainRollup & { rank: number } }) {
+  const [open, setOpen] = useState(false);
+  const hasPaths = !!row.paths && row.paths.length > 0;
+  return (
+    <TableCell
+      className="group/cell px-0 py-0 pl-4"
+      onMouseEnter={() => hasPaths && setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
+      <span className="flex items-center gap-2">
+        <Favicon domain={row.domain} />
+        <a
+          href={`https://${row.domain}`}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`Open ${row.domain} in a new tab`}
+          onClick={(e) => e.stopPropagation()}
+          className="truncate text-[14px] font-medium leading-5 text-foreground group-hover/cell:underline group-hover/cell:decoration-2 group-hover/cell:decoration-dotted group-hover/cell:decoration-muted-foreground group-hover/cell:underline-offset-2"
+        >
+          {row.domain}
+        </a>
+        {hasPaths ? (
+          <HoverCard open={open} onOpenChange={setOpen}>
+            <HoverCardTrigger asChild>
+              <span
+                aria-hidden="true"
+                tabIndex={-1}
+                onClick={(e) => e.stopPropagation()}
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-foreground"
+              >
+                <ArrowUpRight
+                  size={16}
+                  className="opacity-0 transition-opacity group-hover:opacity-100"
+                />
+              </span>
+            </HoverCardTrigger>
+            <HoverCardContent
+              aria-hidden="true"
+              className="w-[300px] rounded-lg p-1.5"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <p className="px-2.5 pb-1 pt-1.5 text-[13px] font-normal leading-4 text-muted-foreground">
+                URL paths
+              </p>
+              <ul>
+                {row.paths!.map((path, i) => (
+                  <li key={path.path}>
+                    <a
+                      href={`https://${row.domain}${path.path}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      className="group/path flex h-[38px] items-center gap-2.5 rounded-md px-2.5 transition-colors hover:bg-muted"
+                    >
+                      <span className="w-2.5 text-[14px] leading-5 text-muted-foreground">
+                        {i + 1}
+                      </span>
+                      <span className="flex-1 truncate text-[14px] leading-5 text-foreground group-hover/path:text-chart-1 dark:group-hover/path:text-white">
+                        {path.path}
+                      </span>
+                      <ExternalLink
+                        size={16}
+                        strokeWidth={1.75}
+                        className="shrink-0 text-muted-foreground group-hover/path:text-foreground"
+                      />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </HoverCardContent>
+          </HoverCard>
+        ) : (
+          <ArrowUpRight
+            size={16}
+            aria-hidden="true"
+            className="shrink-0 text-foreground opacity-0 transition-opacity group-hover:opacity-100"
+          />
+        )}
+      </span>
+    </TableCell>
+  );
+}
+
 function fmtDurationShort(minutes: number): string {
   if (minutes < 60) return `${Math.round(minutes)} min`;
   const h = Math.floor(minutes / 60);
@@ -313,11 +356,15 @@ function SortHead({ label, className, pad = "", sortKey, align = "left", sort, o
   const active = sort !== null && sort.key === sortKey;
   const Icon = active ? (sort.dir === "asc" ? ArrowUp : ArrowDown) : null;
   return (
-    <TableHead className={className}>
+    <TableHead
+      scope="col"
+      aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : undefined}
+      className={className}
+    >
       <button
         type="button"
         onClick={() => onSort(nextSort(sort, sortKey))}
-        aria-label={`Sort by ${label.toLowerCase()}`}
+        aria-label={`Sort by ${label.toLowerCase()}${active ? `, currently ${sort.dir === "asc" ? "ascending" : "descending"}` : ""}`}
         className={`flex h-full w-full cursor-pointer items-center gap-1 hover:bg-foreground/10 ${pad} ${
           align === "right" ? "justify-end" : ""
         }`}

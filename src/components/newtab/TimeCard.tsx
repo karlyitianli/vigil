@@ -139,9 +139,18 @@ export default function TimeCard({
   const mins = Math.floor((rest % 3600) / 60);
   const secs = rest % 60;
 
+  const spoken = [
+    showDays ? `${days} days` : null,
+    `${hours} hours`,
+    `${mins} minutes`,
+    `${secs} seconds`,
+  ]
+    .filter(Boolean)
+    .join(", ");
   return (
     <Card className="rounded-lg border-border bg-[var(--surface)] py-6 shadow-none">
-      <CardContent className="flex items-start justify-center p-0">
+      <p className="sr-only">Total tracked time: {spoken}</p>
+      <CardContent aria-hidden="true" className="flex items-start justify-center p-0">
         {showDays ? (
           <>
             <Segment value={pad(days)} label="Days" />

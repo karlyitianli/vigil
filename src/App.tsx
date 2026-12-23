@@ -176,15 +176,15 @@ export default function App() {
   }, [isExtension, today]);
 
   const shell = (children: ReactNode) => (
-    <main className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground">
       <TopNav
         value={destination}
         onChange={goTo}
         theme={theme}
         onToggleTheme={toggleTheme}
       />
-      {children}
-    </main>
+      <main>{children}</main>
+    </div>
   );
 
   if (destination === "notes") return shell(<NotesView />);
@@ -203,6 +203,7 @@ export default function App() {
 
   return shell(
     <div className="mx-auto flex w-full max-w-[1024px] flex-col gap-4 px-5 pb-16 pt-5 md:px-14 lg:px-5">
+      <h1 className="sr-only">Screen time</h1>
       <PeriodSelector
         periods={periods!.map(({ id, label }) => ({ id, label }))}
         value={period}

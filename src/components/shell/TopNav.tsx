@@ -22,7 +22,7 @@ export default function TopNav({ value, onChange, theme, onToggleTheme }: Props)
   const toggleLabel =
     theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
   return (
-    <header className="flex h-[72px] items-center justify-between border-b border-border px-5 md:px-10">
+    <header className="flex h-[72px] items-center justify-between border-b border-border px-3 sm:px-5 md:px-10">
       <button
         type="button"
         aria-label={toggleLabel}
@@ -40,14 +40,14 @@ export default function TopNav({ value, onChange, theme, onToggleTheme }: Props)
         </span>
       </button>
 
-      <nav className="flex items-center gap-5 md:gap-7" aria-label="Primary">
+      <nav className="flex items-center gap-2.5 sm:gap-5 md:gap-7" aria-label="Primary">
         {DESTINATIONS.map((d) => (
           <button
             key={d.id}
             type="button"
             aria-current={value === d.id ? "page" : undefined}
             onClick={() => onChange(d.id)}
-            className={`cursor-pointer text-[15px] leading-5 transition-colors ${
+            className={`flex min-h-6 cursor-pointer items-center px-1 text-[15px] leading-5 transition-colors ${
               value === d.id
                 ? "font-medium text-ink-strong"
                 : "font-normal text-ink-muted hover:text-ink-strong"
@@ -58,7 +58,7 @@ export default function TopNav({ value, onChange, theme, onToggleTheme }: Props)
         ))}
         <button
           type="button"
-          className="h-[34px] cursor-pointer rounded-md bg-[var(--donate)] px-3.5 text-[14px] font-medium leading-5 text-white transition-colors hover:bg-[var(--donate-hover)]"
+          className="h-[34px] cursor-pointer rounded-md bg-[var(--donate)] px-2.5 text-[14px] sm:px-3.5 font-medium leading-5 text-white transition-colors hover:bg-[var(--donate-hover)]"
         >
           Donate
         </button>

@@ -48,13 +48,14 @@
   --ink-strong: #3e2410;
   --ink-body: #4a2e14;
   --ink-muted: #7a5a38;
-  --ink-faint: #8a6a45;
-  --ink-fainter: #a07b52;
+  --ink-faint: #7f5c38;
+  --ink-fainter: #8a653d;
   --time-accent: #a8540f;
   --accent-strong: #a8540f;
   --grid-line: #eee0c8;
   --event-fill: rgba(216, 122, 31, 0.14);
-  --event-line: rgba(168, 84, 15, 0.45);
+  --event-line: rgba(168, 84, 15, 0.72);
+  --divider: #b58a48;
 }
 
 .dark {
@@ -94,13 +95,14 @@
   --ink-strong: #fafafa;
   --ink-body: #e4e4e7;
   --ink-muted: #a1a1aa;
-  --ink-faint: #71717a;
-  --ink-fainter: #52525b;
+  --ink-faint: #8e8e97;
+  --ink-fainter: #85858f;
   --time-accent: #e1e8ff;
   --accent-strong: #1f53ff;
   --grid-line: #232329;
   --event-fill: rgba(225, 232, 255, 0.1);
-  --event-line: rgba(225, 232, 255, 0.35);
+  --event-line: rgba(225, 232, 255, 0.45);
+  --divider: #60606a;
 }
 
 @theme inline {
@@ -145,6 +147,12 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+  /* One focus indicator everywhere: 2px ring token, visible on both
+     themes (5.33 to 1 light, 7.4 to 1 dark against the background). */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
   body {
     @apply bg-background text-foreground;
@@ -433,4 +441,11 @@ html:not(.dark) .vigil-candle .vc-blinking-glow {
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Period pill slide, gated on reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .period-pill {
+    transition: transform 200ms ease, width 200ms ease;
+  }
 }

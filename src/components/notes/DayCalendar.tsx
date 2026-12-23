@@ -115,12 +115,26 @@ export default function DayCalendar({
     callbacksRef.current = { onReschedule, onResize, onAnnounce };
   });
 
-  // Open at 6 AM. Runs once on mount; the component stays mounted
-  // across date changes, so scroll position carries over.
+  // Entering Notes on today, and switching back to today, scrolls so
+  // the present time is in view, now-line about one third from the
+  // top. Other dates keep the current scroll position. Manual
+  // scrolling during a visit is left alone until the date changes.
   useEffect(() => {
     const scroller = scrollRef.current;
-    if (scroller) scroller.scrollTop = OPEN_HOUR * ROW_H;
-  }, []);
+    if (!scroller) return;
+    if (isToday) {
+      const nowDate = new Date();
+      const minutes = nowDate.getHours() * 60 + nowDate.getMinutes();
+      const nowTop = (minutes / 60) * ROW_H + ROW_H / 2;
+      const max = scroller.scrollHeight - scroller.clientHeight;
+      scroller.scrollTop = Math.min(
+        Math.max(nowTop - scroller.clientHeight / 3, 0),
+        Math.max(max, 0),
+      );
+    } else if (scroller.scrollTop === 0) {
+      scroller.scrollTop = OPEN_HOUR * ROW_H;
+    }
+  }, [day, isToday]);
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 30_000);
@@ -475,7 +489,7 @@ export default function DayCalendar({
 
   const blockGeometry = (start: number, end: number, column: number, columns: number) => ({
     top: ((start - FIRST_HOUR * 60) / 60) * ROW_H + ROW_H / 2,
-    height: Math.max(((end - start) / 60) * ROW_H, 30),
+    height: Math.max(((end - start) / 60) * ROW_H, 40),
     left: `calc(68px + (100% - 84px) * ${column / columns})`,
     width: `calc((100% - 84px) / ${columns} - ${columns > 1 ? 4 : 0}px)`,
     paddingTop: end - start > 60 ? 14 : 9,
@@ -496,6 +510,9 @@ export default function DayCalendar({
       <div
         ref={scrollRef}
         data-calendar-scroll
+        tabIndex={0}
+        role="region"
+        aria-label={`Day calendar for ${heading}. Scroll to see all 24 hours. Events are buttons: Space picks up, arrows move, Shift plus arrows resize, Space drops.`}
         className="mt-[18px] min-h-0 flex-1 overflow-y-auto px-6 pb-6"
       >
       <div ref={gridRef} data-calendar-grid className="relative" style={{ height: gridH }}>
@@ -522,7 +539,7 @@ export default function DayCalendar({
               role="button"
               tabIndex={0}
               aria-pressed={dragging && drag.mode === "keyboard"}
-              aria-label={`Drag to reschedule ${event.title || "task"}, ${formatClock(event.start)} to ${formatClock(event.end)}`}
+              aria-label={`${event.title || "Task"}, ${formatClock(event.start)} to ${formatClock(event.end)}. Space picks up, arrow keys move by 15 minutes, Shift plus arrow keys resize the end by 5 minutes, Space drops, Escape cancels.`}
               onPointerDown={(e) => startPointerDrag(event, column, columns, e)}
               onKeyDown={(e) => keyboardDragKey(event, column, columns, e)}
               onBlur={() => {
@@ -534,7 +551,7 @@ export default function DayCalendar({
                 // Long press picks the block up, it does not open a menu.
                 if (pendingRef.current?.event.id === event.id) e.preventDefault();
               }}
-              className={`group/event absolute select-none overflow-hidden rounded-lg border border-event-line bg-event-fill px-4 focus:outline-none focus:ring-1 focus:ring-[var(--donate)] ${
+              className={`group/event absolute select-none overflow-hidden rounded-lg border border-event-line bg-event-fill px-4 ${
                 dragging ? "cursor-grabbing opacity-40" : "cursor-grab"
               } ${resize?.id === event.id ? "ring-1 ring-[var(--donate)]" : ""}`}
               style={blockGeometry(event.start, event.end, column, columns)}
@@ -543,13 +560,13 @@ export default function DayCalendar({
                 aria-hidden="true"
                 data-resize-edge="start"
                 onPointerDown={(e) => startResizeDrag(event, "start", e)}
-                className="absolute inset-x-0 top-0 z-10 h-[10px] cursor-ns-resize touch-none rounded-t-lg transition-colors hover:bg-[var(--donate)]/20"
+                className="absolute inset-x-0 top-0 z-10 h-4 cursor-ns-resize touch-none rounded-t-lg transition-colors hover:bg-[var(--donate)]/20"
               />
               <span
                 aria-hidden="true"
                 data-resize-edge="end"
                 onPointerDown={(e) => startResizeDrag(event, "end", e)}
-                className="absolute inset-x-0 bottom-0 z-10 h-[10px] cursor-ns-resize touch-none rounded-b-lg transition-colors hover:bg-[var(--donate)]/20"
+                className="absolute inset-x-0 bottom-0 z-10 h-4 cursor-ns-resize touch-none rounded-b-lg transition-colors hover:bg-[var(--donate)]/20"
               />
               {tall ? (
                 <>
