@@ -222,16 +222,16 @@ export function numberedMarkers(blocks: NoteBlock[]): Map<string, number> {
   return map;
 }
 
-/** Snap minutes to a 15 minute increment, clamped to the calendar grid,
-    6 AM to midnight, leaving room for the given duration. */
+/** Snap minutes to a 15 minute increment, clamped to the full day,
+    midnight to midnight, leaving room for the given duration. */
 export function snapDropStart(minutes: number, duration: number): number {
   const snapped = Math.round(minutes / 15) * 15;
-  return Math.min(1440 - duration, Math.max(360, snapped));
+  return Math.min(1440 - duration, Math.max(0, snapped));
 }
 
 /** Minutes from midnight for a y offset inside the calendar grid, whose
     first hour line sits half a row below the grid top. */
-export function minutesFromGridOffset(offsetY: number, rowH = 36, firstHour = 6): number {
+export function minutesFromGridOffset(offsetY: number, rowH = 36, firstHour = 0): number {
   return firstHour * 60 + ((offsetY - rowH / 2) / rowH) * 60;
 }
 
@@ -243,6 +243,32 @@ function formatTimeField(minutes: number): string {
   return m === 0 ? `${h}${meridiem}` : `${h}:${String(m).padStart(2, "0")}${meridiem}`;
 }
 
+interface ExistingRange {
+  range: TimeRange | null;
+  titleMatch: RegExpExecArray | null;
+}
+
+function existingRange(block: NoteBlock): ExistingRange {
+  const fromField = block.time ? parseTimeRange(block.time) : null;
+  const titleMatch = fromField ? null : RANGE_RE.exec(block.text);
+  const fromTitle = titleMatch ? parseTimeRange(block.text) : null;
+  return { range: fromField ?? fromTitle, titleMatch: fromTitle ? titleMatch : null };
+}
+
+function patchAtStart(
+  block: NoteBlock,
+  start: number,
+  duration: number,
+  titleMatch: RegExpExecArray | null,
+): Partial<NoteBlock> {
+  const time = `${formatTimeField(start)} - ${formatTimeField(start + duration)}`;
+  if (titleMatch) {
+    const text = block.text.slice(0, titleMatch.index).replace(/\s+at\s*$/i, "").trim();
+    return { time, text: text || block.text };
+  }
+  return { time };
+}
+
 /** Time field text for a task dropped on the calendar at startMinutes.
     An existing parseable range keeps its duration, otherwise one hour.
     Returns the patch to apply, stripping a range typed in the title so
@@ -251,16 +277,97 @@ export function calendarDropPatch(
   block: NoteBlock,
   startMinutes: number,
 ): Partial<NoteBlock> {
-  const fromField = block.time ? parseTimeRange(block.time) : null;
-  const titleMatch = fromField ? null : RANGE_RE.exec(block.text);
-  const fromTitle = titleMatch ? parseTimeRange(block.text) : null;
-  const existing = fromField ?? fromTitle;
-  const duration = existing ? existing.end - existing.start : 60;
-  const start = snapDropStart(startMinutes, duration);
-  const time = `${formatTimeField(start)} - ${formatTimeField(start + duration)}`;
-  if (fromTitle && titleMatch) {
-    const text = block.text.slice(0, titleMatch.index).replace(/\s+at\s*$/i, "").trim();
-    return { time, text: text || block.text };
+  const { range, titleMatch } = existingRange(block);
+  const duration = range ? range.end - range.start : 60;
+  return patchAtStart(block, snapDropStart(startMinutes, duration), duration, titleMatch);
+}
+
+// --- Calendar block reschedule and resize ----------------------------------
+// The calendar grid covers the full day, midnight to midnight, scrolling
+// internally and opening at 6 AM.
+
+export const CALENDAR_ROW_H = 48; // px per hour in the scrolling grid
+export const CALENDAR_START_MINUTES = 0; // midnight
+export const CALENDAR_END_MINUTES = 1440; // midnight
+
+/** Clamp a reschedule start so the block stays in the day, preserving
+    duration. No rounding, so keyboard moves keep an unsnapped offset
+    like 8:55. A duration longer than the day pins to midnight. */
+export function clampRescheduleStart(minutes: number, duration: number): number {
+  const latest = Math.max(CALENDAR_START_MINUTES, CALENDAR_END_MINUTES - duration);
+  return Math.min(latest, Math.max(CALENDAR_START_MINUTES, minutes));
+}
+
+/** Snap a pointer reschedule start to 15 minutes, clamped to the day. */
+export function snapRescheduleStart(minutes: number, duration: number): number {
+  return clampRescheduleStart(Math.round(minutes / 15) * 15, duration);
+}
+
+/** Patch for a calendar block rescheduled to startMinutes. The caller
+    snaps pointer drags first; this only clamps, so keyboard moves of
+    exactly 15 minutes from an unsnapped start survive. Duration and the
+    time field format match calendarDropPatch. */
+export function reschedulePatch(
+  block: NoteBlock,
+  startMinutes: number,
+): Partial<NoteBlock> {
+  const { range, titleMatch } = existingRange(block);
+  const duration = range ? range.end - range.start : 60;
+  return patchAtStart(block, clampRescheduleStart(startMinutes, duration), duration, titleMatch);
+}
+
+/** Patch for a calendar block resized to an exact range. The caller
+    snaps and clamps first; duration comes from the range itself. */
+export function rangePatch(
+  block: NoteBlock,
+  startMinutes: number,
+  endMinutes: number,
+): Partial<NoteBlock> {
+  const { titleMatch } = existingRange(block);
+  return patchAtStart(block, startMinutes, endMinutes - startMinutes, titleMatch);
+}
+
+export const MIN_EVENT_MINUTES = 15;
+
+/** Resize a range by dragging one edge to minutes: 5 minute snap,
+    15 minute minimum duration, clamped to the day. The other edge
+    stays exactly where it was, unsnapped offsets included. */
+export function resizeRange(
+  original: TimeRange,
+  edge: "start" | "end",
+  minutes: number,
+): TimeRange {
+  const snapped = Math.round(minutes / 5) * 5;
+  if (edge === "start") {
+    const start = Math.min(
+      original.end - MIN_EVENT_MINUTES,
+      Math.max(CALENDAR_START_MINUTES, snapped),
+    );
+    return { start, end: original.end };
   }
-  return { time };
+  const end = Math.max(
+    original.start + MIN_EVENT_MINUTES,
+    Math.min(CALENDAR_END_MINUTES, snapped),
+  );
+  return { start: original.start, end };
+}
+
+// --- Notes and calendar split ----------------------------------------------
+
+export const SPLIT_STORAGE_KEY = "vigil.notes.split.v1";
+export const DEFAULT_SPLIT_PERCENT = (2 / 3) * 100;
+
+/** Clamp the notes share of the split, in percent, so neither side
+    collapses: notes at least 320px, calendar at least 260px when the
+    container allows, with a 20 to 80 percent outer bound. */
+export function clampSplitPercent(percent: number, containerWidth: number): number {
+  if (!Number.isFinite(percent)) return DEFAULT_SPLIT_PERCENT;
+  let low = 20;
+  let high = 80;
+  if (containerWidth > 0) {
+    low = Math.max(low, (320 / containerWidth) * 100);
+    high = Math.min(high, ((containerWidth - 260) / containerWidth) * 100);
+    if (low > high) return DEFAULT_SPLIT_PERCENT;
+  }
+  return Math.min(high, Math.max(low, percent));
 }

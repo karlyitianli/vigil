@@ -1,6 +1,14 @@
-import { useEffect, useMemo, useState, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 
-import { formatClock, type CalendarEvent } from "@/lib/notes";
+import {
+  CALENDAR_ROW_H,
+  clampRescheduleStart,
+  formatClock,
+  resizeRange,
+  snapRescheduleStart,
+  type CalendarEvent,
+  type TimeRange,
+} from "@/lib/notes";
 import { dayOfWeek, parseKey, type DateKey } from "@/lib/dates";
 
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -9,9 +17,10 @@ const MONTH_NAMES = [
   "July", "August", "September", "October", "November", "December",
 ];
 
-const FIRST_HOUR = 6; // 6 AM
+const FIRST_HOUR = 0; // midnight, the grid covers the full day
 const LAST_HOUR = 23; // 11 PM label, grid ends at midnight
-const ROW_H = 36;
+const OPEN_HOUR = 6; // the scroll opens at 6 AM
+const ROW_H = CALENDAR_ROW_H;
 
 export interface DropPreview {
   title: string;
@@ -27,41 +36,469 @@ interface Props {
   dropActive?: boolean;
   dropPreview?: DropPreview | null;
   sectionRef?: RefObject<HTMLElement | null>;
+  /** Apply a reschedule. Returns true when the time actually changed,
+      in which case the caller announces it, mirroring the task drop. */
+  onReschedule: (id: string, startMinutes: number) => boolean;
+  /** Edge resize: called live during the drag so the task time field
+      follows, again with the original range on Escape, and once more
+      on release. */
+  onResize: (id: string, startMinutes: number, endMinutes: number) => void;
+  onAnnounce: (message: string) => void;
 }
 
-/** Day calendar panel: events derived from timed tasks in the notes, on an
-    hour grid from 6 AM to 11 PM, with a blue now-line on today. */
-export default function DayCalendar({ day, isToday, events, dropActive, dropPreview, sectionRef }: Props) {
+interface RescheduleDrag {
+  id: string;
+  mode: "pointer" | "keyboard";
+  title: string;
+  originalStart: number;
+  duration: number;
+  /** Prospective start, snapped for pointer drags, exact for keyboard. */
+  start: number;
+  column: number;
+  columns: number;
+}
+
+interface ResizeDrag {
+  id: string;
+  edge: "start" | "end";
+  title: string;
+  original: TimeRange;
+  current: TimeRange;
+}
+
+interface PendingPointer {
+  pointerId: number;
+  element: HTMLElement;
+  event: CalendarEvent;
+  column: number;
+  columns: number;
+  startClientX: number;
+  startClientY: number;
+  /** Pointer offset below the block top, so the block does not jump. */
+  grabOffsetY: number;
+  isTouch: boolean;
+  active: boolean;
+  cancelled: boolean;
+  longPress: number | undefined;
+  cleanup: () => void;
+}
+
+/** Day calendar: events derived from timed tasks in the notes, on a
+    full-day hour grid that scrolls inside its fixed panel and opens at
+    6 AM, with a now-line on today. Blocks drag vertically to
+    reschedule, mirroring the notes list drag: dashed preview, dimmed
+    original, Escape cancels, touch long-press, keyboard pickup with
+    arrows. Top and bottom edges drag to resize in 5 minute steps with
+    the time field updating live. Overlap is allowed, as in the resting
+    render. */
+export default function DayCalendar({
+  day,
+  isToday,
+  events,
+  dropActive,
+  dropPreview,
+  sectionRef,
+  onReschedule,
+  onResize,
+  onAnnounce,
+}: Props) {
   const [now, setNow] = useState(() => new Date());
+  const [drag, setDrag] = useState<RescheduleDrag | null>(null);
+  const [resize, setResize] = useState<ResizeDrag | null>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const pendingRef = useRef<PendingPointer | null>(null);
+  const dragRef = useRef<RescheduleDrag | null>(null);
+  const callbacksRef = useRef({ onReschedule, onResize, onAnnounce });
+  useEffect(() => {
+    dragRef.current = drag;
+    callbacksRef.current = { onReschedule, onResize, onAnnounce };
+  });
+
+  // Open at 6 AM. Runs once on mount; the component stays mounted
+  // across date changes, so scroll position carries over.
+  useEffect(() => {
+    const scroller = scrollRef.current;
+    if (scroller) scroller.scrollTop = OPEN_HOUR * ROW_H;
+  }, []);
+
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 30_000);
     return () => window.clearInterval(id);
   }, []);
 
+  // A day change or unmount mid-drag drops the pending pointer quietly.
+  useEffect(
+    () => () => {
+      pendingRef.current?.cleanup();
+      pendingRef.current = null;
+    },
+    [day],
+  );
+
   const { m, d } = parseKey(day);
   const heading = `${DAY_NAMES[dayOfWeek(day)]}, ${MONTH_NAMES[m - 1]} ${d}`;
   const hours = Array.from({ length: LAST_HOUR - FIRST_HOUR + 1 }, (_, i) => FIRST_HOUR + i);
-  const gridH = (LAST_HOUR - FIRST_HOUR + 1) * ROW_H;
+  const gridH = (LAST_HOUR - FIRST_HOUR + 1) * ROW_H + ROW_H / 2;
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
-  const showNow =
-    isToday && nowMinutes >= FIRST_HOUR * 60 && nowMinutes <= (LAST_HOUR + 1) * 60;
+  const showNow = isToday;
 
   const placed = useMemo(() => placeEvents(events), [events]);
+
+  const prospectiveStart = (pending: PendingPointer, clientY: number): number => {
+    const duration = pending.event.end - pending.event.start;
+    // Delta from the grab point, so short blocks rendered at minimum
+    // height do not jump and the block follows the pointer exactly.
+    const raw = pending.event.start + ((clientY - pending.startClientY) / ROW_H) * 60;
+    return snapRescheduleStart(raw, duration);
+  };
+
+  const finishDrag = (current: RescheduleDrag) => {
+    setDrag(null);
+    if (current.start === current.originalStart) {
+      callbacksRef.current.onAnnounce(`Dropped ${current.title || "task"}.`);
+      return;
+    }
+    const changed = callbacksRef.current.onReschedule(current.id, current.start);
+    if (!changed) callbacksRef.current.onAnnounce(`Dropped ${current.title || "task"}.`);
+  };
+
+  const cancelDrag = () => {
+    setDrag(null);
+    callbacksRef.current.onAnnounce("Drag cancelled.");
+  };
+
+  const startPointerDrag = (
+    event: CalendarEvent,
+    column: number,
+    columns: number,
+    pointer: React.PointerEvent<HTMLElement>,
+  ) => {
+    if (dragRef.current || pendingRef.current) return;
+    if (pointer.pointerType === "mouse" && pointer.button !== 0) return;
+    const element = pointer.currentTarget;
+    const rect = element.getBoundingClientRect();
+    const isTouch = pointer.pointerType === "touch";
+    const pending: PendingPointer = {
+      pointerId: pointer.pointerId,
+      element,
+      event,
+      column,
+      columns,
+      startClientX: pointer.clientX,
+      startClientY: pointer.clientY,
+      grabOffsetY: pointer.clientY - rect.top,
+      isTouch,
+      active: false,
+      cancelled: false,
+      longPress: undefined,
+      cleanup: () => {},
+    };
+    pendingRef.current = pending;
+
+    // Capture so fast movement outside the block keeps the drag. Guarded
+    // because a synthetic or already released pointer can throw.
+    try {
+      element.setPointerCapture(pointer.pointerId);
+    } catch {
+      // Window listeners below still carry the drag.
+    }
+
+    const activate = (clientY: number) => {
+      pending.active = true;
+      if (isTouch) document.body.style.touchAction = "none";
+      setDrag({
+        id: event.id,
+        mode: "pointer",
+        title: event.title,
+        originalStart: event.start,
+        duration: event.end - event.start,
+        start: prospectiveStart(pending, clientY),
+        column,
+        columns,
+      });
+      callbacksRef.current.onAnnounce(`Picked up ${event.title || "task"}.`);
+    };
+
+    if (isTouch) {
+      pending.longPress = window.setTimeout(() => activate(pending.startClientY), 250);
+    }
+
+    const onMove = (move: PointerEvent) => {
+      if (move.pointerId !== pending.pointerId || pending.cancelled) return;
+      if (!pending.active) {
+        if (isTouch) {
+          // Movement before the long press is a scroll, not a drag.
+          if (Math.hypot(move.clientX - pending.startClientX, move.clientY - pending.startClientY) > 10) {
+            pending.cleanup();
+            pendingRef.current = null;
+          }
+          return;
+        }
+        if (Math.hypot(move.clientX - pending.startClientX, move.clientY - pending.startClientY) < 4) return;
+        activate(move.clientY);
+        return;
+      }
+      move.preventDefault();
+      autoScrollCalendar(move.clientY);
+      const start = prospectiveStart(pending, move.clientY);
+      setDrag((current) => (current && current.id === event.id ? { ...current, start } : current));
+    };
+
+    const onUp = (up: PointerEvent) => {
+      if (up.pointerId !== pending.pointerId) return;
+      const wasActive = pending.active && !pending.cancelled;
+      const current = dragRef.current;
+      pending.cleanup();
+      pendingRef.current = null;
+      if (!wasActive || !current || current.id !== event.id) return;
+      finishDrag({ ...current, start: prospectiveStart(pending, up.clientY) });
+    };
+
+    const onCancel = (cancel: PointerEvent) => {
+      if (cancel.pointerId !== pending.pointerId) return;
+      const wasActive = pending.active && !pending.cancelled;
+      pending.cleanup();
+      pendingRef.current = null;
+      if (wasActive) cancelDrag();
+    };
+
+    const onKey = (key: KeyboardEvent) => {
+      if (key.key !== "Escape" || !pending.active) return;
+      pending.cancelled = true;
+      pending.cleanup();
+      pendingRef.current = null;
+      cancelDrag();
+    };
+
+    // Scroll stays put while a touch drag is active. The long press means
+    // no scroll has started yet, so preventing touchmove is enough.
+    const onTouchMove = (touch: TouchEvent) => {
+      if (pending.active) touch.preventDefault();
+    };
+
+    pending.cleanup = () => {
+      window.clearTimeout(pending.longPress);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("touchmove", onTouchMove);
+      document.body.style.userSelect = "";
+      document.body.style.touchAction = "";
+      try {
+        if (element.hasPointerCapture(pending.pointerId)) {
+          element.releasePointerCapture(pending.pointerId);
+        }
+      } catch {
+        // Already released by the browser.
+      }
+    };
+
+    document.body.style.userSelect = "none";
+    window.addEventListener("pointermove", onMove, { passive: false });
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onCancel);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+  };
+
+  /** Scroll the calendar grid when a drag nears its top or bottom. */
+  const autoScrollCalendar = (clientY: number) => {
+    const scroller = scrollRef.current;
+    if (!scroller) return;
+    const rect = scroller.getBoundingClientRect();
+    if (clientY < rect.top + 48) scroller.scrollTop -= 12;
+    else if (clientY > rect.bottom - 48) scroller.scrollTop += 12;
+  };
+
+  const startResizeDrag = (
+    event: CalendarEvent,
+    edge: "start" | "end",
+    pointer: React.PointerEvent<HTMLElement>,
+  ) => {
+    if (dragRef.current || pendingRef.current || resize) return;
+    if (pointer.pointerType === "mouse" && pointer.button !== 0) return;
+    pointer.stopPropagation();
+    pointer.preventDefault();
+    const original = { start: event.start, end: event.end };
+    let current = original;
+    let cancelled = false;
+    const element = pointer.currentTarget;
+    try {
+      element.setPointerCapture(pointer.pointerId);
+    } catch {
+      // Window listeners below still carry the drag.
+    }
+    setResize({ id: event.id, edge, title: event.title, original, current });
+    callbacksRef.current.onAnnounce(
+      `Resizing ${event.title || "task"}. ${formatClock(original.start)} to ${formatClock(original.end)}.`,
+    );
+
+    const startClientY = pointer.clientY;
+    const rangeForY = (clientY: number): TimeRange => {
+      // Delta from the grab point: the edge zone center sits a few px
+      // inside the block, and absolute pointer minutes would bias the
+      // resize by that much.
+      const edgeMinutes = edge === "start" ? original.start : original.end;
+      const minutes = edgeMinutes + ((clientY - startClientY) / ROW_H) * 60;
+      return resizeRange(original, edge, minutes);
+    };
+
+    const onMove = (move: PointerEvent) => {
+      if (move.pointerId !== pointer.pointerId || cancelled) return;
+      move.preventDefault();
+      autoScrollCalendar(move.clientY);
+      const next = rangeForY(move.clientY);
+      if (next.start === current.start && next.end === current.end) return;
+      current = next;
+      setResize({ id: event.id, edge, title: event.title, original, current });
+      // Live: the task time field follows the edge, as in the reference.
+      callbacksRef.current.onResize(event.id, current.start, current.end);
+    };
+
+    const cleanup = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("touchmove", onTouchMove);
+      document.body.style.userSelect = "";
+      document.body.style.touchAction = "";
+      try {
+        if (element.hasPointerCapture(pointer.pointerId)) {
+          element.releasePointerCapture(pointer.pointerId);
+        }
+      } catch {
+        // Already released by the browser.
+      }
+    };
+
+    const onUp = (up: PointerEvent) => {
+      if (up.pointerId !== pointer.pointerId) return;
+      cleanup();
+      setResize(null);
+      if (cancelled) return;
+      callbacksRef.current.onResize(event.id, current.start, current.end);
+      callbacksRef.current.onAnnounce(
+        `${event.title || "Task"} ${formatClock(current.start)} to ${formatClock(current.end)}.`,
+      );
+    };
+
+    const onCancel = (cancel: PointerEvent) => {
+      if (cancel.pointerId !== pointer.pointerId) return;
+      cleanup();
+      setResize(null);
+      callbacksRef.current.onResize(event.id, original.start, original.end);
+      callbacksRef.current.onAnnounce("Resize cancelled.");
+    };
+
+    const onKey = (key: KeyboardEvent) => {
+      if (key.key !== "Escape") return;
+      cancelled = true;
+      cleanup();
+      setResize(null);
+      callbacksRef.current.onResize(event.id, original.start, original.end);
+      callbacksRef.current.onAnnounce("Resize cancelled.");
+    };
+
+    const onTouchMove = (touch: TouchEvent) => touch.preventDefault();
+
+    document.body.style.userSelect = "none";
+    if (pointer.pointerType === "touch") document.body.style.touchAction = "none";
+    window.addEventListener("pointermove", onMove, { passive: false });
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onCancel);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+  };
+
+  const keyboardDragKey = (
+    event: CalendarEvent,
+    column: number,
+    columns: number,
+    e: React.KeyboardEvent<HTMLElement>,
+  ) => {
+    const current = dragRef.current;
+    if (current?.mode === "keyboard" && current.id === event.id) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        const start = clampRescheduleStart(
+          current.start + (e.key === "ArrowDown" ? 15 : -15),
+          current.duration,
+        );
+        setDrag({ ...current, start });
+        callbacksRef.current.onAnnounce(
+          `${formatClock(start)} to ${formatClock(start + current.duration)}.`,
+        );
+      } else if (e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        finishDrag(current);
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        cancelDrag();
+      }
+      return;
+    }
+    if (current) return;
+    if (e.shiftKey && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+      // Shift plus arrows resizes the end in 5 minute steps.
+      e.preventDefault();
+      const next = resizeRange(
+        { start: event.start, end: event.end },
+        "end",
+        event.end + (e.key === "ArrowDown" ? 5 : -5),
+      );
+      callbacksRef.current.onResize(event.id, next.start, next.end);
+      callbacksRef.current.onAnnounce(
+        `${event.title || "Task"} ${formatClock(next.start)} to ${formatClock(next.end)}.`,
+      );
+      return;
+    }
+    if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      setDrag({
+        id: event.id,
+        mode: "keyboard",
+        title: event.title,
+        originalStart: event.start,
+        duration: event.end - event.start,
+        start: event.start,
+        column,
+        columns,
+      });
+      callbacksRef.current.onAnnounce(
+        `Picked up ${event.title || "task"}. Arrow keys move by 15 minutes, Space drops, Escape cancels.`,
+      );
+    }
+  };
+
+  const blockGeometry = (start: number, end: number, column: number, columns: number) => ({
+    top: ((start - FIRST_HOUR * 60) / 60) * ROW_H + ROW_H / 2,
+    height: Math.max(((end - start) / 60) * ROW_H, 30),
+    left: `calc(68px + (100% - 84px) * ${column / columns})`,
+    width: `calc((100% - 84px) / ${columns} - ${columns > 1 ? 4 : 0}px)`,
+    paddingTop: end - start > 60 ? 14 : 9,
+  });
 
   return (
     <section
       ref={sectionRef}
       aria-label={`Calendar for ${heading}`}
-      className={`flex min-h-0 flex-col rounded-xl border bg-card px-6 pb-6 pt-[26px] transition-shadow ${
-        dropActive ? "border-[var(--donate)] shadow-[0_0_0_2px_var(--donate)]" : "border-border"
+      className={`flex min-h-0 min-w-0 flex-1 flex-col transition-shadow ${
+        dropActive ? "shadow-[inset_0_0_0_2px_var(--donate)]" : ""
       }`}
     >
-      <h2 className="text-center text-[16px] font-normal leading-[21px] text-ink-strong">
+      <h2 className="shrink-0 px-6 pt-[26px] text-center text-[16px] font-normal leading-[21px] text-ink-strong">
         {heading}
       </h2>
-      <div className="mt-4 border-t border-border" />
 
-      <div data-calendar-grid className="relative mt-[18px]" style={{ height: gridH }}>
+      <div
+        ref={scrollRef}
+        data-calendar-scroll
+        className="mt-[18px] min-h-0 flex-1 overflow-y-auto px-6 pb-6"
+      >
+      <div ref={gridRef} data-calendar-grid className="relative" style={{ height: gridH }}>
         {hours.map((hour) => (
           <div
             key={hour}
@@ -76,17 +513,44 @@ export default function DayCalendar({ day, isToday, events, dropActive, dropPrev
         ))}
 
         {placed.map(({ event, column, columns }) => {
-          const top = ((event.start - FIRST_HOUR * 60) / 60) * ROW_H + ROW_H / 2;
-          const height = Math.max(((event.end - event.start) / 60) * ROW_H, 30);
           const tall = event.end - event.start > 60;
-          const left = `calc(68px + (100% - 84px) * ${column / columns})`;
-          const width = `calc((100% - 84px) / ${columns} - ${columns > 1 ? 4 : 0}px)`;
+          const dragging = drag?.id === event.id;
           return (
             <article
               key={event.id}
-              className="absolute overflow-hidden rounded-lg border border-event-line bg-event-fill px-4"
-              style={{ top, height, left, width, paddingTop: tall ? 14 : 9 }}
+              data-calendar-event={event.id}
+              role="button"
+              tabIndex={0}
+              aria-pressed={dragging && drag.mode === "keyboard"}
+              aria-label={`Drag to reschedule ${event.title || "task"}, ${formatClock(event.start)} to ${formatClock(event.end)}`}
+              onPointerDown={(e) => startPointerDrag(event, column, columns, e)}
+              onKeyDown={(e) => keyboardDragKey(event, column, columns, e)}
+              onBlur={() => {
+                if (dragRef.current?.mode === "keyboard" && dragRef.current.id === event.id) {
+                  cancelDrag();
+                }
+              }}
+              onContextMenu={(e) => {
+                // Long press picks the block up, it does not open a menu.
+                if (pendingRef.current?.event.id === event.id) e.preventDefault();
+              }}
+              className={`group/event absolute select-none overflow-hidden rounded-lg border border-event-line bg-event-fill px-4 focus:outline-none focus:ring-1 focus:ring-[var(--donate)] ${
+                dragging ? "cursor-grabbing opacity-40" : "cursor-grab"
+              } ${resize?.id === event.id ? "ring-1 ring-[var(--donate)]" : ""}`}
+              style={blockGeometry(event.start, event.end, column, columns)}
             >
+              <span
+                aria-hidden="true"
+                data-resize-edge="start"
+                onPointerDown={(e) => startResizeDrag(event, "start", e)}
+                className="absolute inset-x-0 top-0 z-10 h-[10px] cursor-ns-resize touch-none rounded-t-lg transition-colors hover:bg-[var(--donate)]/20"
+              />
+              <span
+                aria-hidden="true"
+                data-resize-edge="end"
+                onPointerDown={(e) => startResizeDrag(event, "end", e)}
+                className="absolute inset-x-0 bottom-0 z-10 h-[10px] cursor-ns-resize touch-none rounded-b-lg transition-colors hover:bg-[var(--donate)]/20"
+              />
               {tall ? (
                 <>
                   <p className="truncate text-[13px] leading-4 text-time-accent">{event.title}</p>
@@ -102,6 +566,19 @@ export default function DayCalendar({ day, isToday, events, dropActive, dropPrev
             </article>
           );
         })}
+
+        {drag ? (
+          <article
+            aria-hidden="true"
+            data-reschedule-preview
+            className="pointer-events-none absolute z-20 overflow-hidden rounded-lg border-2 border-dashed border-[var(--donate)] bg-event-fill px-4 opacity-80"
+            style={blockGeometry(drag.start, drag.start + drag.duration, drag.column, drag.columns)}
+          >
+            <p className="truncate text-[12px] leading-4 text-time-accent">
+              {drag.title || "Task"} · {formatClock(drag.start)} – {formatClock(drag.start + drag.duration)}
+            </p>
+          </article>
+        ) : null}
 
         {dropPreview ? (
           <article
@@ -131,6 +608,7 @@ export default function DayCalendar({ day, isToday, events, dropActive, dropPrev
             <span className="h-px flex-1 bg-[var(--accent-strong)]" />
           </div>
         ) : null}
+      </div>
       </div>
     </section>
   );

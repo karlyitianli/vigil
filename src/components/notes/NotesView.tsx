@@ -10,17 +10,23 @@ import {
 } from "@/lib/dates";
 import { localDayKey } from "@/data/load";
 import {
+  CALENDAR_ROW_H,
   calendarDropPatch,
   clampIndent,
+  clampSplitPercent,
+  DEFAULT_SPLIT_PERCENT,
   emptyBlock,
   eventsFromBlocks,
   loadBlocks,
   minutesFromGridOffset,
   numberedMarkers,
   parseTimeRange,
+  rangePatch,
   reorderBlocks,
+  reschedulePatch,
   saveBlocks,
   shortcutKind,
+  SPLIT_STORAGE_KEY,
   snapDropStart,
   type BlockKind,
   type NoteBlock,
@@ -61,6 +67,13 @@ export default function NotesView() {
   const [day, setDay] = useState<DateKey>(todayKey);
   const [blocks, setBlocks] = useState<NoteBlock[]>(() => blocksForDay(todayKey));
   const [drag, setDrag] = useState<DragState | null>(null);
+  const [split, setSplit] = useState<number>(() => initialSplit());
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches,
+  );
+  const splitRef = useRef(split);
+  splitRef.current = split;
+  const containerRef = useRef<HTMLDivElement>(null);
   const [announcement, setAnnouncement] = useState("");
   const focusIdRef = useRef<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -69,6 +82,24 @@ export default function NotesView() {
   blocksRef.current = blocks;
   const dayRef = useRef(day);
   dayRef.current = day;
+
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 1024px)");
+    const onChange = () => setIsDesktop(query.matches);
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
+
+  const applySplit = useCallback((percent: number) => {
+    const width = containerRef.current?.getBoundingClientRect().width ?? 0;
+    const next = clampSplitPercent(percent, width);
+    setSplit(next);
+    try {
+      window.localStorage.setItem(SPLIT_STORAGE_KEY, String(next));
+    } catch {
+      // Storage can be unavailable; the split still works for the session.
+    }
+  }, []);
 
   const isToday = day === todayKey;
   const events = useMemo(() => eventsFromBlocks(blocks), [blocks]);
@@ -190,7 +221,7 @@ export default function NotesView() {
       const existing =
         (block.time ? parseTimeRange(block.time) : null) ?? parseTimeRange(block.text);
       const duration = existing ? existing.end - existing.start : 60;
-      const start = snapDropStart(minutesFromGridOffset(clientY - gridRect.top), duration);
+      const start = snapDropStart(minutesFromGridOffset(clientY - gridRect.top, CALENDAR_ROW_H), duration);
       return { title: block.text.trim(), start, end: start + duration };
     },
     [],
@@ -247,9 +278,16 @@ export default function NotesView() {
           return;
         }
         move.preventDefault();
-        // Gentle auto-scroll near viewport edges.
+        // Gentle auto-scroll near viewport edges, and inside the
+        // calendar grid when hovering its top or bottom.
         if (move.clientY < 60) window.scrollBy(0, -12);
         else if (move.clientY > window.innerHeight - 60) window.scrollBy(0, 12);
+        const scroller = calendarRef.current?.querySelector<HTMLElement>("[data-calendar-scroll]");
+        if (scroller && overCalendarAt(move.clientX, move.clientY)) {
+          const rect = scroller.getBoundingClientRect();
+          if (move.clientY < rect.top + 48) scroller.scrollTop -= 12;
+          else if (move.clientY > rect.bottom - 48) scroller.scrollTop += 12;
+        }
         const overCalendar = overCalendarAt(move.clientX, move.clientY);
         const { insertion, lineTop } = insertionForY(move.clientY);
         setDrag({
@@ -362,14 +400,90 @@ export default function NotesView() {
     }
   };
 
+  /** Calendar block rescheduled by dragging it in DayCalendar. List order
+      is untouched, only the time field changes, in the same format the
+      calendar drop writes. */
+  const reschedule = useCallback(
+    (id: string, startMinutes: number): boolean => {
+      const current = blocksRef.current;
+      const block = current.find((b) => b.id === id);
+      if (!block || block.kind !== "task") return false;
+      const change = reschedulePatch(block, startMinutes);
+      const existing =
+        (block.time ? parseTimeRange(block.time) : null) ?? parseTimeRange(block.text);
+      const next = change.time ? parseTimeRange(change.time) : null;
+      if (existing && next && existing.start === next.start && existing.end === next.end) {
+        return false;
+      }
+      update(current.map((b) => (b.id === id ? { ...b, ...change } : b)));
+      setAnnouncement(`Scheduled ${block.text || "task"} at ${change.time}.`);
+      return true;
+    },
+    [update],
+  );
+
+  /** Calendar edge resize, called live during the drag so the task
+      time field follows the edge. */
+  const resizeEvent = useCallback(
+    (id: string, startMinutes: number, endMinutes: number) => {
+      const current = blocksRef.current;
+      const block = current.find((b) => b.id === id);
+      if (!block || block.kind !== "task") return;
+      const change = rangePatch(block, startMinutes, endMinutes);
+      if (change.time === block.time && change.text === undefined) return;
+      update(current.map((b) => (b.id === id ? { ...b, ...change } : b)));
+    },
+    [update],
+  );
+
+  const startDividerDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    event.preventDefault();
+    const container = containerRef.current;
+    if (!container) return;
+    const rect = container.getBoundingClientRect();
+    const onMove = (move: PointerEvent) => {
+      if (move.pointerId !== event.pointerId) return;
+      move.preventDefault();
+      applySplit(((move.clientX - rect.left) / rect.width) * 100);
+    };
+    const cleanup = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", cleanup);
+      window.removeEventListener("pointercancel", cleanup);
+      document.body.style.userSelect = "";
+      document.body.style.cursor = "";
+    };
+    document.body.style.userSelect = "none";
+    document.body.style.cursor = "col-resize";
+    window.addEventListener("pointermove", onMove, { passive: false });
+    window.addEventListener("pointerup", cleanup);
+    window.addEventListener("pointercancel", cleanup);
+  };
+
+  const dividerKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault();
+      applySplit(splitRef.current + (e.key === "ArrowRight" ? 2 : -2));
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      applySplit(DEFAULT_SPLIT_PERCENT);
+    }
+  };
+
   const { m, d } = parseKey(day);
   const draggedBlock = drag ? blocks.find((b) => b.id === drag.id) : undefined;
 
   return (
-    <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-6 px-5 pb-8 pt-10 md:px-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+    <div
+      ref={containerRef}
+      className="flex w-full flex-col lg:h-[calc(100dvh-72px)] lg:flex-row"
+    >
       <section
         aria-label="Notes"
-        className="flex min-h-[calc(100vh-72px-72px)] flex-col rounded-xl border border-border bg-card p-6"
+        data-notes-panel
+        className="flex min-w-0 flex-col px-6 pb-8 pt-8 lg:min-h-0 lg:overflow-y-auto lg:px-10"
+        style={isDesktop ? { flex: `0 0 ${split}%` } : undefined}
       >
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <p className="flex min-w-0 flex-wrap items-center gap-2.5 text-[16px] leading-[21px] text-ink-strong">
@@ -412,7 +526,7 @@ export default function NotesView() {
             </span>
           </div>
         </div>
-        <div className="mt-[18px] border-t border-border" />
+        <div className="mt-[24px] border-t border-border" />
 
         <div ref={listRef} className="relative mt-6 flex flex-col gap-2">
           {blocks.map((block) => (
@@ -451,6 +565,28 @@ export default function NotesView() {
         </button>
       </section>
 
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize notes and calendar panels"
+        aria-valuemin={20}
+        aria-valuemax={80}
+        aria-valuenow={Math.round(split)}
+        tabIndex={0}
+        data-split-divider
+        onPointerDown={startDividerDrag}
+        onKeyDown={dividerKey}
+        onDoubleClick={() => applySplit(DEFAULT_SPLIT_PERCENT)}
+        className="group relative z-20 mx-[-4px] hidden w-[9px] shrink-0 cursor-col-resize touch-none items-stretch justify-center focus:outline-none lg:flex"
+      >
+        <span
+          aria-hidden="true"
+          data-divider-line
+          className="w-px bg-border transition-colors group-hover:bg-[var(--donate)] group-focus:bg-[var(--donate)]"
+        />
+      </div>
+
+      <div className="flex h-[70dvh] min-w-0 flex-1 flex-col lg:h-auto lg:min-h-0">
       <DayCalendar
         day={day}
         isToday={isToday}
@@ -458,13 +594,17 @@ export default function NotesView() {
         sectionRef={calendarRef}
         dropActive={!!drag?.overCalendar && draggedBlock?.kind === "task"}
         dropPreview={drag?.preview ?? null}
+        onReschedule={reschedule}
+        onResize={resizeEvent}
+        onAnnounce={setAnnouncement}
       />
+      </div>
 
       {drag?.ghost && draggedBlock ? (
         <div
           aria-hidden="true"
           data-drag-ghost
-          className="pointer-events-none fixed z-50 flex items-start gap-[11px] rounded-md bg-card px-2 py-1 opacity-75 shadow-lg ring-1 ring-border"
+          className="pointer-events-none fixed z-50 flex items-start gap-[11px] rounded-md bg-background px-2 py-1 opacity-90 shadow-lg ring-1 ring-border"
           style={{
             left: drag.ghost.left,
             top: drag.ghost.top,
@@ -495,6 +635,16 @@ export default function NotesView() {
       </p>
     </div>
   );
+}
+
+function initialSplit(): number {
+  try {
+    const raw = window.localStorage.getItem(SPLIT_STORAGE_KEY);
+    const value = raw === null ? Number.NaN : Number(raw);
+    return clampSplitPercent(value, window.innerWidth);
+  } catch {
+    return DEFAULT_SPLIT_PERCENT;
+  }
 }
 
 function blocksForDay(day: DateKey): NoteBlock[] {

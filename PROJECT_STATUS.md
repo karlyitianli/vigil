@@ -691,15 +691,15 @@ themes and views, toggle both ways, reload persistence, computed
 light background rgb(249, 210, 159), gust shiver in both themes,
 no horizontal overflow at 390 in light mode.
 
-Drag and editing batch (Dec 22 late evening, local, pending Karl
-screenshot approval, not pushed): handle-only drag reorder for every
+Drag and editing batch (Dec 22 late evening, pushed as commit
+8da8690, with follow-up color fixes pushed as commit 4ea2594):
+handle-only drag reorder for every
 block kind, bullets drag alone with their own handle, translucent
 ghost plus insertion line matching the Tiblo reference, Escape
 cancels, keyboard pickup with arrows, touch long-press. Tasks, and
 only tasks, can drop onto the calendar: dashed preview snapped to
 15 minutes, drop sets the time field preserving existing duration
-or defaulting to one hour, list position unchanged. Calendar block
-reschedule drag is a follow-up, not built. Markdown shortcuts:
+or defaulting to one hour, list position unchanged. Markdown shortcuts:
 "[]" then space creates a checkbox, "-" then space creates a bullet.
 Tab indents into sub-bullets up to level 3, Shift+Tab outdents,
 replacing Tab kind cycling. Blocks delete via hover x, Delete key
@@ -714,3 +714,70 @@ passes, 48 tests pass, Playwright probe 21 of 21 checks including
 reorder persistence, calendar drop, bullet calendar cancel, Escape,
 keyboard drag, shortcuts, indent, deletion, candle pinning, and
 390 overflow.
+
+Calendar reschedule drag (Dec 22, 2026, local, pending Karl
+approval, not pushed): a calendar event block drags vertically
+within the day grid to reschedule, the follow-up Karl approved
+after the drag batch. Pointer drag snaps to 15 minutes with a
+dashed preview at the snapped position showing the prospective
+range, the original block dimmed, grab and grabbing cursors, a 4px
+pickup threshold so a plain click does nothing, pointer capture,
+and Escape to cancel. The block clamps inside the grid, start no
+earlier than 6 AM and end no later than 11 PM, duration preserved
+exactly; that end clamp is tighter than the task drop from the
+list, which still runs to midnight, so reschedule has its own
+snap and clamp helpers in notes.ts and drop behavior is unchanged.
+Drop writes the task time field in the same format the calendar
+drop writes, list order unchanged, overlap with other events
+allowed. Touch mirrors the list drag: 250ms long-press to pick
+up, scroll prevented while dragging. Keyboard: the block is
+focusable with a descriptive aria-label, Space or Enter picks up,
+ArrowUp and ArrowDown move by exactly 15 minutes from the current
+start so an unsnapped offset like 8:55 survives, Space or Enter
+drops, Escape cancels, and aria-live announcements mirror the
+list drag. No new animation, so reduced motion needs nothing.
+Verified locally: build passes, 55 tests pass (7 new for the
+reschedule helpers), Playwright probe 31 of 31 checks including
+drag with reload persistence, plain click, Escape for pointer
+and keyboard, both grid clamps, keyboard reschedule, touch
+long-press, mid-drag screenshots in dark and light, and 390
+overflow. Probe: theme-shots/vigil-calendar-reschedule-probe.mjs,
+screenshots vigil-figma/calendar-reschedule-drag-dark.png and
+calendar-reschedule-drag-light.png.
+
+Bleed layout, draggable divider, 24-hour calendar, edge resize
+(Dec 22, 2026, local, pending Karl approval, not pushed): Notes
+view only, Time and About unchanged. Notes and calendar bleed to
+the viewport edges below the nav, full width and remaining
+height, no card fill in either theme, no rounded corners, no
+panel borders. The single vertical divider between them is a
+draggable edge: 9px hit area, hover and focus turn the line the
+theme accent, col-resize cursor, default split 2/3 notes and 1/3
+calendar, persisted in localStorage key vigil.notes.split.v1,
+clamped to notes at least 320px and calendar at least 260px with
+a 20 to 80 percent outer bound, keyboard separator with arrows
+and Home, double-click resets. Stacked under 1024px with the
+divider hidden and the calendar at 70dvh. Notes header divider
+mt-[24px] kept. The calendar is a fixed-height panel with the
+date header fixed and the hour grid scrolling internally over
+the full 24 hours at 48px per hour, opening scrolled to 6 AM,
+scroll position preserved across date changes. Now-line and
+events render anywhere in the day, including 1 AM and 10 PM
+tasks. Whole-event reschedule drag from the local batch above
+keeps its dashed 15-minute preview, keyboard, and Escape, with
+clamping adapted to midnight to midnight. Event top and bottom
+edges drag to resize: 10px hit zones, ns-resize cursor, 5-minute
+snap, 15-minute minimum, clamped to the day, task time field
+updates live during the drag and persists on release, Escape
+restores the original range, Shift plus arrows resizes the end
+from the keyboard. List drag onto the calendar keeps the
+15-minute snap and auto-scrolls the grid near its edges.
+Verified locally: build passes, 62 tests pass (resize and split
+helpers added, day-bound expectations updated), Playwright probe
+theme-shots/vigil-bleed-probe.mjs 21 of 21 checks including no
+panel fill or border in both themes, divider hover color, drag,
+persistence, keyboard, and reset, calendar opening at 6 AM with
+fixed header, edge resize both edges with minimum and Escape,
+whole-event move, list drop, and 390 overflow. Screenshots
+vigil-figma/theme-notes-bleed-light.png,
+theme-notes-bleed-dark.png, theme-calendar-resize.png.

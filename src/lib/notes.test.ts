@@ -3,13 +3,19 @@ import { describe, expect, it } from "vitest";
 import {
   calendarDropPatch,
   clampIndent,
+  clampRescheduleStart,
+  clampSplitPercent,
   eventsFromBlocks,
   minutesFromGridOffset,
   numberedMarkers,
   parseTimeRange,
+  rangePatch,
   reorderBlocks,
+  resizeRange,
+  reschedulePatch,
   shortcutKind,
   snapDropStart,
+  snapRescheduleStart,
   type NoteBlock,
 } from "@/lib/notes";
 
@@ -107,12 +113,14 @@ describe("calendar drop", () => {
   it("snaps to 15 minutes inside the grid", () => {
     expect(snapDropStart(547, 60)).toBe(540);
     expect(snapDropStart(553, 60)).toBe(555);
-    expect(snapDropStart(100, 60)).toBe(360);
+    expect(snapDropStart(100, 60)).toBe(105);
+    expect(snapDropStart(-100, 60)).toBe(0);
     expect(snapDropStart(1430, 60)).toBe(1380);
   });
   it("maps grid offsets to minutes", () => {
-    expect(minutesFromGridOffset(18)).toBe(360);
-    expect(minutesFromGridOffset(18 + 36 * 3)).toBe(540);
+    expect(minutesFromGridOffset(18)).toBe(0);
+    expect(minutesFromGridOffset(18 + 36 * 3)).toBe(180);
+    expect(minutesFromGridOffset(18 + 36 * 6)).toBe(360);
   });
   it("defaults to one hour and formats the time field", () => {
     const block: NoteBlock = { id: "1", kind: "task", text: "work", done: false };
@@ -125,5 +133,75 @@ describe("calendar drop", () => {
   it("strips a title range when setting the field", () => {
     const block: NoteBlock = { id: "1", kind: "task", text: "deep work 9am - 11am", done: false };
     expect(calendarDropPatch(block, 780)).toEqual({ time: "1pm - 3pm", text: "deep work" });
+  });
+});
+
+describe("calendar reschedule", () => {
+  it("snaps pointer starts to 15 minutes inside the day", () => {
+    expect(snapRescheduleStart(547, 60)).toBe(540);
+    expect(snapRescheduleStart(553, 60)).toBe(555);
+    expect(snapRescheduleStart(100, 60)).toBe(105);
+    expect(snapRescheduleStart(-100, 60)).toBe(0);
+  });
+  it("clamps the end to midnight", () => {
+    expect(snapRescheduleStart(1430, 60)).toBe(1380);
+    expect(snapRescheduleStart(1440, 15)).toBe(1425);
+    expect(snapDropStart(1430, 60)).toBe(1380);
+  });
+  it("clamps without rounding so keyboard moves keep the offset", () => {
+    expect(clampRescheduleStart(550, 65)).toBe(550);
+    expect(clampRescheduleStart(300, 60)).toBe(300);
+    expect(clampRescheduleStart(-30, 60)).toBe(0);
+    expect(clampRescheduleStart(1400, 60)).toBe(1380);
+  });
+  it("pins a duration longer than the day to midnight", () => {
+    expect(clampRescheduleStart(600, 1500)).toBe(0);
+    expect(snapRescheduleStart(600, 1440)).toBe(0);
+  });
+  it("preserves duration and offset in the time field format", () => {
+    const block: NoteBlock = { id: "1", kind: "task", text: "work", time: "8:55pm - 10pm", done: false };
+    expect(reschedulePatch(block, 550)).toEqual({ time: "9:10am - 10:15am" });
+  });
+  it("clamps reschedule patches at both day edges", () => {
+    const block: NoteBlock = { id: "1", kind: "task", text: "work", time: "9am - 10am", done: false };
+    expect(reschedulePatch(block, -60)).toEqual({ time: "12am - 1am" });
+    expect(reschedulePatch(block, 1400)).toEqual({ time: "11pm - 12am" });
+  });
+  it("strips a title range when rescheduling", () => {
+    const block: NoteBlock = { id: "1", kind: "task", text: "deep work 9am - 11am", done: false };
+    expect(reschedulePatch(block, 780)).toEqual({ time: "1pm - 3pm", text: "deep work" });
+  });
+});
+
+describe("calendar resize", () => {
+  it("snaps the dragged edge to 5 minutes", () => {
+    expect(resizeRange({ start: 540, end: 600 }, "end", 637)).toEqual({ start: 540, end: 635 });
+    expect(resizeRange({ start: 540, end: 600 }, "start", 512)).toEqual({ start: 510, end: 600 });
+  });
+  it("keeps the other edge exact and enforces 15 minutes", () => {
+    expect(resizeRange({ start: 535, end: 600 }, "end", 540)).toEqual({ start: 535, end: 550 });
+    expect(resizeRange({ start: 540, end: 602 }, "start", 600)).toEqual({ start: 587, end: 602 });
+  });
+  it("clamps to the day", () => {
+    expect(resizeRange({ start: 60, end: 120 }, "start", -30)).toEqual({ start: 0, end: 120 });
+    expect(resizeRange({ start: 1380, end: 1410 }, "end", 1500)).toEqual({ start: 1380, end: 1440 });
+  });
+  it("writes the resized range to the time field", () => {
+    const block: NoteBlock = { id: "1", kind: "task", text: "work", time: "9am - 10am", done: false };
+    expect(rangePatch(block, 540, 635)).toEqual({ time: "9am - 10:35am" });
+  });
+});
+
+describe("split clamp", () => {
+  it("keeps the default two thirds at desktop width", () => {
+    expect(clampSplitPercent((2 / 3) * 100, 1440)).toBeCloseTo((2 / 3) * 100);
+  });
+  it("enforces side minimums", () => {
+    expect(clampSplitPercent(10, 1440)).toBeCloseTo((320 / 1440) * 100);
+    expect(clampSplitPercent(95, 1440)).toBe(80);
+    expect(clampSplitPercent(95, 1000)).toBeCloseTo(((1000 - 260) / 1000) * 100);
+  });
+  it("falls back on nonsense", () => {
+    expect(clampSplitPercent(Number.NaN, 1440)).toBeCloseTo((2 / 3) * 100);
   });
 });
