@@ -1,3 +1,5 @@
+import { mirrorToExtension } from "@/lib/extension";
+
 export const BLOCKED_STORAGE_KEY = "vigil.blocked.v1";
 
 /** Normalize a hostname or table domain for storage and matching. */
@@ -45,6 +47,9 @@ export function loadBlockedDomains(): string[] {
 }
 
 export function saveBlockedDomains(domains: string[]): void {
+  // In the extension the worker rebuilds redirect rules from this
+  // mirror; on the web demo the call is a no-op.
+  mirrorToExtension(BLOCKED_STORAGE_KEY, domains);
   try {
     window.localStorage.setItem(BLOCKED_STORAGE_KEY, JSON.stringify(domains));
   } catch {

@@ -28,6 +28,7 @@ import {
   saveBlockedDomains,
   toggleBlockedDomain,
 } from "@/lib/blocked";
+import { requestBlockHostAccess } from "@/lib/extension";
 
 const ROWS_PER_PAGE_OPTIONS = [10, 25, 50];
 
@@ -97,6 +98,11 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
 
   const toggleStatus = (domain: string) => {
     const wasBlocked = isBlockedDomain(domain, blocked);
+    // Redirect rules need host access to the domain, requested here
+    // from the click gesture as an optional per-domain permission.
+    // Declining still records the block; the rule cannot redirect
+    // until access is granted, and a later block click re-asks.
+    if (!wasBlocked) void requestBlockHostAccess(domain);
     const previous = blocked;
     setBlocked(toggleBlockedDomain(blocked, domain));
     setToast({

@@ -23,6 +23,22 @@
 //   normal accrual.
 // - Only http/https pages count. chrome:// pages, and Vigil's own new-tab
 //   page, never accrue.
+//
+// Simple block flow: the dashboard mirrors the blocked list and intent
+// passes into chrome.storage.local under vigil.blocked.v1 and
+// vigil.pass.v1. This worker turns that stored state into
+// declarativeNetRequest dynamic rules (block-rules.js): main-frame
+// navigations to a blocked domain redirect to the block page, a live
+// pass allow rule at higher priority lets the site through, and an
+// alarm at pass expiry rebuilds the set so the block resumes. Open
+// tabs are left alone; the next navigation redirects.
+
+import {
+  BLOCKED_KEY,
+  PASS_KEY,
+  buildBlockRules,
+  nextPassExpiry,
+} from "./block-rules.js";
 
 const IDLE_SECONDS = 60;
 const ALARM_NAME = "vigil-flush";
@@ -327,10 +343,63 @@ async function restart(idleTransition = false) {
 function setUp() {
   chrome.idle.setDetectionInterval(IDLE_SECONDS);
   chrome.alarms.create(ALARM_NAME, { periodInMinutes: 1 });
+  syncBlockRules();
 }
 
 chrome.runtime.onInstalled.addListener(setUp);
 chrome.runtime.onStartup.addListener(setUp);
+
+// Rebuild the whole dynamic rule set from stored state. Dynamic rules
+// persist across worker suspensions and browser restarts, so this is a
+// reconcile, not a rebuild from scratch: remove every existing rule id
+// and add the computed set in one updateDynamicRules call. A pass
+// expiry alarm is armed for the earliest live pass; when it fires the
+// rebuild drops the expired allow rule and the block resumes.
+const PASS_EXPIRY_ALARM = "vigil-pass-expiry";
+let blockSyncInFlight = null;
+function syncBlockRules() {
+  if (!chrome.declarativeNetRequest) return Promise.resolve();
+  blockSyncInFlight ??= (async () => {
+    try {
+      const store = await chrome.storage.local.get([BLOCKED_KEY, PASS_KEY]);
+      const now = Date.now();
+      const rules = buildBlockRules({
+        blocked: store[BLOCKED_KEY],
+        passes: store[PASS_KEY],
+        now,
+        extensionId: chrome.runtime.id,
+      });
+      const existing =
+        await chrome.declarativeNetRequest.getDynamicRules();
+      await chrome.declarativeNetRequest.updateDynamicRules({
+        removeRuleIds: existing.map((rule) => rule.id),
+        addRules: rules,
+      });
+      const expiry = nextPassExpiry(store[PASS_KEY], now);
+      if (expiry) {
+        chrome.alarms.create(PASS_EXPIRY_ALARM, { when: expiry });
+      } else {
+        chrome.alarms.clear(PASS_EXPIRY_ALARM);
+      }
+    } catch {
+      // A failed sync retries on the next storage change, alarm, or
+      // worker start; the previous rule set stays in place meanwhile.
+    } finally {
+      blockSyncInFlight = null;
+    }
+  })();
+  return blockSyncInFlight;
+}
+
+// Dashboard writes to the blocked list or pass map re-sync the rules.
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "local") return;
+  if (BLOCKED_KEY in changes || PASS_KEY in changes) syncBlockRules();
+});
+
+// Reconcile on every worker start, so rules self-heal after an update
+// or a missed storage event.
+syncBlockRules();
 
 chrome.idle.onStateChanged.addListener(() => restart(true));
 
@@ -347,4 +416,5 @@ chrome.windows.onFocusChanged.addListener((windowId) => {
 // so each minute lands in storage even if the worker is suspended right after.
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === ALARM_NAME) restart();
+  if (alarm.name === PASS_EXPIRY_ALARM) syncBlockRules();
 });

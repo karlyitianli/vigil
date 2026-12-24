@@ -14,6 +14,7 @@ import TopSites from "@/components/newtab/TopSites";
 import TopNav, { type Destination } from "@/components/shell/TopNav";
 import ShortcutsModal from "@/components/shell/ShortcutsModal";
 import BlockedView from "@/components/blocked/BlockedView";
+import IntentView from "@/components/blocked/IntentView";
 
 // Notes and About are code-split out of the initial bundle: Time is the
 // default destination, so its first load should not carry the notes
@@ -237,6 +238,15 @@ export default function App() {
         onToggleTheme={toggleTheme}
       />
     );
+  if (flowRoute?.kind === "intent")
+    return (
+      <IntentView
+        key={flowRoute.domain}
+        domain={flowRoute.domain}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
+    );
   if (destination === "notes")
     return shell(
       <Suspense fallback={destinationFallback}>
@@ -289,10 +299,10 @@ function destinationFromHash(): Destination {
   return hash === "notes" || hash === "about" ? hash : "time";
 }
 
-function flowRouteFromHash(): { kind: "blocked"; domain: string } | null {
+function flowRouteFromHash(): { kind: "blocked" | "intent"; domain: string } | null {
   const hash = window.location.hash.replace(/^#\/?/, "");
   const [path, query] = hash.split("?");
-  if (path !== "blocked") return null;
+  if (path !== "blocked" && path !== "intent") return null;
   const domain = new URLSearchParams(query ?? "").get("domain") ?? "";
   return { kind: path, domain };
 }

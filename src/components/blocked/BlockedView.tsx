@@ -8,8 +8,7 @@ import { logAttempt, normalizeDomain } from "@/lib/blocked";
  * 04 light, Karl comments Dec 23, 2026). Reached at
  * #blocked?domain=mail.google.com for design review. The extension
  * redirect wiring (declarativeNetRequest) is a later step, no manifest
- * permissions yet. Continue anyway advances to the site for now,
- * until the Choose intent screen is built.
+ * permissions yet. Continue anyway goes to Choose intent.
  */
 export default function BlockedView({
   domain: rawDomain,
@@ -66,7 +65,7 @@ export default function BlockedView({
           type="button"
           disabled={!normalizedDomain}
           onClick={() => {
-            window.location.href = `https://${normalizedDomain}`;
+            window.location.hash = `intent?domain=${encodeURIComponent(normalizedDomain)}`;
           }}
           className="h-11 w-full cursor-pointer rounded-md border border-border bg-transparent text-[15px] font-medium leading-5 text-foreground transition-colors hover:bg-[var(--pill-hover)]"
         >
