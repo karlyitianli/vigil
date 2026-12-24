@@ -12,6 +12,18 @@ describe("intent task text", () => {
     expect(findInlineTime(text)?.title).toBe("Check for the reply from Ana");
   });
 
+  it("supports 45 and 60 minute durations", () => {
+    const now = new Date(2026, 11, 23, 12, 0);
+    expect(intentTaskText("Long check", now, 45)).toBe(
+      "Long check 12pm - 12:45pm",
+    );
+    expect(intentTaskText("Hour check", now, 60)).toBe(
+      "Hour check 12pm - 1pm",
+    );
+    const pass = createPass("x.com", "Hour", now, 60);
+    expect(Date.parse(pass.expiry) - Date.parse(pass.start)).toBe(60 * 60_000);
+  });
+
   it("clamps end at midnight", () => {
     const now = new Date(2026, 11, 23, 23, 50);
     const text = intentTaskText("Late check", now, 30);

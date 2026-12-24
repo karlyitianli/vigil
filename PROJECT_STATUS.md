@@ -983,3 +983,20 @@ Earlier recommendation in chat: Focus together for a broad MVP where Karl hosts,
 
 - Karl Dec 24, 2026: add another line break so "The task" falls into the next line. Intent body copy in src/components/blocked/IntentView.tsx now breaks after "duration." with a br element, second line "The task will be added to your Notes for today." Wording unchanged.
 - Verified locally: build passes, 99 tests pass, Playwright probe theme-shots/intent-linebreak-probe.mjs 10 of 10 checks, exact wording both themes, one br, "The task" measured 24px below "duration." (y 350 versus 326), body two lines 48px, mobile 390 overflow zero with wording intact. Screenshots vigil-figma/build-intent-linebreak-dark.png and build-intent-linebreak-light.png, read back clean. Pushed with the intent and redirect steps Dec 24, 2026.
+
+## Data storage optimization follow-ups (Dec 24, 2026, idea only, do not build)
+
+- Karl via WhatsApp Dec 24, 2026: "Store as follow-ups in project status for data storage optimization ideas". Stored only, nothing built.
+- Context estimates: tracker already stores per-day keys, path cap 8, prune 400 days, estimate year 2 to 6MB at 50 domains per day.
+- Block rules negligible until hundreds of domains.
+- Follow-up: Notes per-day keys or IndexedDB instead of whole localStorage JSON parse and rewrite on every save.
+- Follow-up: prune attempts store at 400 days.
+- Follow-up: dashboard read only the selected range instead of storage.get(null) all history.
+- Follow-up: storage meter in About.
+
+## Intent screen matched to Figma frame 480:6460 (Dec 24, 2026)
+
+- Karl Dec 24, 2026: update intent screen to match Figma frame 480:6460, remove placeholder, update labels and spacing, check copy under header.
+- Changes in src/components/blocked/IntentView.tsx: placeholder removed, body second line now "The task will be added to today's notes.", duration label "How long will it take?", chips 5m 10m 15m 30m 45m 60m, footnote removed, spacing from frame measurements (label to input 12px, input to duration label 32px, label to chips 12px, chips to Continue 32px), chip side padding 21px, input background matches page background. Candle button already 80 by 120 as in frame, unchanged.
+- Behavior preserved: Notes task creation, toast Undo redirect, pass expiry, keyboard, Go back. New 45 and 60 minute durations covered in src/lib/intent.test.ts.
+- Verified locally: build passes, 100 tests pass, Playwright probe theme-shots/intent-match-probe.mjs 17 of 17, copy, placeholder, labels, chips, spacing, heights, 60m selection both themes, 390 overflow zero. Screenshots vigil-figma/build-intent-match-light.png, build-intent-match-dark.png, frame reference build-intent-frame-480.png, read back clean. Pushed Dec 24, 2026 with the storage follow-ups section above.

@@ -11,7 +11,7 @@ import {
   savePass,
 } from "@/lib/intent";
 
-const DURATIONS = [5, 10, 15, 30] as const;
+const DURATIONS = [5, 10, 15, 30, 45, 60] as const;
 
 /**
  * Choose intent, simple block flow step 3 (Figma v2 frames 05 and
@@ -91,7 +91,7 @@ export default function IntentView({
       <p className="mt-3 max-w-[600px] text-center text-[15px] leading-6 text-ink-muted">
         To continue, type out a task and select a duration.
         <br />
-        The task will be added to your Notes for today.
+        The task will be added to today's notes.
       </p>
 
       <form
@@ -113,20 +113,19 @@ export default function IntentView({
           autoFocus
           value={task}
           onChange={(event) => setTask(event.target.value)}
-          placeholder="Check for the reply from Ana"
-          className="mt-2 h-[52px] w-full rounded-lg border border-border bg-card px-4 text-[15px] leading-6 text-foreground outline-none placeholder:text-ink-fainter focus-visible:ring-2 focus-visible:ring-ring"
+          className="mt-3 h-[52px] w-full rounded-lg border border-border bg-background px-4 text-[15px] leading-6 text-foreground outline-none placeholder:text-ink-fainter focus-visible:ring-2 focus-visible:ring-ring"
         />
 
         <span
           id="intent-duration-label"
-          className="mt-6 text-[14px] font-medium leading-5 text-ink-muted"
+          className="mt-8 text-[14px] font-medium leading-5 text-ink-muted"
         >
-          How long?
+          How long will it take?
         </span>
         <div
           role="group"
           aria-labelledby="intent-duration-label"
-          className="mt-2 flex flex-wrap gap-2"
+          className="mt-3 flex flex-wrap gap-2"
         >
           {DURATIONS.map((minutes) => {
             const selected = duration === minutes;
@@ -136,7 +135,7 @@ export default function IntentView({
                 type="button"
                 aria-pressed={selected}
                 onClick={() => setDuration(minutes)}
-                className={`h-9 cursor-pointer rounded-full border px-5 text-[14px] font-medium leading-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                className={`h-9 cursor-pointer rounded-full border px-[21px] text-[14px] font-medium leading-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   selected
                     ? "border-transparent bg-[var(--donate)] text-white"
                     : "border-border bg-transparent text-foreground hover:bg-[var(--pill-hover)]"
@@ -164,10 +163,6 @@ export default function IntentView({
         >
           Go back
         </button>
-        <p className="mt-8 text-center text-[13px] leading-5 text-ink-fainter">
-          Continue stays disabled until a task is typed and a duration is
-          chosen. The typed text becomes the Notes task title.
-        </p>
       </form>
 
       {submitted && (
