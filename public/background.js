@@ -26,19 +26,21 @@
 //
 // Simple block flow: the dashboard mirrors the blocked list and intent
 // passes into chrome.storage.local under vigil.blocked.v1 and
-// vigil.pass.v1. This worker turns that stored state into
-// declarativeNetRequest dynamic rules (block-rules.js): main-frame
-// navigations to a blocked domain redirect to the block page, a live
-// pass allow rule at higher priority lets the site through, and an
-// alarm at pass expiry rebuilds the set so the block resumes. Open
-// tabs are left alone; the next navigation redirects.
+// vigil.pass.v1. Blocking is a no-prompt tab redirect (Karl, Dec 24,
+// 2026, chosen over a broad allow-once host grant and per-site host
+// prompts): this worker watches tab URL changes with the tabs
+// permission Vigil already has, matches them with block-match.js, and
+// sends blocked navigations to the block page. A live pass lets the
+// navigation through; expiry is checked at navigation time, so no
+// alarm is needed. Open tabs are left alone; the next navigation
+// redirects. Trade-off: tabs.onUpdated fires as the navigation
+// commits, so the blocked page can flash briefly first.
 
 import {
   BLOCKED_KEY,
   PASS_KEY,
-  buildBlockRules,
-  nextPassExpiry,
-} from "./block-rules.js";
+  blockedHostForUrl,
+} from "./block-match.js";
 
 const IDLE_SECONDS = 60;
 const ALARM_NAME = "vigil-flush";
@@ -343,70 +345,61 @@ async function restart(idleTransition = false) {
 function setUp() {
   chrome.idle.setDetectionInterval(IDLE_SECONDS);
   chrome.alarms.create(ALARM_NAME, { periodInMinutes: 1 });
-  syncBlockRules();
+  // Clear the pass-expiry alarm left by the declarativeNetRequest
+  // build; expiry is checked at navigation time now.
+  chrome.alarms.clear("vigil-pass-expiry");
 }
 
 chrome.runtime.onInstalled.addListener(setUp);
 chrome.runtime.onStartup.addListener(setUp);
 
-// Rebuild the whole dynamic rule set from stored state. Dynamic rules
-// persist across worker suspensions and browser restarts, so this is a
-// reconcile, not a rebuild from scratch: remove every existing rule id
-// and add the computed set in one updateDynamicRules call. A pass
-// expiry alarm is armed for the earliest live pass; when it fires the
-// rebuild drops the expired allow rule and the block resumes.
-const PASS_EXPIRY_ALARM = "vigil-pass-expiry";
-let blockSyncInFlight = null;
-function syncBlockRules() {
-  if (!chrome.declarativeNetRequest) return Promise.resolve();
-  blockSyncInFlight ??= (async () => {
-    try {
-      const store = await chrome.storage.local.get([BLOCKED_KEY, PASS_KEY]);
-      const now = Date.now();
-      const rules = buildBlockRules({
-        blocked: store[BLOCKED_KEY],
-        passes: store[PASS_KEY],
-        now,
-        extensionId: chrome.runtime.id,
-      });
-      const existing =
-        await chrome.declarativeNetRequest.getDynamicRules();
-      await chrome.declarativeNetRequest.updateDynamicRules({
-        removeRuleIds: existing.map((rule) => rule.id),
-        addRules: rules,
-      });
-      const expiry = nextPassExpiry(store[PASS_KEY], now);
-      if (expiry) {
-        chrome.alarms.create(PASS_EXPIRY_ALARM, { when: expiry });
-      } else {
-        chrome.alarms.clear(PASS_EXPIRY_ALARM);
-      }
-    } catch {
-      // A failed sync retries on the next storage change, alarm, or
-      // worker start; the previous rule set stays in place meanwhile.
-    } finally {
-      blockSyncInFlight = null;
-    }
-  })();
-  return blockSyncInFlight;
+// No-prompt tab redirect. tabs.onUpdated with a URL change is the
+// earliest reliable signal available without host permission or
+// webNavigation: it fires for typed URLs, link clicks, back and
+// forward, and SPA pushState navigations, and the tabs permission
+// already exposes the URL. Stored blocked and pass state is read on
+// every navigation, so a suspended or restarted worker needs no
+// cache warm-up and storage changes take effect immediately.
+const recentRedirects = new Map(); // tabId -> { url, at }
+async function redirectIfBlocked(tabId, url) {
+  try {
+    const store = await chrome.storage.local.get([BLOCKED_KEY, PASS_KEY]);
+    const host = blockedHostForUrl(
+      url,
+      store[BLOCKED_KEY],
+      store[PASS_KEY],
+      Date.now(),
+    );
+    if (!host) return;
+    // onUpdated can fire more than once for one navigation; a second
+    // tabs.update to the same block page would reload it and double
+    // count the attempt.
+    const recent = recentRedirects.get(tabId);
+    if (recent && recent.url === url && Date.now() - recent.at < 2000) return;
+    recentRedirects.set(tabId, { url, at: Date.now() });
+    await chrome.tabs.update(tabId, {
+      url: chrome.runtime.getURL(
+        `index.html#blocked?domain=${encodeURIComponent(host)}`,
+      ),
+    });
+  } catch {
+    // Tab closed mid-navigation, or storage unavailable: the next
+    // navigation retries.
+  }
 }
-
-// Dashboard writes to the blocked list or pass map re-sync the rules.
-chrome.storage.onChanged.addListener((changes, area) => {
-  if (area !== "local") return;
-  if (BLOCKED_KEY in changes || PASS_KEY in changes) syncBlockRules();
-});
-
-// Reconcile on every worker start, so rules self-heal after an update
-// or a missed storage event.
-syncBlockRules();
 
 chrome.idle.onStateChanged.addListener(() => restart(true));
 
 chrome.tabs.onActivated.addListener(restart);
-chrome.tabs.onUpdated.addListener((_tabId, changeInfo) => {
+chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
+  if (!changeInfo.url) return;
+  // Blocked navigations go to the block page, whichever tab they are in.
+  redirectIfBlocked(tabId, changeInfo.url);
   // URL changes on the active tab can switch domains (SPA navigations too).
-  if (changeInfo.url) restart();
+  restart();
+});
+chrome.tabs.onRemoved.addListener((tabId) => {
+  recentRedirects.delete(tabId);
 });
 chrome.windows.onFocusChanged.addListener((windowId) => {
   if (windowId !== chrome.windows.WINDOW_ID_NONE) restart();
@@ -416,5 +409,4 @@ chrome.windows.onFocusChanged.addListener((windowId) => {
 // so each minute lands in storage even if the worker is suspended right after.
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === ALARM_NAME) restart();
-  if (alarm.name === PASS_EXPIRY_ALARM) syncBlockRules();
 });

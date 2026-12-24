@@ -10,21 +10,7 @@
     "tabs",
     "idle",
     "storage",
-    "alarms",
-    "declarativeNetRequestWithHostAccess"
-  ],
-  "optional_host_permissions": [
-    "*://*/*"
-  ],
-  "web_accessible_resources": [
-    {
-      "matches": [
-        "<all_urls>"
-      ],
-      "resources": [
-        "index.html"
-      ]
-    }
+    "alarms"
   ],
   "background": {
     "service_worker": "background.js",

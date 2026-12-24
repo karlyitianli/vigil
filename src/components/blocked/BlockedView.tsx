@@ -6,9 +6,9 @@ import { logAttempt, normalizeDomain } from "@/lib/blocked";
 /**
  * Block page, simple block flow step 2 (Figma v2 frames 03 dark and
  * 04 light, Karl comments Dec 23, 2026). Reached at
- * #blocked?domain=mail.google.com for design review. The extension
- * redirect wiring (declarativeNetRequest) is a later step, no manifest
- * permissions yet. Continue anyway goes to Choose intent.
+ * #blocked?domain=mail.google.com. The extension worker sends blocked
+ * tab navigations here with no permission prompt. Continue anyway
+ * goes to Choose intent.
  */
 export default function BlockedView({
   domain: rawDomain,

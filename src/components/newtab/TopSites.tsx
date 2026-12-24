@@ -28,14 +28,13 @@ import {
   saveBlockedDomains,
   toggleBlockedDomain,
 } from "@/lib/blocked";
-import { requestBlockHostAccess } from "@/lib/extension";
 
 const ROWS_PER_PAGE_OPTIONS = [10, 25, 50];
 
 const HEAD_CELL = "h-[38px] px-0 text-[12px] font-medium leading-4 text-muted-foreground";
 const BODY_CELL = "px-0 py-0 text-[14px] font-normal leading-5 text-foreground";
 
-type SortKey = "rank" | "website" | "category" | "minutes" | "visits" | "share";
+type SortKey = "rank" | "website" | "status" | "category" | "minutes" | "visits" | "share";
 type SortDir = "asc" | "desc";
 interface SortState {
   key: SortKey;
@@ -46,6 +45,8 @@ interface SortState {
 const NATURAL_DIR: Record<SortKey, SortDir> = {
   rank: "asc",
   website: "asc",
+  // Blocked (0) before Allowed (1) on first click.
+  status: "asc",
   category: "asc",
   minutes: "desc",
   visits: "desc",
@@ -98,11 +99,8 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
 
   const toggleStatus = (domain: string) => {
     const wasBlocked = isBlockedDomain(domain, blocked);
-    // Redirect rules need host access to the domain, requested here
-    // from the click gesture as an optional per-domain permission.
-    // Declining still records the block; the rule cannot redirect
-    // until access is granted, and a later block click re-asks.
-    if (!wasBlocked) void requestBlockHostAccess(domain);
+    // No permission prompt: the worker redirects blocked tabs with
+    // the tabs permission Vigil already has.
     const previous = blocked;
     setBlocked(toggleBlockedDomain(blocked, domain));
     setToast({
@@ -138,6 +136,12 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
           return dir * (a.rank - b.rank);
         case "website":
           return dir * a.domain.localeCompare(b.domain);
+        case "status": {
+          const aStatus = isBlockedDomain(a.domain, blocked) ? 0 : 1;
+          const bStatus = isBlockedDomain(b.domain, blocked) ? 0 : 1;
+          // Time spent descending breaks ties within a status, either direction.
+          return dir * (aStatus - bStatus) || b.minutes - a.minutes;
+        }
         case "category":
           return dir * a.category.localeCompare(b.category);
         case "minutes":
@@ -149,7 +153,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
       }
     });
     return rows;
-  }, [rollups, sort]);
+  }, [rollups, sort, blocked]);
 
   const start = (page - 1) * rowsPerPage;
   const visible = sorted.slice(start, start + rowsPerPage);
@@ -182,9 +186,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
           <TableRow className="h-[38px] border-b border-border bg-[var(--surface-band)] hover:bg-[var(--surface-band)]">
             <SortHead label="Rank" className={HEAD_CELL} pad="pl-4" sortKey="rank" sort={sort} onSort={setSort} />
             <SortHead label="Website" className={HEAD_CELL} pad="pl-4" sortKey="website" sort={sort} onSort={setSort} />
-            <TableHead scope="col" className={`${HEAD_CELL} pl-4`}>
-              Status
-            </TableHead>
+            <SortHead label="Status" className={HEAD_CELL} pad="pl-4" sortKey="status" sort={sort} onSort={setSort} />
             <SortHead label="Category" className={`${HEAD_CELL} hidden md:table-cell`} pad="pl-4" sortKey="category" sort={sort} onSort={setSort} />
             <SortHead
               label="Visits"
