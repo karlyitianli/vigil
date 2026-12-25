@@ -3,6 +3,7 @@ import { Check } from "@phosphor-icons/react";
 
 import Candle from "@/components/newtab/Candle";
 import { normalizeDomain } from "@/lib/blocked";
+import { requestPassPillHostAccess } from "@/lib/extension";
 import {
   appendIntentTask,
   clearPass,
@@ -51,8 +52,12 @@ export default function IntentView({
     [],
   );
 
-  const submit = () => {
+  const submit = async () => {
     if (!canContinue || duration === null) return;
+    // Pass pill host access, this domain only, inside the Continue
+    // click gesture. Declining still opens the site, no pill.
+    // Blocking itself never prompts.
+    await requestPassPillHostAccess(normalizedDomain);
     const now = new Date();
     const { day, block } = appendIntentTask(task, now, duration);
     savePass(createPass(normalizedDomain, task, now, duration));
@@ -98,7 +103,7 @@ export default function IntentView({
         className="mt-10 flex w-full max-w-[600px] flex-col"
         onSubmit={(event) => {
           event.preventDefault();
-          submit();
+          void submit();
         }}
       >
         <label

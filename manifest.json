@@ -10,7 +10,8 @@
     "tabs",
     "idle",
     "storage",
-    "alarms"
+    "alarms",
+    "scripting"
   ],
   "background": {
     "service_worker": "background.js",
@@ -21,5 +22,8 @@
     "32": "icon-32.png",
     "48": "icon-48.png",
     "128": "icon-128.png"
-  }
+  },
+  "optional_host_permissions": [
+    "*://*/*"
+  ]
 }

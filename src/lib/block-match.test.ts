@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   blockedHostForUrl,
   hasLivePass,
+  livePassForUrl,
   parseBlockedValue,
   parsePassMap,
 } from "../../public/block-match.js";
@@ -93,6 +94,22 @@ describe("intent passes", () => {
     expect(
       blockedHostForUrl("https://mail.google.com/", ["google.com"], legacy, NOW),
     ).toBeNull();
+  });
+
+  it("livePassForUrl returns the covering pass for pill injection", () => {
+    const passes = { "google.com": pass("google.com", 10) };
+    expect(livePassForUrl("https://mail.google.com/inbox", passes, NOW)?.domain).toBe(
+      "google.com",
+    );
+    expect(livePassForUrl("https://notgoogle.com/", passes, NOW)).toBeNull();
+    expect(
+      livePassForUrl(
+        "https://mail.google.com/",
+        { "google.com": pass("google.com", -1) },
+        NOW,
+      ),
+    ).toBeNull();
+    expect(livePassForUrl("chrome://newtab/", passes, NOW)).toBeNull();
   });
 
   it("pass for another domain does not unblock", () => {

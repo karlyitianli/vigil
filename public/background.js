@@ -40,6 +40,9 @@ import {
   BLOCKED_KEY,
   PASS_KEY,
   blockedHostForUrl,
+  livePassForUrl,
+  parseBlockedValue,
+  parsePassMap,
 } from "./block-match.js";
 
 const IDLE_SECONDS = 60;
@@ -391,12 +394,75 @@ async function redirectIfBlocked(tabId, url) {
 chrome.idle.onStateChanged.addListener(() => restart(true));
 
 chrome.tabs.onActivated.addListener(restart);
-chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
-  if (!changeInfo.url) return;
-  // Blocked navigations go to the block page, whichever tab they are in.
-  redirectIfBlocked(tabId, changeInfo.url);
-  // URL changes on the active tab can switch domains (SPA navigations too).
-  restart();
+// Pass pill injection. Host access for the pill is requested at
+// Choose intent Continue for that domain only (Karl, Dec 24, 2026:
+// blocking itself stays no-prompt, the pill is the one place a
+// prompt can appear, and declining it still opens the site with no
+// pill). After a pass navigation completes, the worker checks the
+// grant and injects public/pass-pill.js. SPA navigations keep the
+// same document, so the pill persists; leaving the domain drops it
+// with the page. End arrives as a runtime message from the pill.
+async function injectPassPill(tabId, url) {
+  try {
+    const store = await chrome.storage.local.get([BLOCKED_KEY, PASS_KEY]);
+    const pass = livePassForUrl(url, store[PASS_KEY], Date.now());
+    if (!pass) return;
+    const blocked = parseBlockedValue(store[BLOCKED_KEY]);
+    const host = new URL(url).hostname.toLowerCase();
+    const stillBlocked = blocked.some(
+      (entry) => host === entry || host.endsWith(`.${entry}`),
+    );
+    if (!stillBlocked) return;
+    const granted = await chrome.permissions.contains({
+      origins: [`*://${pass.domain}/*`, `*://*.${pass.domain}/*`],
+    });
+    if (!granted) return;
+    await chrome.scripting.executeScript({
+      target: { tabId },
+      files: ["pass-pill.js"],
+    });
+  } catch {
+    // No grant, tab closed, or a page Chrome will not inject into:
+    // the pass still opens the site, just without the pill.
+  }
+}
+
+chrome.runtime.onMessage.addListener((message, sender) => {
+  if (message?.type !== "vigil-pass-end") return;
+  const tabId = sender?.tab?.id;
+  const domain =
+    typeof message.host === "string" && message.host
+      ? message.host
+      : message.domain;
+  void (async () => {
+    try {
+      const store = await chrome.storage.local.get(PASS_KEY);
+      const passes = parsePassMap(store[PASS_KEY]);
+      if (typeof message.domain === "string") delete passes[message.domain];
+      await chrome.storage.local.set({ [PASS_KEY]: passes });
+      if (tabId !== undefined && typeof domain === "string" && domain) {
+        await chrome.tabs.update(tabId, {
+          url: chrome.runtime.getURL(
+            `index.html#blocked?domain=${encodeURIComponent(domain)}`,
+          ),
+        });
+      }
+    } catch {
+      // Tab already gone; the cleared pass still ends the visit.
+    }
+  })();
+});
+
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  if (changeInfo.url) {
+    // Blocked navigations go to the block page, whichever tab they are in.
+    redirectIfBlocked(tabId, changeInfo.url);
+    // URL changes on the active tab can switch domains (SPA navigations too).
+    restart();
+  }
+  if (changeInfo.status === "complete" && tab?.url) {
+    injectPassPill(tabId, tab.url);
+  }
 });
 chrome.tabs.onRemoved.addListener((tabId) => {
   recentRedirects.delete(tabId);

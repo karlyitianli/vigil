@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, ArrowUpRight, CaretDown, Check } from "@phosphor-icons/react";
+import { ArrowDown, ArrowUp, ArrowUpRight, CaretDown, Check, X } from "@phosphor-icons/react";
 import { ChevronDown, ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -28,6 +28,7 @@ import {
   saveBlockedDomains,
   toggleBlockedDomain,
 } from "@/lib/blocked";
+import { inExtension } from "@/lib/extension";
 
 const ROWS_PER_PAGE_OPTIONS = [10, 25, 50];
 
@@ -71,6 +72,13 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
     message: string;
     previous: string[];
   } | null>(null);
+  const [extensionPopover, setExtensionPopover] = useState<{
+    domain: string;
+    left: number;
+    top: number;
+  } | null>(null);
+  const extensionPopoverRef = useRef<HTMLDivElement | null>(null);
+  const extensionAnchorRef = useRef<HTMLElement | null>(null);
   const toastTimer = useRef<number | null>(null);
   const toastDeadline = useRef(0);
   const toastRemaining = useRef(6000);
@@ -97,7 +105,44 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
     toastRemaining.current = Math.max(0, toastDeadline.current - Date.now());
   };
 
-  const toggleStatus = (domain: string) => {
+  const closeExtensionPopover = () => {
+    setExtensionPopover(null);
+    extensionAnchorRef.current?.focus();
+  };
+
+  useEffect(() => {
+    if (!extensionPopover) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeExtensionPopover();
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      if (!extensionPopoverRef.current?.contains(event.target as Node)) {
+        setExtensionPopover(null);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [extensionPopover]);
+
+  const toggleStatus = (domain: string, anchor: HTMLElement) => {
+    // Web demo: blocking needs the extension (frame 07). The pill
+    // shows the popover instead of toggling; existing blocked state
+    // stays displayed. Extension origin toggles normally.
+    if (!inExtension()) {
+      const rect = anchor.getBoundingClientRect();
+      const width = Math.min(320, window.innerWidth - 32);
+      extensionAnchorRef.current = anchor;
+      setExtensionPopover({
+        domain,
+        left: Math.max(16, Math.min(rect.left, window.innerWidth - width - 16)),
+        top: Math.min(rect.bottom + 8, window.innerHeight - 220),
+      });
+      return;
+    }
     const wasBlocked = isBlockedDomain(domain, blocked);
     // No permission prompt: the worker redirects blocked tabs with
     // the tabs permission Vigil already has.
@@ -221,7 +266,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
                 <StatusPill
                   domain={row.domain}
                   blocked={isBlockedDomain(row.domain, blocked)}
-                  onToggle={() => toggleStatus(row.domain)}
+                  onToggle={(anchor) => toggleStatus(row.domain, anchor)}
                 />
               </TableCell>
               <TableCell className="hidden px-0 py-0 pl-4 md:table-cell">
@@ -319,6 +364,42 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
           </div>
         </div>
       </div>
+      {extensionPopover && (
+        <div
+          ref={extensionPopoverRef}
+          role="dialog"
+          aria-label="Blocking needs the extension"
+          className="fixed z-50 w-[min(320px,calc(100vw-32px))] rounded-lg border border-border bg-popover p-4 text-popover-foreground shadow-lg"
+          style={{ left: extensionPopover.left, top: extensionPopover.top }}
+          onClick={(event) => event.stopPropagation()}
+        >
+          <div className="flex items-start justify-between gap-4">
+            <h2 className="text-[15px] font-semibold leading-5">
+              Blocking needs the extension
+            </h2>
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={closeExtensionPopover}
+              className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-[var(--pill-hover)] hover:text-foreground"
+            >
+              <X size={16} aria-hidden="true" />
+            </button>
+          </div>
+          <p className="mt-2 text-[14px] font-normal leading-5 text-muted-foreground">
+            This web demo shows your time only. The Vigil extension is
+            what blocks sites like {extensionPopover.domain}.
+          </p>
+          <button
+            type="button"
+            disabled
+            title="Extension link coming soon"
+            className="mt-4 h-9 w-full cursor-not-allowed rounded-md bg-[var(--donate)] text-[14px] font-medium leading-5 text-white opacity-50"
+          >
+            Get the extension
+          </button>
+        </div>
+      )}
       {toast && (
         <div
           key={toast.id}
@@ -354,7 +435,7 @@ function StatusPill({
 }: {
   domain: string;
   blocked: boolean;
-  onToggle: () => void;
+  onToggle: (anchor: HTMLElement) => void;
 }) {
   return (
     <button
@@ -364,7 +445,7 @@ function StatusPill({
       title={blocked ? "Click to allow" : "Click to block"}
       onClick={(event) => {
         event.stopPropagation();
-        onToggle();
+        onToggle(event.currentTarget);
       }}
       className="flex h-[22px] w-fit cursor-pointer items-center gap-1 rounded-md border border-border bg-transparent px-2 py-0 text-[12px] font-medium leading-4 text-foreground transition-colors hover:bg-[var(--pill-hover)]"
     >

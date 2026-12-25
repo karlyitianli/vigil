@@ -115,6 +115,25 @@ export function hasLivePass(host, passes, now) {
   );
 }
 
+/** The live pass covering a URL's host, or null. Used by the worker
+    to decide whether to inject the pass pill after navigation. */
+export function livePassForUrl(url, passes, now) {
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+  const host = normalizeDomain(parsed.hostname);
+  if (!isValidDomain(host) || isOwnDomain(host)) return null;
+  return (
+    Object.values(parsePassMap(passes)).find(
+      (pass) => covers(pass.domain, host) && Date.parse(pass.expiry) > now,
+    ) ?? null
+  );
+}
+
 /**
  * Decide a navigation: returns the matched host to show on the block
  * page, or null to let the navigation through. Only http(s) URLs are

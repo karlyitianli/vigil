@@ -6,6 +6,11 @@ declare module "*/public/block-match.js" {
     value: unknown,
   ): Record<string, { domain: string; task: string; start: string; expiry: string }>;
   export function hasLivePass(host: string, passes: unknown, now: number): boolean;
+  export function livePassForUrl(
+    url: string,
+    passes: unknown,
+    now: number,
+  ): { domain: string; task: string; start: string; expiry: string } | null;
   export function blockedHostForUrl(
     url: string,
     blocked: unknown,
