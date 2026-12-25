@@ -516,6 +516,7 @@ function DomainCell({ row }: { row: DomainRollup & { rank: number } }) {
                       rel="noreferrer"
                       tabIndex={-1}
                       aria-hidden="true"
+                      onClick={(e) => e.currentTarget.blur()}
                       className="group/path flex h-[38px] items-center gap-2.5 rounded-md px-2.5 transition-colors hover:bg-muted"
                     >
                       <span className="w-2.5 text-[14px] leading-5 text-muted-foreground">
