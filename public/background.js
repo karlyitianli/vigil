@@ -31,15 +31,17 @@
 // prompts): this worker watches tab URL changes with the tabs
 // permission Vigil already has, matches them with block-match.js, and
 // sends blocked navigations to the block page. A live pass lets the
-// navigation through; expiry is checked at navigation time, so no
-// alarm is needed. Open tabs are left alone; the next navigation
-// redirects. Trade-off: tabs.onUpdated fires as the navigation
-// commits, so the blocked page can flash briefly first.
+// navigation through. Pass expiry redirects the pill's own tab back
+// to the normal block page (Karl, Dec 24, 2026); tabs without a
+// pill, including denied host access, block on the next navigation.
+// Trade-off: tabs.onUpdated fires as the navigation commits, so the
+// blocked page can flash briefly first.
 
 import {
   BLOCKED_KEY,
   PASS_KEY,
   blockedHostForUrl,
+  hasLivePass,
   livePassForUrl,
   parseBlockedValue,
   parsePassMap,
@@ -427,28 +429,84 @@ async function injectPassPill(tabId, url) {
   }
 }
 
+// Pass pill End and expiry. Both land on the normal block page,
+// same copy as any blocked navigation (Karl, Dec 24, 2026). Storage is checked
+// first so a stale pill cannot kill a pass renewed in another tab,
+// and expiry only redirects a host that is still blocked. The
+// expired record is left in place so other tabs holding the same
+// pass still get their own expiry redirect; navigation checks
+// ignore expired passes. Each message redirects only its sender
+// tab, background tabs included.
 chrome.runtime.onMessage.addListener((message, sender) => {
-  if (message?.type !== "vigil-pass-end") return;
+  if (
+    message?.type !== "vigil-pass-end" &&
+    message?.type !== "vigil-pass-expired"
+  )
+    return;
   const tabId = sender?.tab?.id;
-  const domain =
+  const host =
     typeof message.host === "string" && message.host
-      ? message.host
-      : message.domain;
+      ? message.host.toLowerCase()
+      : typeof message.domain === "string"
+        ? message.domain.toLowerCase()
+        : "";
+  const domain =
+    typeof message.domain === "string" ? message.domain.toLowerCase() : host;
+  if (tabId === undefined || !host || !domain) return;
+  // The sender tab must still be on the host the pill claims; a tab
+  // that already navigated away earns no redirect.
+  if (sender?.tab?.url) {
+    try {
+      if (new URL(sender.tab.url).hostname.toLowerCase() !== host) return;
+    } catch {
+      return;
+    }
+  }
   void (async () => {
     try {
-      const store = await chrome.storage.local.get(PASS_KEY);
+      const store = await chrome.storage.local.get([BLOCKED_KEY, PASS_KEY]);
       const passes = parsePassMap(store[PASS_KEY]);
-      if (typeof message.domain === "string") delete passes[message.domain];
-      await chrome.storage.local.set({ [PASS_KEY]: passes });
-      if (tabId !== undefined && typeof domain === "string" && domain) {
-        await chrome.tabs.update(tabId, {
-          url: chrome.runtime.getURL(
-            `index.html#blocked?domain=${encodeURIComponent(domain)}`,
+      const now = Date.now();
+      const messageExpiry = Date.parse(message.expiry);
+      const covers = (entry) => host === entry || host.endsWith(`.${entry}`);
+      const liveCovering = Object.values(passes).filter(
+        (pass) => covers(pass.domain) && Date.parse(pass.expiry) > now,
+      );
+      const renewed = liveCovering.some(
+        (pass) =>
+          !(
+            pass.domain === domain &&
+            (Number.isNaN(messageExpiry) ||
+              Date.parse(pass.expiry) === messageExpiry)
           ),
-        });
+      );
+      if (renewed) return;
+      if (message.type === "vigil-pass-expired") {
+        // Same pass still live means an early or stale message.
+        if (hasLivePass(host, store[PASS_KEY], now)) return;
+        const stillBlocked = parseBlockedValue(store[BLOCKED_KEY]).some(
+          covers,
+        );
+        if (!stillBlocked) return;
+      } else {
+        const stored = passes[domain];
+        if (
+          stored &&
+          (Number.isNaN(messageExpiry) ||
+            Date.parse(stored.expiry) === messageExpiry ||
+            Date.parse(stored.expiry) <= now)
+        ) {
+          delete passes[domain];
+          await chrome.storage.local.set({ [PASS_KEY]: passes });
+        }
       }
+      await chrome.tabs.update(tabId, {
+        url: chrome.runtime.getURL(
+          `index.html#blocked?domain=${encodeURIComponent(host)}`,
+        ),
+      });
     } catch {
-      // Tab already gone; the cleared pass still ends the visit.
+      // Tab already gone; the next navigation still blocks.
     }
   })();
 });

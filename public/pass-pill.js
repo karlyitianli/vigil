@@ -3,9 +3,12 @@
 // intent Continue for that domain only). Shadow DOM keeps the pill
 // styles isolated from the host page. Reads the live pass from
 // chrome.storage.local, counts down mm:ss, End clears the pass via
-// the worker and returns the tab to the block page. At expiry the
-// pill removes itself and leaves the tab open; the next navigation
-// blocks, per the leave-open-tabs decision.
+// the worker and returns the tab to the block page. At expiry, with
+// no 30 second warning (Karl, Dec 24, 2026, the intent button copy
+// sets the expectation), the pill tells the worker, which checks
+// storage for a renewed pass before redirecting this tab to the
+// normal block page. Denied host access means no pill and no
+// expiry redirect; the next navigation blocks instead.
 (() => {
   const PASS_KEY = "vigil.pass.v1";
   const HOST_ID = "vigil-pass-pill-host";
@@ -67,7 +70,7 @@
     } catch {
       return;
     }
-    const pass = livePassForHost(store[PASS_KEY], host, Date.now());
+    let pass = livePassForHost(store[PASS_KEY], host, Date.now());
     if (!pass || document.getElementById(HOST_ID)) return;
 
     const hostEl = document.createElement("div");
@@ -96,7 +99,8 @@
         <span class="time"></span>
         <button type="button">End</button>
       </div>`;
-    shadow.querySelector(".label").textContent = pass.task;
+    const labelEl = shadow.querySelector(".label");
+    labelEl.textContent = pass.task;
     const timeEl = shadow.querySelector(".time");
     const endButton = shadow.querySelector("button");
 
@@ -112,10 +116,30 @@
       hostEl.remove();
     };
 
+    let finished = false;
+    const sendToWorker = (type) => {
+      try {
+        chrome.runtime.sendMessage({
+          type,
+          domain: pass.domain,
+          host,
+          expiry: new Date(pass.expiry).toISOString(),
+        });
+      } catch {
+        // Worker unavailable; the next navigation still blocks.
+      }
+    };
+
     const tick = () => {
       const left = pass.expiry - Date.now();
       if (left <= 0) {
-        cleanup();
+        if (!finished) {
+          finished = true;
+          cleanup();
+          // Worker re-checks storage first, so a pass renewed in
+          // another tab is not killed by this stale pill.
+          sendToWorker("vigil-pass-expired");
+        }
         return;
       }
       timeEl.textContent = `${formatLeft(left)} left`;
@@ -128,22 +152,33 @@
         host,
         Date.now(),
       );
-      if (!next || next.domain !== pass.domain || next.expiry !== pass.expiry) {
+      if (!next) {
+        // Pass cleared elsewhere. If this pill's own expiry has
+        // already passed, another tab may have ended the shared
+        // record first; this tab still earns its expiry redirect.
+        if (Date.now() >= pass.expiry && !finished) {
+          finished = true;
+          cleanup();
+          sendToWorker("vigil-pass-expired");
+          return;
+        }
         cleanup();
+        return;
+      }
+      if (next.domain !== pass.domain || next.expiry !== pass.expiry) {
+        // Renewed pass: adopt it instead of dying, so this tab
+        // counts down the new pass.
+        pass = next;
+        labelEl.textContent = pass.task;
+        tick();
       }
     }
 
     endButton.addEventListener("click", () => {
+      if (finished) return;
+      finished = true;
       cleanup();
-      try {
-        chrome.runtime.sendMessage({
-          type: "vigil-pass-end",
-          domain: pass.domain,
-          host,
-        });
-      } catch {
-        // Worker unavailable; expiry still ends the pass.
-      }
+      sendToWorker("vigil-pass-end");
     });
 
     document.documentElement.appendChild(hostEl);

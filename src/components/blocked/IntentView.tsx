@@ -16,10 +16,11 @@ const DURATIONS = [5, 10, 15, 30, 45, 60] as const;
 
 /**
  * Choose intent, simple block flow step 3 (Figma v2 frames 05 and
- * 05b toast, Karl comments Dec 23, 2026). Reached from the block
- * page Continue anyway at #intent?domain=mail.google.com. Continue
- * adds the task to today's Notes with an inline time range, stores
- * a pass record for the later pass pill and expiry step, shows the
+ * 05b toast, Karl comments Dec 23, 2026; variant C header and
+ * button copy Karl Dec 24, 2026). Reached from the block page
+ * Continue anyway at #intent?domain=mail.google.com. Continue adds
+ * the task to today's Notes with an inline time range, stores a
+ * pass record for the pass pill and expiry redirect, shows the
  * toast with Undo, then redirects to the site.
  */
 export default function IntentView({
@@ -90,13 +91,16 @@ export default function IntentView({
         </span>
       </button>
 
-      <h1 className="mt-10 text-center text-[32px] font-semibold leading-10 text-ink-strong">
-        Choose intent
+      <h1
+        title={`Choose an intent for ${domain}`}
+        className="mt-10 line-clamp-2 max-w-[600px] text-center text-[32px] font-semibold leading-10 text-ink-strong [overflow-wrap:anywhere]"
+      >
+        Choose an intent for {domain}
       </h1>
       <p className="mt-3 max-w-[600px] text-center text-[15px] leading-6 text-ink-muted">
         To continue, type out a task and select a duration.
         <br />
-        The task will be added to today's notes.
+        The task will be added to your Notes for today.
       </p>
 
       <form
@@ -157,7 +161,9 @@ export default function IntentView({
           disabled={!canContinue}
           className="mt-8 h-11 w-full rounded-md bg-[var(--donate)] text-[15px] font-medium leading-5 text-white transition-colors hover:bg-[var(--donate-hover)] disabled:cursor-not-allowed disabled:opacity-40"
         >
-          Continue
+          {duration === null
+            ? "Continue"
+            : `Continue for ${duration} minutes`}
         </button>
         <button
           type="button"

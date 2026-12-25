@@ -29,6 +29,7 @@ import {
   toggleBlockedDomain,
 } from "@/lib/blocked";
 import { inExtension } from "@/lib/extension";
+import { pageWindow } from "@/lib/pagination";
 
 const ROWS_PER_PAGE_OPTIONS = [10, 25, 50];
 
@@ -165,6 +166,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
   };
 
   const pageCount = Math.max(1, Math.ceil(rollups.length / rowsPerPage));
+  const currentPage = Math.min(page, pageCount);
 
   useEffect(() => {
     setPage(1);
@@ -200,7 +202,7 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
     return rows;
   }, [rollups, sort, blocked]);
 
-  const start = (page - 1) * rowsPerPage;
+  const start = (currentPage - 1) * rowsPerPage;
   const visible = sorted.slice(start, start + rowsPerPage);
   if (rollups.length === 0) {
     return (
@@ -302,8 +304,8 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
         </TableBody>
       </Table>
 
-      <div className="flex h-[52px] shrink-0 items-center justify-between border-t border-border bg-[var(--surface-band)] px-4">
-        <label className="hidden items-center gap-2 text-[12px] md:flex font-normal leading-4 text-muted-foreground">
+      <div className="flex h-[52px] min-w-0 shrink-0 items-center justify-between gap-4 whitespace-nowrap border-t border-border bg-[var(--surface-band)] px-4">
+        <label className="hidden shrink-0 items-center gap-2 whitespace-nowrap text-[12px] font-normal leading-4 text-muted-foreground md:flex">
           Rows per page
           <span className="relative block h-7 w-[54px]">
             <select
@@ -321,47 +323,63 @@ export default function TopSites({ rollups }: { rollups: DomainRollup[] }) {
           </span>
         </label>
 
-        <div className="flex items-center gap-4">
-          <span className="text-[12px] font-normal leading-4 text-muted-foreground">
+        <div className="ml-auto flex shrink-0 items-center gap-3 whitespace-nowrap md:gap-4">
+          <span className="whitespace-nowrap text-[12px] font-normal leading-4 tabular-nums text-muted-foreground">
             {start + 1}-{Math.min(start + rowsPerPage, rollups.length)} of {rollups.length}
           </span>
-          <div className="flex items-center gap-1.5">
+          <nav aria-label="Top sites pages" className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
             <Button
               variant="ghost"
               size="icon"
               aria-label="Previous page"
-              disabled={page === 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={currentPage === 1}
+              onClick={() => setPage(Math.max(1, currentPage - 1))}
               className="h-7 w-7 rounded-md p-0 text-foreground hover:bg-foreground/10 dark:hover:bg-foreground/10"
             >
               <ChevronLeft />
             </Button>
-            {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
-              <button
-                key={n}
-                type="button"
-                onClick={() => setPage(n)}
-                aria-current={n === page ? "page" : undefined}
-                className={
-                  n === page
-                    ? "flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-foreground text-[12px] font-medium leading-4"
-                    : "flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[12px] font-medium leading-4 text-foreground transition-colors hover:bg-foreground/10"
-                }
-              >
-                {n}
-              </button>
-            ))}
+            <span className="whitespace-nowrap px-1 text-[12px] font-medium leading-4 tabular-nums text-foreground md:hidden">
+              Page {currentPage} of {pageCount}
+            </span>
+            <span className="hidden items-center gap-1.5 md:flex">
+              {pageWindow(currentPage, pageCount).map((item, index) =>
+                item === "ellipsis" ? (
+                  <span
+                    key={`ellipsis-${index}`}
+                    aria-hidden="true"
+                    className="flex h-7 w-7 items-center justify-center text-[12px] font-medium leading-4 text-muted-foreground"
+                  >
+                    …
+                  </span>
+                ) : (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => setPage(item)}
+                    aria-label={`Go to page ${item}`}
+                    aria-current={item === currentPage ? "page" : undefined}
+                    className={
+                      item === currentPage
+                        ? "flex h-7 min-w-7 items-center justify-center rounded-md bg-primary px-1 text-[12px] font-medium leading-4 tabular-nums text-primary-foreground"
+                        : "flex h-7 min-w-7 cursor-pointer items-center justify-center rounded-md px-1 text-[12px] font-medium leading-4 tabular-nums text-foreground transition-colors hover:bg-foreground/10"
+                    }
+                  >
+                    {item}
+                  </button>
+                ),
+              )}
+            </span>
             <Button
               variant="ghost"
               size="icon"
               aria-label="Next page"
-              disabled={page === pageCount}
-              onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+              disabled={currentPage === pageCount}
+              onClick={() => setPage(Math.min(pageCount, currentPage + 1))}
               className="h-7 w-7 rounded-md p-0 text-foreground hover:bg-foreground/10 dark:hover:bg-foreground/10"
             >
               <ChevronRight />
             </Button>
-          </div>
+          </nav>
         </div>
       </div>
       {extensionPopover && (

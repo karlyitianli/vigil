@@ -299,10 +299,14 @@ function destinationFromHash(): Destination {
   return hash === "notes" || hash === "about" ? hash : "time";
 }
 
-function flowRouteFromHash(): { kind: "blocked" | "intent"; domain: string } | null {
+function flowRouteFromHash(): {
+  kind: "blocked" | "intent";
+  domain: string;
+} | null {
   const hash = window.location.hash.replace(/^#\/?/, "");
   const [path, query] = hash.split("?");
   if (path !== "blocked" && path !== "intent") return null;
-  const domain = new URLSearchParams(query ?? "").get("domain") ?? "";
+  const params = new URLSearchParams(query ?? "");
+  const domain = params.get("domain") ?? "";
   return { kind: path, domain };
 }

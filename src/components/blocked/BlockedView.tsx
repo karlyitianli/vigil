@@ -43,10 +43,10 @@ export default function BlockedView({
         </span>
       </button>
 
-      <h1 className="mt-10 text-center text-[32px] font-semibold leading-10 text-ink-strong">
+      <h1 className="mt-10 max-w-[600px] text-center text-[32px] font-semibold leading-10 text-ink-strong [overflow-wrap:anywhere]">
         {domain} is under watch
       </h1>
-      <p className="mt-3 text-center text-[15px] leading-6 text-ink-muted">
+      <p className="mt-3 max-w-[600px] text-center text-[15px] leading-6 text-ink-muted">
         {attempts} {attempts === 1 ? "attempt" : "attempts"} today. This site
         is blocked by Vigil.
       </p>
