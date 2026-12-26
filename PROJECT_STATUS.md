@@ -1090,3 +1090,11 @@ Earlier recommendation in chat: Focus together for a broad MVP where Karl hosts,
 - The marker column now renders nothing for text blocks, so a plain text line reads like a paragraph with no marker, matching how bullets and checkboxes keep their own markers.
 - The textarea aria-label gains an explicit text branch announcing "Note"; task, bullet, and numbered labels unchanged.
 - Verified locally: build passes, build:extension passes, 105 tests pass, lint 0 errors (14 pre-existing warnings).
+
+## Notes polish: flush bullets, no placeholder, respawn fix (Dec 25, 2026, pushed)
+
+- Karl's Dec 25 follow-ups on the notes editing batch: bullets always sat one indent step right even at level 0, the "Write something" placeholder read as clutter, and backspacing an empty line made a checkbox appear.
+- Bullet base indent removed: visualIndent now returns indent levels only, so bullets, tasks, and numbered items all start flush at level 0 and nesting shifts every kind the same. The old 28px bullet base came from the design frame where bullets sat under a parent task.
+- Placeholder removed: empty non-task blocks no longer render the "Write something" hint; the row shows just the caret.
+- Empty-list respawn keeps the removed block's kind and indent instead of defaulting to a task, so backspacing the last empty line can no longer turn it into a checkbox.
+- Verified locally: build passes, build:extension passes, 105 tests pass, lint 0 errors (14 pre-existing warnings).

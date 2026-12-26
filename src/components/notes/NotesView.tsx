@@ -438,9 +438,13 @@ export default function NotesView({
 
   const removeBlock = (id: string) => {
     const index = blocks.findIndex((b) => b.id === id);
+    const removed = blocks[index];
     const next = blocks.filter((b) => b.id !== id);
-    if (next.length === 0) {
-      const fresh = emptyBlock("task");
+    if (removed && next.length === 0) {
+      // The list stays editable, but the respawn keeps the removed
+      // block's own kind and indent: backspacing the last empty line
+      // must not turn it into a default checkbox.
+      const fresh = { ...emptyBlock(removed.kind), indent: clampIndent(removed.indent) };
       focusIdRef.current = fresh.id;
       update([fresh]);
       return;
@@ -986,10 +990,10 @@ function blocksForDay(day: DateKey): NoteBlock[] {
   return [emptyBlock("task")];
 }
 
-/** Left padding in px: indent levels, plus the bullet base indent the
-    frame shows under its parent task. */
+/** Left padding in px: indent levels only. Bullets, tasks, and numbered
+    items all start flush at level 0; nesting shifts every kind the same. */
 function visualIndent(block: NoteBlock): number {
-  return clampIndent(block.indent) * 28 + (block.kind === "bullet" ? 28 : 0);
+  return clampIndent(block.indent) * 28;
 }
 
 /** Inline time that schedules the task, colored in the editor and
@@ -1270,11 +1274,7 @@ function BlockRow({
               block.done ? "text-ink-faint line-through" : "text-ink-task"
             } ${isUrl ? "underline decoration-ink-faint underline-offset-2" : ""}`}
           >
-            {block.text ? (
-              coloredInlineText(block.text, inline, !!block.done)
-            ) : block.kind === "task" ? null : (
-              <span className="text-ink-fainter">Write something</span>
-            )}
+            {block.text ? coloredInlineText(block.text, inline, !!block.done) : null}
             {"\u200b"}
           </div>
           <textarea
