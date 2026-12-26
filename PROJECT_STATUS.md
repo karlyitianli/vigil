@@ -1083,3 +1083,10 @@ Earlier recommendation in chat: Focus together for a broad MVP where Karl hosts,
 - Cmd or Ctrl plus ] or [ still indents and outdents. Left and right arrows are out of the chord: with Cmd or Ctrl held they now move the caret natively to the start or end of the text. Shift combos still extend selection natively.
 - ShortcutsModal updated: numbered-list row added, indent and outdent rows show only the bracket chords, and the Backspace row describes the empty-item-to-text conversion. Drag-handle aria-label updated to match.
 - Verified locally: build passes, build:extension passes, 105 tests pass (numbered cases added to the exact-match shortcut test), lint 0 errors and 14 pre-existing warnings.
+
+## Text block marker and aria-label fix (Dec 25, 2026, pushed)
+
+- Found while screenshotting the live demo for the notes editing batch (cc267a7): a plain text block rendered a numbered "1." marker and its textarea announced as "Numbered item" to screen readers. Latent until now because text blocks were reachable only through stored data; the new backspace-to-text conversion makes them a normal state.
+- The marker column now renders nothing for text blocks, so a plain text line reads like a paragraph with no marker, matching how bullets and checkboxes keep their own markers.
+- The textarea aria-label gains an explicit text branch announcing "Note"; task, bullet, and numbered labels unchanged.
+- Verified locally: build passes, build:extension passes, 105 tests pass, lint 0 errors (14 pre-existing warnings).

@@ -1245,7 +1245,7 @@ function BlockRow({
         <span aria-hidden="true" className="mt-[1px] w-6 shrink-0 text-center text-[16px] leading-[21px] text-ink-faint">
           •
         </span>
-      ) : (
+      ) : block.kind === "text" ? null : (
         <span aria-hidden="true" className="mt-[1px] w-6 shrink-0 pl-1 text-[16px] leading-[21px] text-ink-faint">
           {marker ?? 1}.
         </span>
@@ -1280,7 +1280,7 @@ function BlockRow({
           <textarea
             value={block.text}
             rows={1}
-            aria-label={`${block.kind === "task" ? "Task" : block.kind === "bullet" ? "Bullet" : "Numbered item"} ${index + 1}${block.text ? `: ${block.text}` : ""}`}
+            aria-label={`${block.kind === "task" ? "Task" : block.kind === "bullet" ? "Bullet" : block.kind === "numbered" ? "Numbered item" : "Note"} ${index + 1}${block.text ? `: ${block.text}` : ""}`}
             onChange={(e) => onPatch({ text: e.target.value })}
             onKeyDown={onKeyDown}
             onScroll={(e) => {
