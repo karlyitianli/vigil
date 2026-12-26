@@ -1156,7 +1156,8 @@ function BlockRow({
       onEnter();
     } else if (e.key === " " && e.currentTarget.selectionStart === block.text.length) {
       // Markdown shortcuts: "[]" then space makes a checkbox, "-" then
-      // space makes a bullet. Only the exact shortcut text converts.
+      // space makes a bullet, "1." then space makes a numbered item.
+      // Only the exact shortcut text converts.
       const kind = shortcutKind(block.text);
       if (kind && kind !== block.kind) {
         e.preventDefault();
@@ -1171,25 +1172,30 @@ function BlockRow({
       }
     } else if (e.key === "Backspace" && block.text === "") {
       e.preventDefault();
-      if (indent > 0) onPatch({ indent: indent - 1 });
-      else onRemove();
+      if (indent > 0) {
+        onPatch({ indent: indent - 1 });
+      } else if (block.kind !== "text") {
+        // Notion-style: backspace on an empty checkbox, bullet, or
+        // numbered item turns it into a plain text line to type in
+        // instead of deleting the block.
+        onPatch({ kind: "text", done: undefined });
+      } else {
+        onRemove();
+      }
     } else if (
       (e.metaKey || e.ctrlKey) &&
       !e.altKey &&
       !e.shiftKey &&
-      (e.key === "]" || e.key === "[" || e.key === "ArrowRight" || e.key === "ArrowLeft")
+      (e.key === "]" || e.key === "[")
     ) {
-      // Indent chords: Cmd or Ctrl plus bracket or arrow. This handler
-      // only runs while editing a block, and day stepping ignores
-      // modifier combos, so the arrows cannot change the day here.
+      // Indent chords: Cmd or Ctrl plus bracket. Arrow keys stay native,
+      // so Cmd or Ctrl plus left or right moves the caret to the start
+      // or end of the text instead of indenting. This handler only runs
+      // while editing a block, and day stepping ignores modifier combos.
       // Shift stays native for selection. Tab stays free to move
       // focus, so the editor is never a keyboard trap.
       e.preventDefault();
-      onPatch({
-        indent: clampIndent(
-          indent + (e.key === "]" || e.key === "ArrowRight" ? 1 : -1),
-        ),
-      });
+      onPatch({ indent: clampIndent(indent + (e.key === "]" ? 1 : -1)) });
     }
   };
 
@@ -1202,7 +1208,7 @@ function BlockRow({
       <button
         type="button"
         data-drag-handle
-        aria-label={`Drag to reorder ${block.text || block.kind}. Indent with Command or Control plus right bracket or right arrow, outdent with left bracket or left arrow.`}
+        aria-label={`Drag to reorder ${block.text || block.kind}. Indent with Command or Control plus right bracket, outdent with left bracket.`}
         onPointerDown={onHandlePointerDown}
         onKeyDown={onHandleKeyDown}
         className="absolute top-0 flex h-6 w-6 cursor-grab touch-none items-center justify-center rounded text-ink-fainter opacity-0 transition-opacity hover:text-ink-muted focus:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100 active:cursor-grabbing [@media(hover:none)]:opacity-60"

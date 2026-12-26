@@ -1074,3 +1074,12 @@ Earlier recommendation in chat: Focus together for a broad MVP where Karl hosts,
 - Karl Dec 25, 2026 reviewed About screenshots and flagged text off center, About page only. Cause: outer column max-w-[1024px] centered, inner 680px text blocks left aligned inside it.
 - Fix scoped to src/components/about/AboutView.tsx: both inner text blocks now mx-auto w-full max-w-[680px], copy and GA removal preserved.
 - Verified locally: build passes, build:extension passes, 105 tests pass, lint 0 errors and 14 pre-existing warnings. Playwright probe theme-shots/about-center-probe.mjs measured heading, intro paragraph, and all sections at 380px left and right margins on 1440px desktop dark and light, 20px left and right on 390px mobile, zero horizontal overflow. Screenshots vigil-figma/build-about-centered-dark.png, build-about-centered-light.png, build-about-centered-mobile.png, read back clean. Nothing pushed, publishing file held.
+
+## Notes editing: backspace to text, numbered lists, caret arrows (Dec 25, 2026, pushed)
+
+- Karl Dec 25, 2026: in Notes, backspacing an empty checkbox should turn it into a plain text line to type in, bullets and numbered lists should be easy to make, and Cmd or Ctrl plus left or right arrow should skip to the start or end of the text instead of indenting a checkbox. Pushed.
+- Backspace on an empty checkbox, bullet, or numbered item converts the block to plain text (Notion-style) with its indent kept. An indented empty block still outdents first, and an empty text block keeps the old outdent-then-delete behavior.
+- Numbered lists get a "1." then space shortcut beside "[]" for checkbox and "-" for bullet; only the exact shortcut converts, and Enter on a numbered item continues the numbering.
+- Cmd or Ctrl plus ] or [ still indents and outdents. Left and right arrows are out of the chord: with Cmd or Ctrl held they now move the caret natively to the start or end of the text. Shift combos still extend selection natively.
+- ShortcutsModal updated: numbered-list row added, indent and outdent rows show only the bracket chords, and the Backspace row describes the empty-item-to-text conversion. Drag-handle aria-label updated to match.
+- Verified locally: build passes, build:extension passes, 105 tests pass (numbered cases added to the exact-match shortcut test), lint 0 errors and 14 pre-existing warnings.

@@ -204,11 +204,14 @@ describe("reorderBlocks", () => {
 });
 
 describe("shortcuts and indent", () => {
-  it("detects checkbox and bullet shortcuts only when exact", () => {
+  it("detects checkbox, bullet, and numbered shortcuts only when exact", () => {
     expect(shortcutKind("[]")).toBe("task");
     expect(shortcutKind("-")).toBe("bullet");
+    expect(shortcutKind("1.")).toBe("numbered");
     expect(shortcutKind("[] done")).toBeNull();
     expect(shortcutKind("a -")).toBeNull();
+    expect(shortcutKind("12.")).toBeNull();
+    expect(shortcutKind("a 1.")).toBeNull();
   });
   it("clamps indent to 0 through 3", () => {
     expect(clampIndent(undefined)).toBe(0);

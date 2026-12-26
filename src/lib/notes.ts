@@ -329,6 +329,7 @@ export function reorderBlocks(
 export function shortcutKind(text: string): BlockKind | null {
   if (text === "[]") return "task";
   if (text === "-") return "bullet";
+  if (text === "1.") return "numbered";
   return null;
 }
 
