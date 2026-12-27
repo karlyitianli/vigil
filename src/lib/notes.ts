@@ -56,6 +56,72 @@ export function splitNoteBlock(
   return [first, second];
 }
 
+/** Plain-text form of a block list for the clipboard, readable when
+    pasted into Google Docs and parseable back by parsePastedBlocks:
+    two spaces per indent level, "- " bullets, "- [ ]" and "- [x]"
+    tasks, real numbered markers, plain text lines as-is. Multiline
+    block text keeps its line breaks, continuation lines indented to
+    align under the marker text. URLs and inline times ride along in
+    the text unchanged. */
+export function serializeBlocks(blocks: NoteBlock[]): string {
+  const markers = numberedMarkers(blocks);
+  return blocks
+    .map((block) => {
+      const pad = "  ".repeat(clampIndent(block.indent));
+      const marker =
+        block.kind === "task"
+          ? `- [${block.done ? "x" : " "}] `
+          : block.kind === "bullet"
+            ? "- "
+            : block.kind === "numbered"
+              ? `${markers.get(block.id) ?? 1}. `
+              : "";
+      const [first, ...rest] = block.text.split("\n");
+      const continuation = rest.map((line) => `${pad}${" ".repeat(marker.length)}${line}`);
+      return [`${pad}${marker}${first}`, ...continuation].join("\n");
+    })
+    .join("\n");
+}
+
+/** Parse pasted plain text into blocks. Bullets ("-", "*", "•"),
+    tasks ("- [ ]", "- [x]", "[ ]", "☐", "☑"), and numbered items
+    ("1.", "1)") keep their kind; other lines become text blocks.
+    Leading tabs or pairs of spaces set indent, clamped to the max.
+    Blank lines are skipped, they are spacing in the source, not
+    blocks. Lines indented under a marker with no marker of their
+    own continue the previous block's text, matching the shape
+    serializeBlocks writes. */
+export function parsePastedBlocks(text: string): NoteBlock[] {
+  const blocks: NoteBlock[] = [];
+  for (const rawLine of text.replace(/\r\n?/g, "\n").split("\n")) {
+    if (!rawLine.trim()) continue;
+    const leading = rawLine.match(/^[\t ]*/)?.[0] ?? "";
+    const tabs = (leading.match(/\t/g) ?? []).length;
+    const spaces = leading.replace(/\t/g, "").length;
+    const indent = clampIndent(tabs + Math.floor(spaces / 2));
+    const line = rawLine.slice(leading.length);
+    const task = line.match(/^(?:[-*•]\s*)?\[( |x|X)\]\s?(.*)$/) ??
+      line.match(/^([☐☑])\s?(.*)$/);
+    const bullet = line.match(/^[-*•]\s+(.*)$/) ?? line.match(/^[-*•]$/);
+    const numbered = line.match(/^\d+[.)]\s+(.*)$/) ?? line.match(/^\d+[.)]$/);
+    if (task) {
+      const checked = task[1] === "x" || task[1] === "X" || task[1] === "☑";
+      blocks.push({ ...emptyBlock("task"), text: task[2] ?? "", done: checked, indent });
+    } else if (bullet) {
+      blocks.push({ ...emptyBlock("bullet"), text: bullet[1] ?? "", indent });
+    } else if (numbered) {
+      blocks.push({ ...emptyBlock("numbered"), text: numbered[1] ?? "", indent });
+    } else if (indent > 0 && blocks.length > 0 && indent > clampIndent(blocks[blocks.length - 1].indent)) {
+      // Continuation of the previous block, not a new text block.
+      const prev = blocks[blocks.length - 1];
+      prev.text = prev.text ? `${prev.text}\n${line}` : line;
+    } else {
+      blocks.push({ ...emptyBlock("text"), text: line, indent });
+    }
+  }
+  return blocks;
+}
+
 interface LegacyNoteBlock extends NoteBlock {
   /** Removed separate time field, read only for migration. */
   time?: string;

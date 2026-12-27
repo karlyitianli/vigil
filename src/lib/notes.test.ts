@@ -10,11 +10,13 @@ import {
   migrateLegacyBlock,
   minutesFromGridOffset,
   numberedMarkers,
+  parsePastedBlocks,
   parseTimeRange,
   rangePatch,
   reorderBlocks,
   resizeRange,
   reschedulePatch,
+  serializeBlocks,
   shortcutKind,
   splitNoteBlock,
   snapDropStart,
@@ -389,5 +391,68 @@ describe("splitNoteBlock", () => {
     );
     const blocks = [first, second, { id: "n3", kind: "numbered" as const, text: "three", indent: 0 }];
     expect([...numberedMarkers(blocks).values()]).toEqual([1, 2, 3]);
+  });
+});
+
+describe("serializeBlocks and parsePastedBlocks", () => {
+  const sample: NoteBlock[] = [
+    { id: "a", kind: "bullet", text: "Plan", indent: 0 },
+    { id: "b", kind: "bullet", text: "Flights https://example.com", indent: 1 },
+    { id: "c", kind: "task", text: "Write report 9a - 10a", done: false, indent: 1 },
+    { id: "d", kind: "task", text: "Book hotel", done: true, indent: 1 },
+    { id: "e", kind: "numbered", text: "First", indent: 0 },
+    { id: "f", kind: "numbered", text: "Second\nwith detail", indent: 0 },
+    { id: "g", kind: "text", text: "Plain line", indent: 0 },
+  ];
+
+  it("serializes hierarchy, task state, numbering, URLs, and times", () => {
+    expect(serializeBlocks(sample)).toBe(
+      [
+        "- Plan",
+        "  - Flights https://example.com",
+        "  - [ ] Write report 9a - 10a",
+        "  - [x] Book hotel",
+        "1. First",
+        "2. Second",
+        "   with detail",
+        "Plain line",
+      ].join("\n"),
+    );
+  });
+
+  it("round trips kinds, indent, done, and multiline text", () => {
+    const parsed = parsePastedBlocks(serializeBlocks(sample));
+    expect(parsed.map(({ kind, text, done, indent }) => ({ kind, text, done, indent }))).toEqual([
+      { kind: "bullet", text: "Plan", done: undefined, indent: 0 },
+      { kind: "bullet", text: "Flights https://example.com", done: undefined, indent: 1 },
+      { kind: "task", text: "Write report 9a - 10a", done: false, indent: 1 },
+      { kind: "task", text: "Book hotel", done: true, indent: 1 },
+      { kind: "numbered", text: "First", done: undefined, indent: 0 },
+      { kind: "numbered", text: "Second\nwith detail", done: undefined, indent: 0 },
+      { kind: "text", text: "Plain line", done: undefined, indent: 0 },
+    ]);
+  });
+
+  it("parses Docs-style tabs, bullet glyphs, checkboxes, and blank lines", () => {
+    const parsed = parsePastedBlocks(
+      "• Top\n\t• Nested\n\t☐ Open task\n\t☑ Done task\n\n1) One\n2) Two\nJust text",
+    );
+    expect(parsed.map((b) => [b.kind, b.text, b.indent])).toEqual([
+      ["bullet", "Top", 0],
+      ["bullet", "Nested", 1],
+      ["task", "Open task", 1],
+      ["task", "Done task", 1],
+      ["numbered", "One", 0],
+      ["numbered", "Two", 0],
+      ["text", "Just text", 0],
+    ]);
+    expect(parsed[3].done).toBe(true);
+  });
+
+  it("clamps deep indent and keeps empty marker lines", () => {
+    const parsed = parsePastedBlocks("        - Deep\n-");
+    expect(parsed[0].indent).toBe(3);
+    expect(parsed[1]).toMatchObject({ kind: "bullet", text: "" });
+    expect(parsePastedBlocks("  \n\n")).toEqual([]);
   });
 });

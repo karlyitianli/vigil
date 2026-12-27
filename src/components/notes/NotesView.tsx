@@ -27,10 +27,12 @@ import {
   minutesFromGridOffset,
   NOTES_STORAGE_KEY,
   numberedMarkers,
+  parsePastedBlocks,
   rangePatch,
   reorderBlocks,
   reschedulePatch,
   saveBlocks,
+  serializeBlocks,
   shortcutKind,
   splitNoteBlock,
   SPLIT_STORAGE_KEY,
@@ -92,6 +94,11 @@ export default function NotesView({
   const [day, setDay] = useState<DateKey>(todayKey);
   const [blocks, setBlocks] = useState<NoteBlock[]>(() => blocksForDay(todayKey));
   const [drag, setDrag] = useState<DragState | null>(null);
+  // Cmd or Ctrl plus A selects every block at once. Each block is its
+  // own textarea, so native select-all stops at the block boundary;
+  // this flag is the cross-block selection, painted on every backdrop
+  // and honored by copy, cut, paste, delete, and typing.
+  const [allSelected, setAllSelected] = useState(false);
   const [split, setSplit] = useState<number>(() => initialSplit());
   const [isDesktop, setIsDesktop] = useState(
     () => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches,
@@ -142,6 +149,7 @@ export default function NotesView({
 
   const goToDay = (next: DateKey) => {
     setDrag(null);
+    setAllSelected(false);
     setDay(next);
     setBlocks(blocksForDay(next));
   };
@@ -477,6 +485,136 @@ export default function NotesView({
     const focus = next[Math.max(0, index - 1)];
     focusIdRef.current = { id: focus.id };
     update(next);
+  };
+
+  /** Replace the whole day, the landing state for cut, delete, typing,
+      and paste over an all-block selection. Focus lands on the last
+      block at the given caret. */
+  const replaceAll = (next: NoteBlock[], caret?: number) => {
+    const blocks = next.length > 0 ? next : [emptyBlock("task")];
+    const last = blocks[blocks.length - 1];
+    focusIdRef.current = { id: last.id, caret: caret ?? last.text.length };
+    setAllSelected(false);
+    update(blocks);
+  };
+
+  const clearAllToBlank = () => replaceAll([emptyBlock("task")], 0);
+
+  /** Multiline paste into one block: text before the caret stays,
+      parsed blocks land after it, text after the selection rides on
+      the last parsed block. An empty target block is replaced. */
+  const pasteIntoBlock = (
+    id: string,
+    selectionStart: number,
+    selectionEnd: number,
+    parsed: NoteBlock[],
+  ) => {
+    const index = blocks.findIndex((b) => b.id === id);
+    if (index < 0 || parsed.length === 0) return;
+    const block = blocks[index];
+    const before = block.text.slice(0, selectionStart);
+    const after = block.text.slice(selectionEnd);
+    const last = parsed[parsed.length - 1];
+    const withAfter = [...parsed.slice(0, -1), { ...last, text: last.text + after }];
+    focusIdRef.current = { id: last.id, caret: last.text.length };
+    if (!before) {
+      update([...blocks.slice(0, index), ...withAfter, ...blocks.slice(index + 1)]);
+    } else {
+      update([
+        ...blocks.slice(0, index),
+        { ...block, text: before },
+        ...withAfter,
+        ...blocks.slice(index + 1),
+      ]);
+    }
+  };
+
+  const focusedBlockId = (target: EventTarget | null): string | null =>
+    (target as HTMLElement | null)?.closest?.("[data-block-id]")?.getAttribute("data-block-id") ??
+    null;
+
+  // Capture phase on the list, so an all-block selection wins over the
+  // per-block textarea handlers (Enter split, Backspace conversion).
+  const listKeyDownCapture = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const mod = e.metaKey || e.ctrlKey;
+    if (mod && !e.altKey && e.key.toLowerCase() === "a") {
+      e.preventDefault();
+      setAllSelected(true);
+      setAnnouncement(`All ${blocks.length} notes selected.`);
+      return;
+    }
+    if (!allSelected) return;
+    // Modifier-only keydowns arrive before the chord letter, pressing
+    // Cmd on the way to Cmd+C must not collapse the selection.
+    if (["Control", "Meta", "Alt", "Shift"].includes(e.key)) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      setAllSelected(false);
+      setAnnouncement("Selection cleared.");
+    } else if (e.key === "Backspace" || e.key === "Delete") {
+      e.preventDefault();
+      clearAllToBlank();
+      setAnnouncement("All notes deleted.");
+    } else if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      clearAllToBlank();
+    } else if (
+      e.key.length === 1 &&
+      !mod &&
+      !e.altKey &&
+      !e.nativeEvent.isComposing &&
+      e.nativeEvent.keyCode !== 229
+    ) {
+      e.preventDefault();
+      const kind = blocks.find((b) => b.id === focusedBlockId(e.target))?.kind ?? "task";
+      replaceAll([{ ...emptyBlock(kind), text: e.key }], 1);
+    } else if (
+      ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End", "Tab"].includes(e.key) ||
+      mod
+    ) {
+      // Navigation and other chords collapse the selection and keep
+      // their native or per-block meaning. Copy, cut, and paste are
+      // clipboard events below, not keydowns.
+      if (!(mod && ["c", "x", "v"].includes(e.key.toLowerCase()))) setAllSelected(false);
+    }
+  };
+
+  const listCopyCapture = (e: React.ClipboardEvent<HTMLDivElement>) => {
+    if (!allSelected) return;
+    e.preventDefault();
+    e.clipboardData.setData("text/plain", serializeBlocks(blocks));
+    setAnnouncement("All notes copied.");
+  };
+
+  const listCutCapture = (e: React.ClipboardEvent<HTMLDivElement>) => {
+    // Cut removes exactly what is selected: everything under an
+    // all-block selection, otherwise the native partial selection.
+    if (!allSelected) return;
+    e.preventDefault();
+    e.clipboardData.setData("text/plain", serializeBlocks(blocks));
+    clearAllToBlank();
+    setAnnouncement("All notes cut.");
+  };
+
+  const listPasteCapture = (e: React.ClipboardEvent<HTMLDivElement>) => {
+    const text = e.clipboardData.getData("text/plain");
+    if (allSelected) {
+      e.preventDefault();
+      replaceAll(parsePastedBlocks(text));
+      setAnnouncement("Notes replaced from paste.");
+      return;
+    }
+    if (!text.includes("\n")) return;
+    const target = e.target as HTMLTextAreaElement;
+    const id = focusedBlockId(e.target);
+    if (!id || target.tagName !== "TEXTAREA") return;
+    e.preventDefault();
+    pasteIntoBlock(
+      id,
+      target.selectionStart ?? target.value.length,
+      target.selectionEnd ?? target.value.length,
+      parsePastedBlocks(text),
+    );
   };
 
   const rowElements = useCallback((): HTMLElement[] => {
@@ -891,7 +1029,19 @@ export default function NotesView({
         </div>
         <div className="mt-[24px] border-t border-border" />
 
-        <div ref={listRef} className="relative mt-6 flex flex-col gap-2">
+        <div
+          ref={listRef}
+          data-notes-list
+          data-all-selected={allSelected || undefined}
+          onKeyDownCapture={listKeyDownCapture}
+          onCopy={listCopyCapture}
+          onCut={listCutCapture}
+          onPaste={listPasteCapture}
+          onPointerDownCapture={() => {
+            if (allSelected) setAllSelected(false);
+          }}
+          className="relative mt-6 flex flex-col gap-2"
+        >
           {blocks.map((block, index) => (
             <BlockRow
               key={block.id}
@@ -899,6 +1049,7 @@ export default function NotesView({
               index={index}
               marker={markers.get(block.id)}
               dragging={drag?.id === block.id}
+              selected={allSelected}
               onPatch={(change) => patch(block.id, change)}
               onEnter={(selectionStart, selectionEnd) => splitAfter(block.id, selectionStart, selectionEnd)}
               onRemove={() => removeBlock(block.id)}
@@ -1134,6 +1285,7 @@ interface RowProps {
   index: number;
   marker?: number;
   dragging: boolean;
+  selected: boolean;
   onPatch: (change: Partial<NoteBlock>) => void;
   onEnter: (selectionStart: number, selectionEnd: number) => void;
   onRemove: () => void;
@@ -1147,6 +1299,7 @@ function BlockRow({
   index,
   marker,
   dragging,
+  selected,
   onPatch,
   onEnter,
   onRemove,
@@ -1303,7 +1456,11 @@ function BlockRow({
             ref={backdropRef}
             aria-hidden="true"
             data-inline-backdrop
-            className={`pointer-events-none col-start-1 row-start-1 min-w-0 select-none whitespace-pre-wrap break-words py-[1px] font-sans text-[16px] leading-[21px] ${
+            className={`pointer-events-none col-start-1 row-start-1 min-w-0 select-none whitespace-pre-wrap break-words rounded-[3px] py-[1px] font-sans text-[16px] leading-[21px] ${
+              selected
+                ? "bg-[color-mix(in_srgb,var(--accent-strong)_28%,transparent)]"
+                : ""
+            } ${
               block.done ? "text-ink-faint line-through" : "text-ink-task"
             } ${isUrl ? "underline decoration-ink-faint underline-offset-2" : ""}`}
           >

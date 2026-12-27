@@ -8,6 +8,8 @@ const GROUPS: { title?: string; rows: [string, string[]][] }[] = [
   {
     rows: [
       ["Split block at cursor", ["Enter"]],
+      ["Select all notes", ["⌘", "A"]],
+      ["Copy, cut, or paste selection", ["⌘", "C / X / V"]],
       ["New line in block", ["Shift", "Enter"]],
       ["Checkbox, at start of empty block", ["[", "]", "Space"]],
       ["Bullet, at start of empty block", ["-", "Space"]],
