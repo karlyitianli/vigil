@@ -119,3 +119,19 @@ describe("intent passes", () => {
     ).toBe("mail.google.com");
   });
 });
+
+describe("pass Notes reference", () => {
+  it("worker parser preserves exact Notes day and block ID", () => {
+    const withNote = {
+      ...pass("reddit.com", 5),
+      noteDay: "2026-12-26",
+      noteBlockId: "block-1",
+    };
+    expect(parsePassMap({ "reddit.com": withNote })).toEqual({
+      "reddit.com": withNote,
+    });
+    expect(livePassForUrl("https://reddit.com/", { "reddit.com": withNote }, NOW)).toEqual(
+      withNote,
+    );
+  });
+});

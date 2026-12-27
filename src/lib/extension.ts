@@ -12,7 +12,23 @@ interface ChromeLike {
   runtime?: { id?: string };
   storage?: {
     local?: {
+      get: (keys: string | string[]) => Promise<Record<string, unknown>>;
       set: (items: Record<string, unknown>) => Promise<void> | void;
+      remove: (keys: string | string[]) => Promise<void> | void;
+    };
+    onChanged?: {
+      addListener: (
+        listener: (
+          changes: Record<string, { newValue?: unknown; oldValue?: unknown }>,
+          area: string,
+        ) => void,
+      ) => void;
+      removeListener: (
+        listener: (
+          changes: Record<string, { newValue?: unknown; oldValue?: unknown }>,
+          area: string,
+        ) => void,
+      ) => void;
     };
   };
   permissions?: {
@@ -58,4 +74,66 @@ export function requestPassPillHostAccess(domain: string): Promise<boolean> {
   } catch {
     return Promise.resolve(false);
   }
+}
+
+/** Read one chrome.storage.local key in the extension, null on web. */
+export async function readExtensionValue(key: string): Promise<unknown> {
+  try {
+    const local = chromeApi()?.storage?.local;
+    if (!local) return null;
+    const store = await local.get(key);
+    return store[key] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Write extension storage values. Returns false on the web demo. */
+export async function writeExtensionValues(
+  values: Record<string, unknown>,
+): Promise<boolean> {
+  try {
+    const local = chromeApi()?.storage?.local;
+    if (!local) return false;
+    await local.set(values);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Remove one chrome.storage.local key in the extension. */
+export async function removeExtensionValue(key: string): Promise<void> {
+  try {
+    await chromeApi()?.storage?.local?.remove(key);
+  } catch {
+    // A stale pending value is idempotent and retries next load.
+  }
+}
+
+/** Subscribe to one chrome.storage.local key. No-op on web. */
+export function watchExtensionValue(
+  key: string,
+  listener: (value: unknown) => void,
+): () => void {
+  const onChanged = chromeApi()?.storage?.onChanged;
+  if (!onChanged) return () => {};
+  const handler = (
+    changes: Record<string, { newValue?: unknown; oldValue?: unknown }>,
+    area: string,
+  ) => {
+    if (area === "local" && key in changes) listener(changes[key].newValue);
+  };
+  try {
+    onChanged.addListener(handler);
+  } catch {
+    return () => {};
+  }
+  return () => {
+    try {
+      onChanged.removeListener(handler);
+    } catch {
+      // Listener already gone.
+    }
+  };
 }

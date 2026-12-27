@@ -37,6 +37,7 @@ import {
   rangeForYear,
 } from "@/lib/dates";
 import { eachDay } from "@/lib/dates";
+import { watchPendingPassEnds } from "@/lib/intent";
 
 export type PeriodId = "today" | "week" | "month" | "quarter" | "year";
 
@@ -68,6 +69,11 @@ export default function App() {
   // Simple block flow route, outside the nav destinations:
   // #blocked?domain=mail.google.com.
   const [flowRoute, setFlowRoute] = useState(() => flowRouteFromHash());
+  // End early queues a Notes update in chrome.storage.local because
+  // the worker cannot write extension localStorage. Every extension
+  // page applies it, including the block page End lands on and an
+  // already-open Notes dashboard. Web demo storage watch is a no-op.
+  useEffect(() => watchPendingPassEnds(), []);
   useEffect(() => {
     const onHash = () => {
       setDestination(destinationFromHash());

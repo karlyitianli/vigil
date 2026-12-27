@@ -7,7 +7,7 @@ import { X } from "@phosphor-icons/react";
 const GROUPS: { title?: string; rows: [string, string[]][] }[] = [
   {
     rows: [
-      ["New block below", ["Enter"]],
+      ["Split block at cursor", ["Enter"]],
       ["New line in block", ["Shift", "Enter"]],
       ["Checkbox, at start of empty block", ["[", "]", "Space"]],
       ["Bullet, at start of empty block", ["-", "Space"]],

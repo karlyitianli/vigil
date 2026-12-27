@@ -39,7 +39,9 @@ export default function AboutView() {
             under-watch page. Continue anyway asks for a task and a duration,
             adds the task to today&apos;s Notes, and opens the site for that
             pass. A pass pill can show the task and countdown on the site.
-            When time expires, that tab returns to the block page.
+            Ending early shortens the Notes task to the actual end time and
+            marks it done. When time expires, that tab returns to the block
+            page and the planned task range stays.
           </p>
         </section>
 

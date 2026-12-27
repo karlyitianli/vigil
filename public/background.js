@@ -40,6 +40,7 @@
 import {
   BLOCKED_KEY,
   PASS_KEY,
+  PENDING_PASS_END_KEY,
   blockedHostForUrl,
   hasLivePass,
   livePassForUrl,
@@ -437,6 +438,15 @@ async function injectPassPill(tabId, url) {
 // pass still get their own expiry redirect; navigation checks
 // ignore expired passes. Each message redirects only its sender
 // tab, background tabs included.
+//
+// End before expiry also queues one pending Notes update (Karl,
+// Dec 26, 2026: shorten the intent task to the actual end and mark
+// it done). The worker cannot write Notes localStorage, so the
+// pending record rides chrome.storage.local and the extension
+// block page applies it to the exact block ID. First End tab wins:
+// it clears the pass and queues the update in one storage write.
+// Later End tabs for the same pass still redirect, but queue
+// nothing. Expiry queues nothing, planned range stays.
 chrome.runtime.onMessage.addListener((message, sender) => {
   if (
     message?.type !== "vigil-pass-end" &&
@@ -464,23 +474,29 @@ chrome.runtime.onMessage.addListener((message, sender) => {
   }
   void (async () => {
     try {
-      const store = await chrome.storage.local.get([BLOCKED_KEY, PASS_KEY]);
+      const store = await chrome.storage.local.get([
+        BLOCKED_KEY,
+        PASS_KEY,
+        PENDING_PASS_END_KEY,
+      ]);
       const passes = parsePassMap(store[PASS_KEY]);
       const now = Date.now();
+      const messageStart = Date.parse(message.start);
       const messageExpiry = Date.parse(message.expiry);
       const covers = (entry) => host === entry || host.endsWith(`.${entry}`);
+      const samePass = (pass) =>
+        pass.domain === domain &&
+        !Number.isNaN(messageExpiry) &&
+        Date.parse(pass.expiry) === messageExpiry &&
+        (Number.isNaN(messageStart) ||
+          Date.parse(pass.start) === messageStart);
       const liveCovering = Object.values(passes).filter(
         (pass) => covers(pass.domain) && Date.parse(pass.expiry) > now,
       );
-      const renewed = liveCovering.some(
-        (pass) =>
-          !(
-            pass.domain === domain &&
-            (Number.isNaN(messageExpiry) ||
-              Date.parse(pass.expiry) === messageExpiry)
-          ),
-      );
-      if (renewed) return;
+      // A different live pass covering this host means the pill is
+      // stale and a renewed pass owns the site now. No redirect, no
+      // Notes update, renewed pass untouched.
+      if (liveCovering.some((pass) => !samePass(pass))) return;
       if (message.type === "vigil-pass-expired") {
         // Same pass still live means an early or stale message.
         if (hasLivePass(host, store[PASS_KEY], now)) return;
@@ -490,15 +506,36 @@ chrome.runtime.onMessage.addListener((message, sender) => {
         if (!stillBlocked) return;
       } else {
         const stored = passes[domain];
-        if (
-          stored &&
-          (Number.isNaN(messageExpiry) ||
-            Date.parse(stored.expiry) === messageExpiry ||
-            Date.parse(stored.expiry) <= now)
-        ) {
+        if (stored && samePass(stored) && Date.parse(stored.expiry) > now) {
+          // First End tab for this exact live pass. Clear it and
+          // queue the Notes shortening together, before redirect,
+          // so the block page can apply it on load. Legacy passes
+          // without a Notes reference simply clear and redirect.
           delete passes[domain];
-          await chrome.storage.local.set({ [PASS_KEY]: passes });
+          const values = { [PASS_KEY]: passes };
+          if (stored.noteDay && stored.noteBlockId) {
+            const pending =
+              store[PENDING_PASS_END_KEY] &&
+              typeof store[PENDING_PASS_END_KEY] === "object" &&
+              !Array.isArray(store[PENDING_PASS_END_KEY])
+                ? { ...store[PENDING_PASS_END_KEY] }
+                : {};
+            const id = `${stored.domain}:${stored.start}:${stored.noteBlockId}`;
+            pending[id] = {
+              id,
+              domain: stored.domain,
+              noteDay: stored.noteDay,
+              noteBlockId: stored.noteBlockId,
+              start: stored.start,
+              endedAt: new Date(now).toISOString(),
+            };
+            values[PENDING_PASS_END_KEY] = pending;
+          }
+          await chrome.storage.local.set(values);
         }
+        // No stored pass means another tab already ended it, or it
+        // expired. This tab still returns to the block page, but
+        // queues no second update and expiry keeps planned range.
       }
       await chrome.tabs.update(tabId, {
         url: chrome.runtime.getURL(

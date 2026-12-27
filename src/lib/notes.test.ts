@@ -16,6 +16,7 @@ import {
   resizeRange,
   reschedulePatch,
   shortcutKind,
+  splitNoteBlock,
   snapDropStart,
   snapRescheduleStart,
   type NoteBlock,
@@ -333,5 +334,60 @@ describe("split clamp", () => {
   });
   it("falls back on nonsense", () => {
     expect(clampSplitPercent(Number.NaN, 1440)).toBeCloseTo((2 / 3) * 100);
+  });
+});
+
+
+describe("splitNoteBlock", () => {
+  it("splits Karl's bullet at the cursor, same kind and indent", () => {
+    const text = "August 2026: $1,208September 2026: $1,113\nOctober 2026: $567";
+    const at = text.indexOf("September");
+    const [first, second] = splitNoteBlock(
+      { id: "hana", kind: "bullet", text, indent: 1 },
+      at,
+      at,
+    );
+    expect(first).toMatchObject({ id: "hana", kind: "bullet", text: "August 2026: $1,208", indent: 1 });
+    expect(second).toMatchObject({
+      kind: "bullet",
+      text: "September 2026: $1,113\nOctober 2026: $567",
+      indent: 1,
+    });
+    expect(second.id).not.toBe("hana");
+    expect(second.done).toBeUndefined();
+  });
+
+  it("removes selected text and preserves original task done state", () => {
+    const [first, second] = splitNoteBlock(
+      { id: "task", kind: "task", text: "keep remove keep too", done: true, indent: 2 },
+      5,
+      12,
+    );
+    expect(first).toMatchObject({ text: "keep ", done: true, indent: 2 });
+    expect(second).toMatchObject({ kind: "task", text: "keep too", done: false, indent: 2 });
+  });
+
+  it("handles start, end, empty, multiline, and inline time text", () => {
+    const task: NoteBlock = { id: "t", kind: "task", text: "focus 9a - 10a\nnotes", done: false };
+    expect(splitNoteBlock(task, 0, 0).map((b) => b.text)).toEqual(["", "focus 9a - 10a\nnotes"]);
+    expect(splitNoteBlock(task, task.text.length, task.text.length).map((b) => b.text)).toEqual([
+      "focus 9a - 10a\nnotes",
+      "",
+    ]);
+    expect(splitNoteBlock({ id: "e", kind: "bullet", text: "" }, 0, 0).map((b) => b.text)).toEqual(["", ""]);
+    const at = task.text.indexOf("\n") + 1;
+    expect(splitNoteBlock(task, at, at).map((b) => b.text)).toEqual(["focus 9a - 10a\n", "notes"]);
+    expect(eventsFromBlocks([splitNoteBlock(task, 6, 6)[0]])).toEqual([]);
+    expect(findInlineTime(splitNoteBlock(task, 6, 6)[1].text)?.range).toEqual({ start: 540, end: 600 });
+  });
+
+  it("numbered split recalculates markers", () => {
+    const [first, second] = splitNoteBlock(
+      { id: "n1", kind: "numbered", text: "one two", indent: 0 },
+      4,
+      4,
+    );
+    const blocks = [first, second, { id: "n3", kind: "numbered" as const, text: "three", indent: 0 }];
+    expect([...numberedMarkers(blocks).values()]).toEqual([1, 2, 3]);
   });
 });

@@ -3,7 +3,8 @@
 // intent Continue for that domain only). Shadow DOM keeps the pill
 // styles isolated from the host page. Reads the live pass from
 // chrome.storage.local, counts down mm:ss, End clears the pass via
-// the worker and returns the tab to the block page. At expiry, with
+// the worker, queues the Notes task shortening, and returns the
+// tab to the block page. At expiry, with
 // no 30 second warning (Karl, Dec 24, 2026, the intent button copy
 // sets the expectation), the pill tells the worker, which checks
 // storage for a renewed pass before redirecting this tab to the
@@ -47,9 +48,10 @@
       const domain = normalizeDomain(raw.domain);
       if (!domain || typeof raw.task !== "string") continue;
       if (!covers(domain, host)) continue;
+      const start = Date.parse(raw.start);
       const expiry = Date.parse(raw.expiry);
-      if (Number.isNaN(expiry) || expiry <= now) continue;
-      return { domain, task: raw.task, expiry };
+      if (Number.isNaN(start) || Number.isNaN(expiry) || expiry <= now) continue;
+      return { domain, task: raw.task, start, expiry };
     }
     return null;
   }
@@ -123,6 +125,7 @@
           type,
           domain: pass.domain,
           host,
+          start: new Date(pass.start).toISOString(),
           expiry: new Date(pass.expiry).toISOString(),
         });
       } catch {
@@ -165,7 +168,11 @@
         cleanup();
         return;
       }
-      if (next.domain !== pass.domain || next.expiry !== pass.expiry) {
+      if (
+        next.domain !== pass.domain ||
+        next.start !== pass.start ||
+        next.expiry !== pass.expiry
+      ) {
         // Renewed pass: adopt it instead of dying, so this tab
         // counts down the new pass.
         pass = next;

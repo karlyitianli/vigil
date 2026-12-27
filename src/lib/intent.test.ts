@@ -1,7 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { createPass, intentTaskText, parsePass, parsePassMap } from "@/lib/intent";
-import { findInlineTime } from "@/lib/notes";
+import {
+  applyPendingPassEnd,
+  createPass,
+  intentTaskText,
+  parsePass,
+  parsePassMap,
+  parsePendingPassEnds,
+  type PendingPassEnd,
+} from "@/lib/intent";
+import { findInlineTime, loadBlocks, saveBlocks } from "@/lib/notes";
 
 describe("intent task text", () => {
   it("formats start now and end after duration, parser round trip", () => {
@@ -62,5 +70,116 @@ describe("pass map", () => {
     );
     expect(Object.keys(map).sort()).toEqual(["mail.google.com", "x.com"]);
     expect(parsePassMap("not json")).toEqual({});
+  });
+});
+
+describe("End early Notes update", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  function mockNotes() {
+    const values = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => values.set(key, value),
+      removeItem: (key: string) => values.delete(key),
+    });
+  }
+
+  function update(overrides: Partial<PendingPassEnd> = {}): PendingPassEnd {
+    return {
+      id: "reddit.com:start:block-1",
+      domain: "reddit.com",
+      noteDay: "2026-12-26",
+      noteBlockId: "block-1",
+      start: new Date(2026, 11, 26, 14, 0).toISOString(),
+      endedAt: new Date(2026, 11, 26, 14, 2, 20).toISOString(),
+      ...overrides,
+    };
+  }
+
+  it("stores the exact Notes reference on the pass", () => {
+    const now = new Date(2026, 11, 26, 14, 0);
+    const pass = createPass("reddit.com", "Check replies", now, 5, {
+      day: "2026-12-26",
+      blockId: "block-1",
+    });
+    expect(pass.noteDay).toBe("2026-12-26");
+    expect(pass.noteBlockId).toBe("block-1");
+    expect(parsePass(JSON.stringify(pass))).toEqual(pass);
+    expect(parsePassMap(JSON.stringify({ "reddit.com": pass }))).toEqual({
+      "reddit.com": pass,
+    });
+  });
+
+  it("shortens exact duplicate task, preserves edited wording, marks done", () => {
+    mockNotes();
+    saveBlocks("2026-12-26", [
+      {
+        id: "block-0",
+        kind: "task",
+        text: "Check replies 2pm - 2:05pm",
+        done: false,
+      },
+      {
+        id: "block-1",
+        kind: "task",
+        text: "Edited replies wording 2pm - 2:05pm please",
+        done: false,
+      },
+    ]);
+    expect(applyPendingPassEnd(update())).toBe(true);
+    expect(loadBlocks("2026-12-26")).toEqual([
+      {
+        id: "block-0",
+        kind: "task",
+        text: "Check replies 2pm - 2:05pm",
+        done: false,
+        indent: 0,
+      },
+      {
+        id: "block-1",
+        kind: "task",
+        text: "Edited replies wording 2pm - 2:02pm please",
+        done: true,
+        indent: 0,
+      },
+    ]);
+    // Idempotent second apply, same result.
+    expect(applyPendingPassEnd(update())).toBe(true);
+    expect(loadBlocks("2026-12-26")?.[1].text).toBe(
+      "Edited replies wording 2pm - 2:02pm please",
+    );
+  });
+
+  it("rounds nearest minute and keeps one minute minimum", () => {
+    mockNotes();
+    saveBlocks("2026-12-26", [
+      { id: "block-1", kind: "task", text: "Quick 2pm - 2:05pm", done: false },
+    ]);
+    applyPendingPassEnd(
+      update({ endedAt: new Date(2026, 11, 26, 14, 0, 20).toISOString() }),
+    );
+    expect(loadBlocks("2026-12-26")?.[0]).toMatchObject({
+      text: "Quick 2pm - 2:01pm",
+      done: true,
+    });
+  });
+
+  it("deleted task is not recreated", () => {
+    mockNotes();
+    saveBlocks("2026-12-26", [
+      { id: "other", kind: "task", text: "Other", done: false },
+    ]);
+    expect(applyPendingPassEnd(update())).toBe(false);
+    expect(loadBlocks("2026-12-26")).toHaveLength(1);
+    expect(loadBlocks("2026-12-26")?.[0].id).toBe("other");
+  });
+
+  it("pending parser rejects corrupt records", () => {
+    const good = update();
+    expect(parsePendingPassEnds({ [good.id]: good, bad: { id: "bad" } })).toEqual({
+      [good.id]: good,
+    });
+    expect(parsePendingPassEnds("not json")).toEqual({});
   });
 });

@@ -61,7 +61,12 @@ export default function IntentView({
     await requestPassPillHostAccess(normalizedDomain);
     const now = new Date();
     const { day, block } = appendIntentTask(task, now, duration);
-    savePass(createPass(normalizedDomain, task, now, duration));
+    savePass(
+      createPass(normalizedDomain, task, now, duration, {
+        day,
+        blockId: block.id,
+      }),
+    );
     setSubmitted({ day, blockId: block.id });
     redirectTimer.current = window.setTimeout(() => {
       window.location.href = `https://${normalizedDomain}`;

@@ -27,7 +27,8 @@ it by loading the unpacked extension build described below.
 
 - Keeps a separate notes page for each day.
 - Supports tasks, bullets, numbered items, indentation, drag reordering, and
-  keyboard shortcuts.
+  keyboard shortcuts. Enter splits a block at the cursor, Shift+Enter adds a
+  line inside the same block.
 - Reads inline times in task text, such as `Write report 9a - 10a`, and
   derives the day calendar from those tasks.
 - Lets timed tasks move and resize on the calendar, with the new time written
@@ -50,6 +51,9 @@ it by loading the unpacked extension build described below.
 - With host access granted for that domain, a pass pill on the site shows the
   task, countdown, and **End** button. End and countdown expiry redirect that
   tab back to the normal block page. There is no 30-second warning.
+- Ending a pass early shortens that exact Notes task to the actual end time,
+  rounded to the nearest minute with a one-minute minimum, and marks it done.
+  Countdown expiry leaves the planned time range and leaves the task unchecked.
 - Blocking itself does not request a permission prompt. The only prompt in
   this flow is the optional host-access request for the pass pill, once per
   pass domain. Declining still opens the site for the pass, just without the
@@ -217,7 +221,8 @@ again. Long-press or right-click Back can be used to choose an earlier page.
 The intent page asks what you will do and how long it will take. Continue
 adds that task to today's Notes, starts a pass for the selected duration, and
 opens the site. An Undo toast can cancel the task and pass before the site
-opens.
+opens. Selecting **End** on the pass pill before time runs out shortens the
+task range to the actual end time and marks the task done.
 
 ### Why does Chrome ask for site access during a pass?
 
@@ -236,6 +241,7 @@ With the pill present, countdown expiry redirects that tab to the normal
 block page, with the same under-watch copy as any blocked navigation. There
 is no separate 30-second warning. The intent button already states the pass
 length, such as **Continue for 10 minutes**, and the pill shows the countdown.
+Expiry does not shorten the Notes task or mark it done, only **End** does.
 
 ### Does blocking affect tabs that are already open?
 

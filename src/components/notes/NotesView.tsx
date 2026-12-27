@@ -25,15 +25,16 @@ import {
   formatInlineRange,
   loadBlocks,
   minutesFromGridOffset,
+  NOTES_STORAGE_KEY,
   numberedMarkers,
   rangePatch,
   reorderBlocks,
   reschedulePatch,
   saveBlocks,
   shortcutKind,
+  splitNoteBlock,
   SPLIT_STORAGE_KEY,
   snapDropStart,
-  type BlockKind,
   type InlineTime,
   type NoteBlock,
 } from "@/lib/notes";
@@ -103,7 +104,7 @@ export default function NotesView({
   const [menuYear, setMenuYear] = useState(() => parseKey(todayKey).y);
   const breadcrumbRef = useRef<HTMLDivElement>(null);
   const segmentRefs = useRef<Partial<Record<MenuKind, HTMLButtonElement | null>>>({});
-  const focusIdRef = useRef<string | null>(null);
+  const focusIdRef = useRef<{ id: string; caret?: number } | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const calendarRef = useRef<HTMLElement>(null);
   const blocksRef = useRef(blocks);
@@ -144,6 +145,28 @@ export default function NotesView({
     setDay(next);
     setBlocks(blocksForDay(next));
   };
+
+  // End early applies its Notes update from the block page or this
+  // page. Reload the viewed day so an already-open Notes tab shows
+  // the shortened checked task and cannot overwrite it with stale
+  // state on the next edit. Storage events cover other tabs, the
+  // custom event covers this page.
+  useEffect(() => {
+    const reload = () => setBlocks(blocksForDay(dayRef.current));
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === NOTES_STORAGE_KEY) reload();
+    };
+    const onNotesUpdated = (event: Event) => {
+      const day = (event as CustomEvent<{ day?: string }>).detail?.day;
+      if (!day || day === dayRef.current) reload();
+    };
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("vigil:notes-updated", onNotesUpdated);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("vigil:notes-updated", onNotesUpdated);
+    };
+  }, []);
 
   // Left and right arrow keys step days, same as the arrow buttons.
   // NotesView only mounts in the Notes view, so Time and About are
@@ -414,26 +437,28 @@ export default function NotesView({
 
   // Focus the block an Enter or Backspace just created or landed on.
   useEffect(() => {
-    const id = focusIdRef.current;
-    if (!id) return;
+    const target = focusIdRef.current;
+    if (!target) return;
     focusIdRef.current = null;
     const el = listRef.current?.querySelector<HTMLTextAreaElement>(
-      `[data-block-id="${id}"] textarea`,
+      `[data-block-id="${target.id}"] textarea`,
     );
     if (el) {
+      const caret = Math.min(el.value.length, Math.max(0, target.caret ?? el.value.length));
       el.focus();
-      el.setSelectionRange(el.value.length, el.value.length);
+      el.setSelectionRange(caret, caret);
     }
   }, [blocks]);
 
   const patch = (id: string, change: Partial<NoteBlock>) =>
     update(blocks.map((b) => (b.id === id ? { ...b, ...change } : b)));
 
-  const insertAfter = (id: string, kind: BlockKind, indent: number) => {
-    const block = { ...emptyBlock(kind), indent };
+  const splitAfter = (id: string, selectionStart: number, selectionEnd: number) => {
     const index = blocks.findIndex((b) => b.id === id);
-    focusIdRef.current = block.id;
-    update([...blocks.slice(0, index + 1), block, ...blocks.slice(index + 1)]);
+    if (index < 0) return;
+    const [first, second] = splitNoteBlock(blocks[index], selectionStart, selectionEnd);
+    focusIdRef.current = { id: second.id, caret: 0 };
+    update([...blocks.slice(0, index), first, second, ...blocks.slice(index + 1)]);
   };
 
   const removeBlock = (id: string) => {
@@ -445,12 +470,12 @@ export default function NotesView({
       // block's own kind and indent: backspacing the last empty line
       // must not turn it into a default checkbox.
       const fresh = { ...emptyBlock(removed.kind), indent: clampIndent(removed.indent) };
-      focusIdRef.current = fresh.id;
+      focusIdRef.current = { id: fresh.id };
       update([fresh]);
       return;
     }
     const focus = next[Math.max(0, index - 1)];
-    focusIdRef.current = focus.id;
+    focusIdRef.current = { id: focus.id };
     update(next);
   };
 
@@ -875,7 +900,7 @@ export default function NotesView({
               marker={markers.get(block.id)}
               dragging={drag?.id === block.id}
               onPatch={(change) => patch(block.id, change)}
-              onEnter={() => insertAfter(block.id, block.kind, clampIndent(block.indent))}
+              onEnter={(selectionStart, selectionEnd) => splitAfter(block.id, selectionStart, selectionEnd)}
               onRemove={() => removeBlock(block.id)}
               onHandlePointerDown={(e) => startPointerDrag(block, e)}
               onHandleKeyDown={(e) => keyboardDragKey(block, e)}
@@ -1110,7 +1135,7 @@ interface RowProps {
   marker?: number;
   dragging: boolean;
   onPatch: (change: Partial<NoteBlock>) => void;
-  onEnter: () => void;
+  onEnter: (selectionStart: number, selectionEnd: number) => void;
   onRemove: () => void;
   onHandlePointerDown: (e: React.PointerEvent<HTMLButtonElement>) => void;
   onHandleKeyDown: (e: React.KeyboardEvent<HTMLButtonElement>) => void;
@@ -1155,9 +1180,17 @@ function BlockRow({
         const x = textWidth(el.value.slice(lines[lineIndex].start, caret), font);
         onArrowNavigate(e.key === "ArrowUp" ? -1 : 1, x);
       }
-    } else if (e.key === "Enter" && !e.shiftKey) {
+    } else if (
+      e.key === "Enter" &&
+      !e.shiftKey &&
+      !e.nativeEvent.isComposing &&
+      e.nativeEvent.keyCode !== 229
+    ) {
       e.preventDefault();
-      onEnter();
+      onEnter(
+        e.currentTarget.selectionStart ?? block.text.length,
+        e.currentTarget.selectionEnd ?? block.text.length,
+      );
     } else if (e.key === " " && e.currentTarget.selectionStart === block.text.length) {
       // Markdown shortcuts: "[]" then space makes a checkbox, "-" then
       // space makes a bullet, "1." then space makes a numbered item.

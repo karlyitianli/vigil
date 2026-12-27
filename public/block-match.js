@@ -25,6 +25,7 @@
 
 export const BLOCKED_KEY = "vigil.blocked.v1";
 export const PASS_KEY = "vigil.pass.v1";
+export const PENDING_PASS_END_KEY = "vigil.pendingPassEnd.v1";
 export const OWN_DOMAIN = "karls.design";
 
 export function normalizeDomain(value) {
@@ -75,7 +76,19 @@ function cleanPass(raw) {
   if (typeof raw.task !== "string") return null;
   if (Number.isNaN(Date.parse(raw.start)) || Number.isNaN(Date.parse(raw.expiry)))
     return null;
-  return { domain, task: raw.task, start: raw.start, expiry: raw.expiry };
+  return {
+    domain,
+    task: raw.task,
+    start: raw.start,
+    expiry: raw.expiry,
+    ...(typeof raw.noteDay === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(raw.noteDay)
+      ? { noteDay: raw.noteDay }
+      : {}),
+    ...(typeof raw.noteBlockId === "string" && raw.noteBlockId
+      ? { noteBlockId: raw.noteBlockId }
+      : {}),
+  };
 }
 
 /**

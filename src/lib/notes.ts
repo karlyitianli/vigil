@@ -34,6 +34,28 @@ export function emptyBlock(kind: BlockKind = "task"): NoteBlock {
     : { id: newId(), kind, text: "" };
 }
 
+/** Split one block at a textarea selection for Enter. Text before the
+    selection stays on the original block, selected text is removed,
+    and text after the selection moves to a new block of the same kind
+    and indent. A split task starts unchecked, original done state is
+    preserved on the first block. */
+export function splitNoteBlock(
+  block: NoteBlock,
+  selectionStart: number,
+  selectionEnd: number,
+): [NoteBlock, NoteBlock] {
+  const start = Math.min(block.text.length, Math.max(0, Math.min(selectionStart, selectionEnd)));
+  const end = Math.min(block.text.length, Math.max(start, Math.max(selectionStart, selectionEnd)));
+  const indent = clampIndent(block.indent);
+  const first: NoteBlock = { ...block, text: block.text.slice(0, start), indent };
+  const second: NoteBlock = {
+    ...emptyBlock(block.kind),
+    text: block.text.slice(end),
+    indent,
+  };
+  return [first, second];
+}
+
 interface LegacyNoteBlock extends NoteBlock {
   /** Removed separate time field, read only for migration. */
   time?: string;
