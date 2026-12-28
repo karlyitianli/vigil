@@ -117,7 +117,8 @@ export function selectAllSelection(blocks: NoteBlock[]): NoteSelection {
 }
 
 /** Selected character range inside one block, or null when the block
-    is outside the selection. A fully covered empty block returns
+    is outside the selection or the selection is a collapsed caret.
+    A fully covered empty block in a non-collapsed range returns
     start and end 0 so the view can still paint it. */
 export function selectionInBlock(
   blocks: NoteBlock[],
@@ -125,12 +126,12 @@ export function selectionInBlock(
   blockId: string,
 ): { start: number; end: number } | null {
   const range = orderedRange(blocks, selection);
+  if (range.collapsed) return null;
   const index = blockIndex(blocks, blockId);
   if (index < range.startIndex || index > range.endIndex) return null;
   const block = blocks[index];
   const start = index === range.startIndex ? range.start.offset : 0;
   const end = index === range.endIndex ? range.end.offset : block.text.length;
-  if (start === end && block.text.length > 0 && range.collapsed) return null;
   return { start, end };
 }
 

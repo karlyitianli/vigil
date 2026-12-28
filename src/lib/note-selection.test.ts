@@ -59,6 +59,24 @@ describe("orderedRange and selectionInBlock", () => {
     expect(selectionInBlock(blocks, selection, "e")).toBeNull();
   });
 
+  it("collapsed caret paints nothing, covered empty block still paints", () => {
+    const withEmpty: NoteBlock[] = [
+      { id: "a", kind: "bullet", text: "Alpha", indent: 0 },
+      { id: "empty", kind: "bullet", text: "", indent: 0 },
+      { id: "b", kind: "task", text: "Beta", done: false, indent: 0 },
+    ];
+    expect(selectionInBlock(withEmpty, sel("empty", 0, "empty", 0), "empty")).toBeNull();
+    expect(selectionInBlock(withEmpty, sel("a", 2, "a", 2), "a")).toBeNull();
+    expect(selectionInBlock(withEmpty, selectAllSelection(withEmpty), "empty")).toEqual({
+      start: 0,
+      end: 0,
+    });
+    expect(selectionInBlock(withEmpty, sel("a", 0, "b", 0), "empty")).toEqual({
+      start: 0,
+      end: 0,
+    });
+  });
+
   it("selectedBlockIds excludes a block touched only at offset 0", () => {
     expect(selectedBlockIds(blocks, sel("b", 0, "d", 0))).toEqual(["b", "c"]);
     expect(selectedBlockIds(blocks, sel("b", 3, "b", 3))).toEqual(["b"]);
