@@ -3,6 +3,31 @@ import { ArrowLeft, ArrowRight, Check, Question, X } from "@phosphor-icons/react
 
 import DayCalendar, { type DropPreview } from "@/components/notes/DayCalendar";
 import {
+  collapsedSelection,
+  deleteSelection,
+  documentEnd,
+  documentStart,
+  emptyHistory,
+  isCollapsed,
+  movePointChar,
+  movePointParagraph,
+  movePointWord,
+  orderedRange,
+  recordHistory,
+  redoHistory,
+  replaceSelectionWithBlocks,
+  replaceSelectionWithText,
+  selectAllSelection,
+  selectedBlockIds,
+  selectionInBlock,
+  serializeSelection,
+  snapshotOf,
+  undoHistory,
+  type NoteHistory,
+  type NotePoint,
+  type NoteSelection,
+} from "@/lib/note-selection";
+import {
   addDays,
   dayOfWeek,
   daysInMonth,
@@ -32,7 +57,6 @@ import {
   reorderBlocks,
   reschedulePatch,
   saveBlocks,
-  serializeBlocks,
   shortcutKind,
   splitNoteBlock,
   SPLIT_STORAGE_KEY,
@@ -72,6 +96,11 @@ function isoWeek(key: DateKey): number {
   return Math.ceil(((date.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
 }
 
+interface PatchOptions {
+  coalesceKey?: string | null;
+  selection?: NoteSelection | null;
+}
+
 interface DragState {
   id: string;
   mode: "pointer" | "keyboard";
@@ -98,7 +127,7 @@ export default function NotesView({
   // own textarea, so native select-all stops at the block boundary;
   // this flag is the cross-block selection, painted on every backdrop
   // and honored by copy, cut, paste, delete, and typing.
-  const [allSelected, setAllSelected] = useState(false);
+  const [selection, setSelectionState] = useState<NoteSelection | null>(null);
   const [split, setSplit] = useState<number>(() => initialSplit());
   const [isDesktop, setIsDesktop] = useState(
     () => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches,
@@ -111,7 +140,16 @@ export default function NotesView({
   const [menuYear, setMenuYear] = useState(() => parseKey(todayKey).y);
   const breadcrumbRef = useRef<HTMLDivElement>(null);
   const segmentRefs = useRef<Partial<Record<MenuKind, HTMLButtonElement | null>>>({});
-  const focusIdRef = useRef<{ id: string; caret?: number } | null>(null);
+  const focusIdRef = useRef<{
+    id: string;
+    caret?: number;
+    selectionEnd?: number;
+    direction?: "forward" | "backward" | "none";
+  } | null>(null);
+  const selectionRef = useRef<NoteSelection | null>(null);
+  const historyByDayRef = useRef(new Map<DateKey, NoteHistory>());
+  const historyRef = useRef<NoteHistory>(emptyHistory());
+  const suppressClickRef = useRef(0);
   const listRef = useRef<HTMLDivElement>(null);
   const calendarRef = useRef<HTMLElement>(null);
   const blocksRef = useRef(blocks);
@@ -147,9 +185,16 @@ export default function NotesView({
   const events = useMemo(() => eventsFromBlocks(blocks), [blocks]);
   const markers = useMemo(() => numberedMarkers(blocks), [blocks]);
 
+  const setSelection = useCallback((next: NoteSelection | null) => {
+    selectionRef.current = next;
+    setSelectionState(next);
+  }, []);
+
   const goToDay = (next: DateKey) => {
+    historyByDayRef.current.set(dayRef.current, historyRef.current);
+    historyRef.current = historyByDayRef.current.get(next) ?? emptyHistory();
     setDrag(null);
-    setAllSelected(false);
+    setSelection(null);
     setDay(next);
     setBlocks(blocksForDay(next));
   };
@@ -160,7 +205,14 @@ export default function NotesView({
   // state on the next edit. Storage events cover other tabs, the
   // custom event covers this page.
   useEffect(() => {
-    const reload = () => setBlocks(blocksForDay(dayRef.current));
+    const reload = () => {
+      // An outside write (another tab, pass End) wins. Local undo
+      // history for the day clears so undo cannot overwrite it.
+      historyRef.current = emptyHistory();
+      historyByDayRef.current.set(dayRef.current, historyRef.current);
+      setSelection(null);
+      setBlocks(blocksForDay(dayRef.current));
+    };
     const onStorage = (event: StorageEvent) => {
       if (event.key === NOTES_STORAGE_KEY) reload();
     };
@@ -174,7 +226,7 @@ export default function NotesView({
       window.removeEventListener("storage", onStorage);
       window.removeEventListener("vigil:notes-updated", onNotesUpdated);
     };
-  }, []);
+  }, [setSelection]);
 
   // Left and right arrow keys step days, same as the arrow buttons.
   // NotesView only mounts in the Notes view, so Time and About are
@@ -197,7 +249,11 @@ export default function NotesView({
       }
       event.preventDefault();
       const next = addDays(dayRef.current, event.key === "ArrowRight" ? 1 : -1);
+      historyByDayRef.current.set(dayRef.current, historyRef.current);
+      historyRef.current = historyByDayRef.current.get(next) ?? emptyHistory();
       setDrag(null);
+      selectionRef.current = null;
+      setSelectionState(null);
       setDay(next);
       setBlocks(blocksForDay(next));
       const parts = parseKey(next);
@@ -438,212 +494,684 @@ export default function NotesView({
     </span>
   );
 
-  const update = useCallback((next: NoteBlock[]) => {
-    setBlocks(next);
-    saveBlocks(dayRef.current, next);
-  }, []);
+  interface UpdateOptions {
+    coalesceKey?: string | null;
+    record?: boolean;
+    selection?: NoteSelection | null;
+  }
 
-  // Focus the block an Enter or Backspace just created or landed on.
-  useEffect(() => {
-    const target = focusIdRef.current;
-    if (!target) return;
-    focusIdRef.current = null;
-    const el = listRef.current?.querySelector<HTMLTextAreaElement>(
-      `[data-block-id="${target.id}"] textarea`,
-    );
-    if (el) {
-      const caret = Math.min(el.value.length, Math.max(0, target.caret ?? el.value.length));
-      el.focus();
-      el.setSelectionRange(caret, caret);
-    }
-  }, [blocks]);
-
-  const patch = (id: string, change: Partial<NoteBlock>) =>
-    update(blocks.map((b) => (b.id === id ? { ...b, ...change } : b)));
-
-  const splitAfter = (id: string, selectionStart: number, selectionEnd: number) => {
-    const index = blocks.findIndex((b) => b.id === id);
-    if (index < 0) return;
-    const [first, second] = splitNoteBlock(blocks[index], selectionStart, selectionEnd);
-    focusIdRef.current = { id: second.id, caret: 0 };
-    update([...blocks.slice(0, index), first, second, ...blocks.slice(index + 1)]);
-  };
-
-  const removeBlock = (id: string) => {
-    const index = blocks.findIndex((b) => b.id === id);
-    const removed = blocks[index];
-    const next = blocks.filter((b) => b.id !== id);
-    if (removed && next.length === 0) {
-      // The list stays editable, but the respawn keeps the removed
-      // block's own kind and indent: backspacing the last empty line
-      // must not turn it into a default checkbox.
-      const fresh = { ...emptyBlock(removed.kind), indent: clampIndent(removed.indent) };
-      focusIdRef.current = { id: fresh.id };
-      update([fresh]);
-      return;
-    }
-    const focus = next[Math.max(0, index - 1)];
-    focusIdRef.current = { id: focus.id };
-    update(next);
-  };
-
-  /** Replace the whole day, the landing state for cut, delete, typing,
-      and paste over an all-block selection. Focus lands on the last
-      block at the given caret. */
-  const replaceAll = (next: NoteBlock[], caret?: number) => {
-    const blocks = next.length > 0 ? next : [emptyBlock("task")];
-    const last = blocks[blocks.length - 1];
-    focusIdRef.current = { id: last.id, caret: caret ?? last.text.length };
-    setAllSelected(false);
-    update(blocks);
-  };
-
-  const clearAllToBlank = () => replaceAll([emptyBlock("task")], 0);
-
-  /** Multiline paste into one block: text before the caret stays,
-      parsed blocks land after it, text after the selection rides on
-      the last parsed block. An empty target block is replaced. */
-  const pasteIntoBlock = (
-    id: string,
-    selectionStart: number,
-    selectionEnd: number,
-    parsed: NoteBlock[],
-  ) => {
-    const index = blocks.findIndex((b) => b.id === id);
-    if (index < 0 || parsed.length === 0) return;
-    const block = blocks[index];
-    const before = block.text.slice(0, selectionStart);
-    const after = block.text.slice(selectionEnd);
-    const last = parsed[parsed.length - 1];
-    const withAfter = [...parsed.slice(0, -1), { ...last, text: last.text + after }];
-    focusIdRef.current = { id: last.id, caret: last.text.length };
-    if (!before) {
-      update([...blocks.slice(0, index), ...withAfter, ...blocks.slice(index + 1)]);
-    } else {
-      update([
-        ...blocks.slice(0, index),
-        { ...block, text: before },
-        ...withAfter,
-        ...blocks.slice(index + 1),
-      ]);
-    }
-  };
-
-  const focusedBlockId = (target: EventTarget | null): string | null =>
-    (target as HTMLElement | null)?.closest?.("[data-block-id]")?.getAttribute("data-block-id") ??
-    null;
-
-  // Capture phase on the list, so an all-block selection wins over the
-  // per-block textarea handlers (Enter split, Backspace conversion).
-  const listKeyDownCapture = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    const mod = e.metaKey || e.ctrlKey;
-    if (mod && !e.altKey && e.key.toLowerCase() === "a") {
-      e.preventDefault();
-      setAllSelected(true);
-      setAnnouncement(`All ${blocks.length} notes selected.`);
-      return;
-    }
-    if (!allSelected) return;
-    // Modifier-only keydowns arrive before the chord letter, pressing
-    // Cmd on the way to Cmd+C must not collapse the selection.
-    if (["Control", "Meta", "Alt", "Shift"].includes(e.key)) return;
-    if (e.key === "Escape") {
-      e.preventDefault();
-      setAllSelected(false);
-      setAnnouncement("Selection cleared.");
-    } else if (e.key === "Backspace" || e.key === "Delete") {
-      e.preventDefault();
-      clearAllToBlank();
-      setAnnouncement("All notes deleted.");
-    } else if (e.key === "Enter" && !e.nativeEvent.isComposing) {
-      e.preventDefault();
-      clearAllToBlank();
-    } else if (
-      e.key.length === 1 &&
-      !mod &&
-      !e.altKey &&
-      !e.nativeEvent.isComposing &&
-      e.nativeEvent.keyCode !== 229
-    ) {
-      e.preventDefault();
-      const kind = blocks.find((b) => b.id === focusedBlockId(e.target))?.kind ?? "task";
-      replaceAll([{ ...emptyBlock(kind), text: e.key }], 1);
-    } else if (
-      ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End", "Tab"].includes(e.key) ||
-      mod
-    ) {
-      // Navigation and other chords collapse the selection and keep
-      // their native or per-block meaning. Copy, cut, and paste are
-      // clipboard events below, not keydowns.
-      if (!(mod && ["c", "x", "v"].includes(e.key.toLowerCase()))) setAllSelected(false);
-    }
-  };
-
-  const listCopyCapture = (e: React.ClipboardEvent<HTMLDivElement>) => {
-    if (!allSelected) return;
-    e.preventDefault();
-    e.clipboardData.setData("text/plain", serializeBlocks(blocks));
-    setAnnouncement("All notes copied.");
-  };
-
-  const listCutCapture = (e: React.ClipboardEvent<HTMLDivElement>) => {
-    // Cut removes exactly what is selected: everything under an
-    // all-block selection, otherwise the native partial selection.
-    if (!allSelected) return;
-    e.preventDefault();
-    e.clipboardData.setData("text/plain", serializeBlocks(blocks));
-    clearAllToBlank();
-    setAnnouncement("All notes cut.");
-  };
-
-  const listPasteCapture = (e: React.ClipboardEvent<HTMLDivElement>) => {
-    const text = e.clipboardData.getData("text/plain");
-    if (allSelected) {
-      e.preventDefault();
-      replaceAll(parsePastedBlocks(text));
-      setAnnouncement("Notes replaced from paste.");
-      return;
-    }
-    if (!text.includes("\n")) return;
-    const target = e.target as HTMLTextAreaElement;
-    const id = focusedBlockId(e.target);
-    if (!id || target.tagName !== "TEXTAREA") return;
-    e.preventDefault();
-    pasteIntoBlock(
-      id,
-      target.selectionStart ?? target.value.length,
-      target.selectionEnd ?? target.value.length,
-      parsePastedBlocks(text),
-    );
-  };
+  /** Single write path for block mutations. Records the pre-edit
+      snapshot for document undo unless told not to, saves, and
+      optionally lands a new selection. Typing and calendar resize
+      pass a coalesce key so a burst is one undo step. */
+  const update = useCallback(
+    (next: NoteBlock[], options: UpdateOptions = {}) => {
+      if (next === blocksRef.current) return;
+      if (options.record !== false) {
+        historyRef.current = recordHistory(
+          historyRef.current,
+          snapshotOf(blocksRef.current, selectionRef.current),
+          options.coalesceKey ?? null,
+          Date.now(),
+        );
+      }
+      blocksRef.current = next;
+      setBlocks(next);
+      saveBlocks(dayRef.current, next);
+      if (options.selection !== undefined) setSelection(options.selection);
+    },
+    [setSelection],
+  );
 
   const rowElements = useCallback((): HTMLElement[] => {
     if (!listRef.current) return [];
     return [...listRef.current.querySelectorAll<HTMLElement>("[data-block-id]")];
   }, []);
 
-  /** Arrow Up/Down across blocks: focus the neighbouring block's
-      textarea, caret on the line nearest the source (last line coming
-      from below, first from above), column preserved by pixel x. */
-  const arrowNavigate = useCallback(
-    (index: number, dir: -1 | 1, desiredX: number): boolean => {
-      const rows = rowElements();
-      const targetRow = rows[index + dir];
-      const el = targetRow?.querySelector<HTMLTextAreaElement>("textarea");
-      if (!el) return false;
-      const font = window.getComputedStyle(el).font;
-      const lines = visualLines(el.value, el.clientWidth, font);
-      const line = dir < 0 ? lines[lines.length - 1] : lines[0];
-      const caret = indexForX(el.value, line, desiredX, font);
+  const textareaFor = useCallback((blockId: string): HTMLTextAreaElement | null => {
+    return (
+      listRef.current?.querySelector<HTMLTextAreaElement>(
+        `[data-block-id="${blockId}"] textarea`,
+      ) ?? null
+    );
+  }, []);
+
+  /** Paint a selection and put DOM focus on its focus block. The
+      native range mirrors a single-block selection; a cross-block
+      selection collapses the native caret at the focus point and the
+      backdrops paint the range. */
+  const focusSelection = useCallback(
+    (next: NoteSelection, scroll = true) => {
+      setSelection(next);
+      const el = textareaFor(next.focus.blockId);
+      if (!el) {
+        focusIdRef.current = { id: next.focus.blockId, caret: next.focus.offset };
+        return;
+      }
       el.focus({ preventScroll: true });
-      el.setSelectionRange(caret, caret);
-      el.scrollIntoView({ block: "nearest" });
-      return true;
+      if (next.anchor.blockId === next.focus.blockId) {
+        const start = Math.min(next.anchor.offset, next.focus.offset);
+        const end = Math.max(next.anchor.offset, next.focus.offset);
+        el.setSelectionRange(
+          start,
+          end,
+          next.focus.offset < next.anchor.offset ? "backward" : "forward",
+        );
+      } else {
+        el.setSelectionRange(next.focus.offset, next.focus.offset);
+      }
+      if (scroll) el.scrollIntoView({ block: "nearest" });
     },
-    [rowElements],
+    [setSelection, textareaFor],
   );
 
-  /** Insertion index and line offset for a pointer y over the list. */
+  // Focus the block an edit just created or landed on.
+  useEffect(() => {
+    const target = focusIdRef.current;
+    if (!target) return;
+    focusIdRef.current = null;
+    const el = textareaFor(target.id);
+    if (el) {
+      const caret = Math.min(el.value.length, Math.max(0, target.caret ?? el.value.length));
+      const end = Math.min(
+        el.value.length,
+        Math.max(caret, target.selectionEnd ?? caret),
+      );
+      el.focus({ preventScroll: true });
+      el.setSelectionRange(caret, end, target.direction ?? "none");
+      el.scrollIntoView({ block: "nearest" });
+    }
+  }, [blocks, textareaFor]);
+
+  const applyResult = useCallback(
+    (result: { blocks: NoteBlock[]; caret: NotePoint }) => {
+      const nextSelection = collapsedSelection(result.caret);
+      focusIdRef.current = { id: result.caret.blockId, caret: result.caret.offset };
+      update(result.blocks, { selection: nextSelection });
+    },
+    [update],
+  );
+
+  const patch = (id: string, change: Partial<NoteBlock>, options: UpdateOptions = {}) =>
+    update(
+      blocksRef.current.map((b) => (b.id === id ? { ...b, ...change } : b)),
+      options,
+    );
+
+  const splitAfter = (id: string, selectionStart: number, selectionEnd: number) => {
+    const current = blocksRef.current;
+    const index = current.findIndex((b) => b.id === id);
+    if (index < 0) return;
+    const [first, second] = splitNoteBlock(current[index], selectionStart, selectionEnd);
+    const caret = { blockId: second.id, offset: 0 };
+    focusIdRef.current = { id: second.id, caret: 0 };
+    update([...current.slice(0, index), first, second, ...current.slice(index + 1)], {
+      selection: collapsedSelection(caret),
+    });
+  };
+
+  const removeBlock = (id: string) => {
+    const current = blocksRef.current;
+    const index = current.findIndex((b) => b.id === id);
+    const removed = current[index];
+    const next = current.filter((b) => b.id !== id);
+    if (removed && next.length === 0) {
+      // The list stays editable, but the respawn keeps the removed
+      // block's own kind and indent: backspacing the last empty line
+      // must not turn it into a default checkbox.
+      const fresh = { ...emptyBlock(removed.kind), indent: clampIndent(removed.indent) };
+      focusIdRef.current = { id: fresh.id, caret: 0 };
+      update([fresh], { selection: collapsedSelection({ blockId: fresh.id, offset: 0 }) });
+      return;
+    }
+    const focus = next[Math.max(0, index - 1)];
+    const caret = { blockId: focus.id, offset: focus.text.length };
+    focusIdRef.current = { id: focus.id, caret: focus.text.length };
+    update(next, { selection: collapsedSelection(caret) });
+  };
+
+  const applyHistory = (direction: "undo" | "redo") => {
+    const current = snapshotOf(blocksRef.current, selectionRef.current);
+    const result =
+      direction === "undo"
+        ? undoHistory(historyRef.current, current)
+        : redoHistory(historyRef.current, current);
+    if (!result) {
+      setAnnouncement(direction === "undo" ? "Nothing to undo." : "Nothing to redo.");
+      return;
+    }
+    historyRef.current = result.history;
+    blocksRef.current = result.snapshot.blocks;
+    setBlocks(result.snapshot.blocks);
+    saveBlocks(dayRef.current, result.snapshot.blocks);
+    const restored = result.snapshot.selection;
+    setSelection(restored);
+    if (restored) {
+      const sameBlock = restored.anchor.blockId === restored.focus.blockId;
+      focusIdRef.current = {
+        id: restored.focus.blockId,
+        caret: sameBlock
+          ? Math.min(restored.anchor.offset, restored.focus.offset)
+          : restored.focus.offset,
+        selectionEnd: sameBlock
+          ? Math.max(restored.anchor.offset, restored.focus.offset)
+          : restored.focus.offset,
+        direction: restored.focus.offset < restored.anchor.offset ? "backward" : "forward",
+      };
+    } else if (result.snapshot.blocks[0]) {
+      focusIdRef.current = { id: result.snapshot.blocks[0].id, caret: 0 };
+    }
+    setAnnouncement(direction === "undo" ? "Undone." : "Redone.");
+  };
+
+  // --- Selection geometry --------------------------------------------------
+
+  const linesForBlock = useCallback(
+    (block: NoteBlock): VisualLine[] => {
+      const el = textareaFor(block.id);
+      const width = el?.clientWidth || 600;
+      const font = el ? window.getComputedStyle(el).font : "16px sans-serif";
+      return visualLines(block.text, width, font);
+    },
+    [textareaFor],
+  );
+
+  const pointX = useCallback(
+    (point: NotePoint): number => {
+      const block = blocksRef.current.find((b) => b.id === point.blockId);
+      const el = textareaFor(point.blockId);
+      if (!block || !el) return 0;
+      const font = window.getComputedStyle(el).font;
+      const lines = linesForBlock(block);
+      const line = lines[caretLineIndex(lines, point.offset)];
+      return textWidth(block.text.slice(line.start, point.offset), font);
+    },
+    [linesForBlock, textareaFor],
+  );
+
+  const lineBoundary = useCallback(
+    (point: NotePoint, dir: -1 | 1): NotePoint => {
+      const block = blocksRef.current.find((b) => b.id === point.blockId);
+      if (!block) return point;
+      const lines = linesForBlock(block);
+      const line = lines[caretLineIndex(lines, point.offset)];
+      return { blockId: block.id, offset: dir < 0 ? line.start : line.end };
+    },
+    [linesForBlock],
+  );
+
+  /** One visual line up or down, crossing blocks at the edges and
+      keeping the goal column. */
+  const visualMove = useCallback(
+    (point: NotePoint, dir: -1 | 1, goalX: number): NotePoint => {
+      const current = blocksRef.current;
+      const index = current.findIndex((b) => b.id === point.blockId);
+      if (index < 0) return point;
+      const block = current[index];
+      const el = textareaFor(block.id);
+      const font = el ? window.getComputedStyle(el).font : "16px sans-serif";
+      const lines = linesForBlock(block);
+      const lineIndex = caretLineIndex(lines, point.offset);
+      const targetLine = lines[lineIndex + dir];
+      if (targetLine) {
+        return { blockId: block.id, offset: indexForX(block.text, targetLine, goalX, font) };
+      }
+      const neighbor = current[index + dir];
+      if (!neighbor) return point;
+      const neighborEl = textareaFor(neighbor.id);
+      const neighborFont = neighborEl
+        ? window.getComputedStyle(neighborEl).font
+        : font;
+      const neighborLines = linesForBlock(neighbor);
+      const line = dir < 0 ? neighborLines[neighborLines.length - 1] : neighborLines[0];
+      return {
+        blockId: neighbor.id,
+        offset: indexForX(neighbor.text, line, goalX, neighborFont),
+      };
+    },
+    [linesForBlock, textareaFor],
+  );
+
+  /** Page movement: twelve visual lines through the flattened
+      document, goal column preserved. */
+  const pageMove = useCallback(
+    (point: NotePoint, dir: -1 | 1, goalX: number): NotePoint => {
+      const flat: { block: NoteBlock; line: VisualLine }[] = [];
+      for (const block of blocksRef.current) {
+        for (const line of linesForBlock(block)) flat.push({ block, line });
+      }
+      const currentIndex = flat.findIndex(
+        (entry) =>
+          entry.block.id === point.blockId &&
+          point.offset >= entry.line.start &&
+          point.offset <= entry.line.end,
+      );
+      if (currentIndex < 0) return point;
+      const target = flat[Math.min(flat.length - 1, Math.max(0, currentIndex + dir * 12))];
+      const el = textareaFor(target.block.id);
+      const font = el ? window.getComputedStyle(el).font : "16px sans-serif";
+      return {
+        blockId: target.block.id,
+        offset: indexForX(target.block.text, target.line, goalX, font),
+      };
+    },
+    [linesForBlock, textareaFor],
+  );
+
+  const selectionFromEvent = (target: EventTarget | null): NoteSelection | null => {
+    const existing = selectionRef.current;
+    const el = target as HTMLTextAreaElement | null;
+    const blockId =
+      el?.closest?.("[data-block-id]")?.getAttribute("data-block-id") ?? null;
+    if (existing && blockId) {
+      // A cross-block selection is authoritative: the native caret
+      // only mirrors its focus point. Collapsed and single-block
+      // selections trust the DOM, which native editing may have
+      // moved since the last sync.
+      if (existing.anchor.blockId !== existing.focus.blockId) return existing;
+    }
+    if (!blockId || !el || el.tagName !== "TEXTAREA") return existing;
+    const start = el.selectionStart ?? 0;
+    const end = el.selectionEnd ?? start;
+    const backward = el.selectionDirection === "backward";
+    return {
+      anchor: { blockId, offset: backward ? end : start },
+      focus: { blockId, offset: backward ? start : end },
+    };
+  };
+
+  // Capture phase on the list, so document selection wins over the
+  // per-block textarea handlers (Enter split, Backspace conversion).
+  const listKeyDownCapture = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
+    const target = e.target as HTMLElement | null;
+    const inTextarea = target?.tagName === "TEXTAREA";
+    const mod = e.metaKey || e.ctrlKey;
+    const key = e.key;
+
+    if (mod && !e.altKey && key.toLowerCase() === "z") {
+      e.preventDefault();
+      e.stopPropagation();
+      applyHistory(e.shiftKey ? "redo" : "undo");
+      return;
+    }
+    if (e.ctrlKey && !e.metaKey && !e.altKey && key.toLowerCase() === "y") {
+      e.preventDefault();
+      e.stopPropagation();
+      applyHistory("redo");
+      return;
+    }
+    if (mod && !e.altKey && key.toLowerCase() === "a") {
+      if (!inTextarea) return;
+      e.preventDefault();
+      e.stopPropagation();
+      focusSelection(selectAllSelection(blocksRef.current));
+      setAnnouncement(`All ${blocksRef.current.length} notes selected.`);
+      return;
+    }
+    if (!inTextarea) return;
+    const current = selectionFromEvent(e.target);
+    if (!current) return;
+    const range = orderedRange(blocksRef.current, current);
+
+    if (mod && !e.altKey && (key === "]" || key === "[")) {
+      e.preventDefault();
+      e.stopPropagation();
+      const delta = key === "]" ? 1 : -1;
+      const ids = new Set(selectedBlockIds(blocksRef.current, current));
+      const next = blocksRef.current.map((b) =>
+        ids.has(b.id) ? { ...b, indent: clampIndent(clampIndent(b.indent) + delta) } : b,
+      );
+      if (next.some((b, i) => b.indent !== blocksRef.current[i].indent)) {
+        update(next, { selection: current });
+        focusIdRef.current = { id: current.focus.blockId, caret: current.focus.offset };
+      }
+      return;
+    }
+
+    if (key === "Escape" && !range.collapsed) {
+      e.preventDefault();
+      e.stopPropagation();
+      focusSelection(collapsedSelection(current.focus));
+      setAnnouncement("Selection cleared.");
+      return;
+    }
+    if (key === "Tab") {
+      // Tab keeps moving focus, even with a selection, so the editor
+      // is never a keyboard trap. The selection collapses to the
+      // focus point and native focus order takes over.
+      if (!range.collapsed) setSelection(collapsedSelection(current.focus));
+      return;
+    }
+
+    const navKeys = [
+      "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight",
+      "Home", "End", "PageUp", "PageDown",
+    ];
+    if (navKeys.includes(key)) {
+      e.preventDefault();
+      e.stopPropagation();
+      const extend = e.shiftKey;
+      const vertical = key === "ArrowUp" || key === "ArrowDown" ||
+        key === "PageUp" || key === "PageDown";
+      const goalX = vertical ? current.goalX ?? pointX(current.focus) : undefined;
+      let focus: NotePoint;
+      if (!extend && !range.collapsed && !mod && !e.altKey) {
+        // Plain arrows collapse to the correct edge, then vertical
+        // and page movement continue from that edge.
+        if (key === "ArrowLeft") focus = range.start;
+        else if (key === "ArrowRight") focus = range.end;
+        else if (key === "ArrowUp") focus = visualMove(range.start, -1, pointX(range.start));
+        else if (key === "ArrowDown") focus = visualMove(range.end, 1, pointX(range.end));
+        else if (key === "Home") focus = lineBoundary(range.start, -1);
+        else if (key === "End") focus = lineBoundary(range.end, 1);
+        else if (key === "PageUp") focus = pageMove(range.start, -1, pointX(range.start));
+        else focus = pageMove(range.end, 1, pointX(range.end));
+        focusSelection(collapsedSelection(focus, vertical ? pointX(focus) : undefined));
+        return;
+      }
+      if (mod && key === "ArrowUp") focus = documentStart(blocksRef.current);
+      else if (mod && key === "ArrowDown") focus = documentEnd(blocksRef.current);
+      else if (mod && key === "ArrowLeft") focus = lineBoundary(current.focus, -1);
+      else if (mod && key === "ArrowRight") focus = lineBoundary(current.focus, 1);
+      else if (mod && key === "Home") focus = documentStart(blocksRef.current);
+      else if (mod && key === "End") focus = documentEnd(blocksRef.current);
+      else if (e.altKey && key === "ArrowLeft") {
+        focus = movePointWord(blocksRef.current, current.focus, -1);
+      } else if (e.altKey && key === "ArrowRight") {
+        focus = movePointWord(blocksRef.current, current.focus, 1);
+      } else if (e.altKey && key === "ArrowUp") {
+        focus = movePointParagraph(blocksRef.current, current.focus, -1);
+      } else if (e.altKey && key === "ArrowDown") {
+        focus = movePointParagraph(blocksRef.current, current.focus, 1);
+      } else if (key === "ArrowLeft") {
+        focus = movePointChar(blocksRef.current, current.focus, -1);
+      } else if (key === "ArrowRight") {
+        focus = movePointChar(blocksRef.current, current.focus, 1);
+      } else if (key === "ArrowUp") {
+        focus = visualMove(current.focus, -1, goalX ?? 0);
+      } else if (key === "ArrowDown") {
+        focus = visualMove(current.focus, 1, goalX ?? 0);
+      } else if (key === "Home") {
+        focus = lineBoundary(current.focus, -1);
+      } else if (key === "End") {
+        focus = lineBoundary(current.focus, 1);
+      } else if (key === "PageUp") {
+        focus = pageMove(current.focus, -1, goalX ?? 0);
+      } else {
+        focus = pageMove(current.focus, 1, goalX ?? 0);
+      }
+      focusSelection({
+        anchor: extend ? current.anchor : focus,
+        focus,
+        goalX: vertical ? goalX : undefined,
+      });
+      return;
+    }
+
+    if (key === "Backspace" || key === "Delete") {
+      if (!range.collapsed) {
+        e.preventDefault();
+        e.stopPropagation();
+        applyResult(deleteSelection(blocksRef.current, current));
+        return;
+      }
+      const index = range.startIndex;
+      const block = blocksRef.current[index];
+      if (key === "Backspace" && current.focus.offset === 0 && block.text.length > 0) {
+        const prev = blocksRef.current[index - 1];
+        if (!prev) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const merged = { ...prev, text: prev.text + block.text };
+        const caret = { blockId: prev.id, offset: prev.text.length };
+        focusIdRef.current = { id: prev.id, caret: prev.text.length };
+        update(
+          [
+            ...blocksRef.current.slice(0, index - 1),
+            merged,
+            ...blocksRef.current.slice(index + 1),
+          ],
+          { selection: collapsedSelection(caret) },
+        );
+        return;
+      }
+      if (key === "Delete" && current.focus.offset === block.text.length) {
+        const next = blocksRef.current[index + 1];
+        if (!next) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const merged = { ...block, text: block.text + next.text };
+        const caret = { blockId: block.id, offset: block.text.length };
+        focusIdRef.current = { id: block.id, caret: block.text.length };
+        update(
+          [
+            ...blocksRef.current.slice(0, index),
+            merged,
+            ...blocksRef.current.slice(index + 2),
+          ],
+          { selection: collapsedSelection(caret) },
+        );
+        return;
+      }
+      return;
+    }
+
+    if (key === "Enter") {
+      if (e.shiftKey) {
+        if (!range.collapsed) {
+          e.preventDefault();
+          e.stopPropagation();
+          applyResult(replaceSelectionWithText(blocksRef.current, current, "\n"));
+        }
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      if (range.all) {
+        const blank = emptyBlock("task");
+        focusIdRef.current = { id: blank.id, caret: 0 };
+        update([blank], {
+          selection: collapsedSelection({ blockId: blank.id, offset: 0 }),
+        });
+        return;
+      }
+      if (range.collapsed) {
+        splitAfter(current.focus.blockId, current.focus.offset, current.focus.offset);
+        return;
+      }
+      const deleted = deleteSelection(blocksRef.current, current);
+      const mergedIndex = deleted.blocks.findIndex((b) => b.id === deleted.caret.blockId);
+      const [first, second] = splitNoteBlock(
+        deleted.blocks[mergedIndex],
+        deleted.caret.offset,
+        deleted.caret.offset,
+      );
+      focusIdRef.current = { id: second.id, caret: 0 };
+      update(
+        [
+          ...deleted.blocks.slice(0, mergedIndex),
+          first,
+          second,
+          ...deleted.blocks.slice(mergedIndex + 1),
+        ],
+        { selection: collapsedSelection({ blockId: second.id, offset: 0 }) },
+      );
+      return;
+    }
+
+    if (
+      !range.collapsed &&
+      key.length === 1 &&
+      !mod &&
+      !e.altKey
+    ) {
+      e.preventDefault();
+      e.stopPropagation();
+      applyResult(replaceSelectionWithText(blocksRef.current, current, key));
+    }
+  };
+
+  const listCopyCapture = (e: React.ClipboardEvent<HTMLDivElement>) => {
+    const current = selectionFromEvent(e.target);
+    if (!current || isCollapsed(blocksRef.current, current)) return;
+    e.preventDefault();
+    e.clipboardData.setData("text/plain", serializeSelection(blocksRef.current, current));
+    setAnnouncement("Selection copied.");
+  };
+
+  const listCutCapture = (e: React.ClipboardEvent<HTMLDivElement>) => {
+    // Cut removes exactly what is selected, across blocks included.
+    const current = selectionFromEvent(e.target);
+    if (!current || isCollapsed(blocksRef.current, current)) return;
+    e.preventDefault();
+    e.clipboardData.setData("text/plain", serializeSelection(blocksRef.current, current));
+    applyResult(deleteSelection(blocksRef.current, current));
+    setAnnouncement("Selection cut.");
+  };
+
+  const listPasteCapture = (e: React.ClipboardEvent<HTMLDivElement>) => {
+    const current = selectionFromEvent(e.target);
+    if (!current) return;
+    const text = e.clipboardData.getData("text/plain");
+    const range = orderedRange(blocksRef.current, current);
+    if (text.includes("\n") || range.all) {
+      e.preventDefault();
+      applyResult(
+        replaceSelectionWithBlocks(blocksRef.current, current, parsePastedBlocks(text)),
+      );
+      setAnnouncement("Pasted into notes.");
+      return;
+    }
+    if (!range.collapsed) {
+      e.preventDefault();
+      applyResult(replaceSelectionWithText(blocksRef.current, current, text));
+    }
+    // Collapsed single-line paste stays native.
+  };
+
+  // --- Mouse selection -------------------------------------------------------
+
+  const pointFromPointer = useCallback(
+    (clientX: number, clientY: number): NotePoint | null => {
+      const rows = rowElements();
+      if (rows.length === 0) return null;
+      let row = rows[rows.length - 1];
+      for (const candidate of rows) {
+        const rect = candidate.getBoundingClientRect();
+        if (clientY <= rect.bottom) {
+          row = candidate;
+          break;
+        }
+      }
+      const blockId = row.dataset.blockId;
+      const block = blocksRef.current.find((b) => b.id === blockId);
+      const el = blockId ? textareaFor(blockId) : null;
+      if (!block || !el) return null;
+      const rect = el.getBoundingClientRect();
+      const font = window.getComputedStyle(el).font;
+      const lines = linesForBlock(block);
+      const lineIndex = Math.min(
+        lines.length - 1,
+        Math.max(0, Math.floor((clientY - rect.top - 1) / 21)),
+      );
+      const line = lines[lineIndex];
+      const x = Math.max(0, clientX - rect.left);
+      return { blockId: block.id, offset: indexForX(block.text, line, x, font) };
+    },
+    [linesForBlock, rowElements, textareaFor],
+  );
+
+  const listPointerDownCapture = (e: React.PointerEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement | null;
+    if (e.pointerType === "touch") {
+      // Touch keeps native selection inside one block. A cross-block
+      // selection from keyboard or mouse collapses on touch.
+      const current = selectionRef.current;
+      if (current && !isCollapsed(blocksRef.current, current)) {
+        setSelection(collapsedSelection(current.focus));
+      }
+      return;
+    }
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (target?.tagName !== "TEXTAREA") {
+      const current = selectionRef.current;
+      if (current && !isCollapsed(blocksRef.current, current)) {
+        setSelection(collapsedSelection(current.focus));
+      }
+      return;
+    }
+    const point = pointFromPointer(e.clientX, e.clientY);
+    if (!point) return;
+    const existing = selectionRef.current;
+    const anchor =
+      e.shiftKey && existing ? existing.anchor : point;
+    if (e.shiftKey && existing) {
+      e.preventDefault();
+      focusSelection({ anchor, focus: point });
+    }
+    let active = e.shiftKey && !!existing;
+    let lastX = e.clientX;
+    let lastY = e.clientY;
+    let timer: number | undefined;
+
+    const extendTo = (clientX: number, clientY: number) => {
+      const focus = pointFromPointer(clientX, clientY);
+      if (focus) focusSelection({ anchor, focus }, false);
+    };
+    const autoScroll = () => {
+      const panel = listRef.current?.closest<HTMLElement>("[data-notes-panel]");
+      let scrolled = false;
+      if (lastY < 60) {
+        window.scrollBy(0, -14);
+        if (panel) panel.scrollTop -= 14;
+        scrolled = true;
+      } else if (lastY > window.innerHeight - 60) {
+        window.scrollBy(0, 14);
+        if (panel) panel.scrollTop += 14;
+        scrolled = true;
+      }
+      if (scrolled && active) extendTo(lastX, lastY);
+    };
+    const onMove = (move: PointerEvent) => {
+      if (move.pointerId !== e.pointerId) return;
+      lastX = move.clientX;
+      lastY = move.clientY;
+      if (!active) {
+        const focus = pointFromPointer(move.clientX, move.clientY);
+        if (!focus || focus.blockId === anchor.blockId) return;
+        active = true;
+      }
+      move.preventDefault();
+      extendTo(move.clientX, move.clientY);
+      if (timer === undefined) timer = window.setInterval(autoScroll, 50);
+    };
+    const cleanup = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      if (timer !== undefined) window.clearInterval(timer);
+    };
+    const onUp = (up: PointerEvent) => {
+      if (up.pointerId !== e.pointerId) return;
+      cleanup();
+      if (active) suppressClickRef.current = Date.now();
+    };
+    window.addEventListener("pointermove", onMove, { passive: false });
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+  };
+
+  const listClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (
+      Date.now() - suppressClickRef.current < 500 &&
+      (e.target as HTMLElement | null)?.tagName === "TEXTAREA"
+    ) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+
   const insertionForY = useCallback(
     (clientY: number): { insertion: number; lineTop: number } => {
       const rows = rowElements();
@@ -915,7 +1443,9 @@ export default function NotesView({
       if (!block || block.kind !== "task") return;
       const change = rangePatch(block, startMinutes, endMinutes);
       if (change.text === block.text) return;
-      update(current.map((b) => (b.id === id ? { ...b, ...change } : b)));
+      update(current.map((b) => (b.id === id ? { ...b, ...change } : b)), {
+        coalesceKey: `calendar-resize:${id}`,
+      });
     },
     [update],
   );
@@ -1032,14 +1562,20 @@ export default function NotesView({
         <div
           ref={listRef}
           data-notes-list
-          data-all-selected={allSelected || undefined}
+          data-all-selected={
+            selection && orderedRange(blocks, selection).all ? true : undefined
+          }
+          data-selection={
+            selection
+              ? `${selection.anchor.blockId}:${selection.anchor.offset}-${selection.focus.blockId}:${selection.focus.offset}`
+              : undefined
+          }
           onKeyDownCapture={listKeyDownCapture}
           onCopy={listCopyCapture}
           onCut={listCutCapture}
           onPaste={listPasteCapture}
-          onPointerDownCapture={() => {
-            if (allSelected) setAllSelected(false);
-          }}
+          onPointerDownCapture={listPointerDownCapture}
+          onClickCapture={listClickCapture}
           className="relative mt-6 flex flex-col gap-2"
         >
           {blocks.map((block, index) => (
@@ -1049,13 +1585,48 @@ export default function NotesView({
               index={index}
               marker={markers.get(block.id)}
               dragging={drag?.id === block.id}
-              selected={allSelected}
-              onPatch={(change) => patch(block.id, change)}
+              selectedRange={selection ? selectionInBlock(blocks, selection, block.id) : null}
+              onPatch={(change, options) => patch(block.id, change, options)}
               onEnter={(selectionStart, selectionEnd) => splitAfter(block.id, selectionStart, selectionEnd)}
               onRemove={() => removeBlock(block.id)}
               onHandlePointerDown={(e) => startPointerDrag(block, e)}
               onHandleKeyDown={(e) => keyboardDragKey(block, e)}
-              onArrowNavigate={(dir, x) => arrowNavigate(index, dir, x)}
+              onBreakHistory={() => {
+                historyRef.current = { ...historyRef.current, lastKey: null };
+              }}
+              onEditorFocus={(e) => {
+                const current = selectionRef.current;
+                if (current && !isCollapsed(blocksRef.current, current)) return;
+                if (!current || current.focus.blockId !== block.id) {
+                  setSelection(
+                    collapsedSelection({
+                      blockId: block.id,
+                      offset: e.currentTarget.selectionStart ?? 0,
+                    }),
+                  );
+                }
+              }}
+              onEditorSelect={(e) => {
+                const current = selectionRef.current;
+                const el = e.currentTarget;
+                if (
+                  current &&
+                  !isCollapsed(blocksRef.current, current) &&
+                  current.anchor.blockId !== current.focus.blockId &&
+                  current.focus.blockId === block.id &&
+                  el.selectionStart === current.focus.offset &&
+                  el.selectionEnd === current.focus.offset
+                ) {
+                  return;
+                }
+                const start = el.selectionStart ?? 0;
+                const end = el.selectionEnd ?? start;
+                const backward = el.selectionDirection === "backward";
+                setSelection({
+                  anchor: { blockId: block.id, offset: backward ? end : start },
+                  focus: { blockId: block.id, offset: backward ? start : end },
+                });
+              }}
             />
           ))}
           {drag && drag.lineTop !== null ? (
@@ -1199,6 +1770,46 @@ function coloredInlineText(text: string, inline: InlineTime | null, done: boolea
 }
 
 
+/** Backdrop text with selection and inline-time spans. Boundaries
+    from both spans split the text so a selected time range keeps its
+    accent color under the selection tint. */
+function backdropText(
+  block: NoteBlock,
+  inline: InlineTime | null,
+  range: { start: number; end: number } | null,
+) {
+  const text = block.text;
+  if (!text) return null;
+  const boundaries = new Set([0, text.length]);
+  if (inline) {
+    boundaries.add(inline.index);
+    boundaries.add(inline.index + inline.length);
+  }
+  if (range) {
+    boundaries.add(Math.min(text.length, Math.max(0, range.start)));
+    boundaries.add(Math.min(text.length, Math.max(0, range.end)));
+  }
+  const sorted = [...boundaries].sort((a, b) => a - b);
+  return sorted.slice(0, -1).map((start, i) => {
+    const end = sorted[i + 1];
+    if (end <= start) return null;
+    const selected = !!range && start >= range.start && end <= range.end && range.end > range.start;
+    const isTime = !!inline && start >= inline.index && end <= inline.index + inline.length;
+    return (
+      <span
+        key={start}
+        data-inline-time={isTime || undefined}
+        data-selected-text={selected || undefined}
+        className={`${selected ? "bg-[color-mix(in_srgb,var(--accent-strong)_28%,transparent)]" : ""} ${
+          isTime ? `text-[var(--accent-strong)] ${block.done ? "line-through" : ""}` : ""
+        }`}
+      >
+        {text.slice(start, end)}
+      </span>
+    );
+  });
+}
+
 interface VisualLine {
   start: number;
   end: number;
@@ -1285,13 +1896,15 @@ interface RowProps {
   index: number;
   marker?: number;
   dragging: boolean;
-  selected: boolean;
-  onPatch: (change: Partial<NoteBlock>) => void;
+  selectedRange: { start: number; end: number } | null;
+  onPatch: (change: Partial<NoteBlock>, options?: PatchOptions) => void;
   onEnter: (selectionStart: number, selectionEnd: number) => void;
   onRemove: () => void;
   onHandlePointerDown: (e: React.PointerEvent<HTMLButtonElement>) => void;
   onHandleKeyDown: (e: React.KeyboardEvent<HTMLButtonElement>) => void;
-  onArrowNavigate: (dir: -1 | 1, desiredX: number) => boolean;
+  onBreakHistory: () => void;
+  onEditorFocus: (e: React.FocusEvent<HTMLTextAreaElement>) => void;
+  onEditorSelect: (e: React.SyntheticEvent<HTMLTextAreaElement>) => void;
 }
 
 function BlockRow({
@@ -1299,13 +1912,15 @@ function BlockRow({
   index,
   marker,
   dragging,
-  selected,
+  selectedRange,
   onPatch,
   onEnter,
   onRemove,
   onHandlePointerDown,
   onHandleKeyDown,
-  onArrowNavigate,
+  onBreakHistory,
+  onEditorFocus,
+  onEditorSelect,
 }: RowProps) {
   const isUrl = /^https?:\/\/\S+$/.test(block.text.trim());
   const indent = clampIndent(block.indent);
@@ -1313,27 +1928,11 @@ function BlockRow({
   const backdropRef = useRef<HTMLDivElement>(null);
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    // Navigation, selection, undo, and range edits run in the list
+    // capture handler. This row handler keeps block-local behavior:
+    // Enter split fallback, markdown shortcuts, empty-block
+    // Backspace conversion, and indent fallback.
     if (
-      (e.key === "ArrowUp" || e.key === "ArrowDown") &&
-      !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey &&
-      e.currentTarget.selectionStart === e.currentTarget.selectionEnd
-    ) {
-      // Each block is its own textarea, so native arrows only move
-      // within this block. On the first or last visual line, cross
-      // to the neighbouring block instead; inside a wrapping block
-      // the native line move runs first.
-      const el = e.currentTarget;
-      const caret = el.selectionStart ?? 0;
-      const font = window.getComputedStyle(el).font;
-      const lines = visualLines(el.value, el.clientWidth, font);
-      const lineIndex = caretLineIndex(lines, caret);
-      const atEdge = e.key === "ArrowUp" ? lineIndex === 0 : lineIndex === lines.length - 1;
-      if (atEdge) {
-        e.preventDefault();
-        const x = textWidth(el.value.slice(lines[lineIndex].start, caret), font);
-        onArrowNavigate(e.key === "ArrowUp" ? -1 : 1, x);
-      }
-    } else if (
       e.key === "Enter" &&
       !e.shiftKey &&
       !e.nativeEvent.isComposing &&
@@ -1456,30 +2055,46 @@ function BlockRow({
             ref={backdropRef}
             aria-hidden="true"
             data-inline-backdrop
+            data-selected-range={
+              selectedRange ? `${selectedRange.start}-${selectedRange.end}` : undefined
+            }
             className={`pointer-events-none col-start-1 row-start-1 min-w-0 select-none whitespace-pre-wrap break-words rounded-[3px] py-[1px] font-sans text-[16px] leading-[21px] ${
-              selected
+              selectedRange && !block.text
                 ? "bg-[color-mix(in_srgb,var(--accent-strong)_28%,transparent)]"
                 : ""
             } ${
               block.done ? "text-ink-faint line-through" : "text-ink-task"
             } ${isUrl ? "underline decoration-ink-faint underline-offset-2" : ""}`}
           >
-            {block.text ? coloredInlineText(block.text, inline, !!block.done) : null}
+            {backdropText(block, inline, selectedRange)}
             {"\u200b"}
           </div>
           <textarea
             value={block.text}
             rows={1}
             aria-label={`${block.kind === "task" ? "Task" : block.kind === "bullet" ? "Bullet" : block.kind === "numbered" ? "Numbered item" : "Note"} ${index + 1}${block.text ? `: ${block.text}` : ""}`}
-            onChange={(e) => onPatch({ text: e.target.value })}
+            onChange={(e) => {
+              const caret = e.currentTarget.selectionStart ?? e.target.value.length;
+              onPatch(
+                { text: e.target.value },
+                {
+                  coalesceKey: `type:${block.id}`,
+                  selection: collapsedSelection({ blockId: block.id, offset: caret }),
+                },
+              );
+            }}
             onKeyDown={onKeyDown}
+            onFocus={onEditorFocus}
+            onSelect={onEditorSelect}
+            onBlur={onBreakHistory}
+            onCompositionEnd={onBreakHistory}
             onScroll={(e) => {
               const backdrop = backdropRef.current;
               if (backdrop) {
                 backdrop.style.transform = `translate(${-e.currentTarget.scrollLeft}px, ${-e.currentTarget.scrollTop}px)`;
               }
             }}
-            className={`col-start-1 row-start-1 min-h-6 w-full min-w-0 resize-none bg-transparent py-[1px] font-sans text-[16px] leading-[21px] text-transparent outline-none focus-visible:outline-none selection:bg-[color-mix(in_srgb,var(--accent-strong)_28%,transparent)] selection:text-transparent ${
+            className={`col-start-1 row-start-1 min-h-6 w-full min-w-0 resize-none bg-transparent py-[1px] font-sans text-[16px] leading-[21px] text-transparent outline-none focus-visible:outline-none ${selectedRange && selectedRange.end > selectedRange.start ? "selection:bg-transparent" : "selection:bg-[color-mix(in_srgb,var(--accent-strong)_28%,transparent)]"} selection:text-transparent ${
               block.done ? "caret-[var(--ink-faint)]" : "caret-[var(--ink-task)]"
             }`}
           />

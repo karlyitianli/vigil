@@ -28,10 +28,13 @@ it by loading the unpacked extension build described below.
 - Keeps a separate notes page for each day.
 - Supports tasks, bullets, numbered items, indentation, drag reordering, and
   keyboard shortcuts. Enter splits a block at the cursor, Shift+Enter adds a
-  line inside the same block. Cmd or Ctrl plus A selects every block;
-  copy and cut write plain text with indentation, bullets, numbering, and
+  line inside the same block. Selection works across blocks: Shift plus
+  arrow keys, mouse drag, Shift-click, and Cmd or Ctrl plus A all select
+  ranges that copy, cut, delete, typing, and paste act on as one range.
+  Copy and cut write plain text with indentation, bullets, numbering, and
   task state preserved, and pasting multiline text parses those markers
-  back into blocks.
+  back into blocks. Cmd or Ctrl plus Z undoes edits for the day, including
+  splits, pastes, cuts, indent, drag reorder, and checkbox toggles.
 - Reads inline times in task text, such as `Write report 9a - 10a`, and
   derives the day calendar from those tasks.
 - Lets timed tasks move and resize on the calendar, with the new time written
