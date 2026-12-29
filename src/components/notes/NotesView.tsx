@@ -968,16 +968,16 @@ export default function NotesView({
       }
       e.preventDefault();
       e.stopPropagation();
+      if (range.collapsed) {
+        splitAfter(current.focus.blockId, current.focus.offset, current.focus.offset);
+        return;
+      }
       if (range.all) {
         const blank = emptyBlock("task");
         focusIdRef.current = { id: blank.id, caret: 0 };
         update([blank], {
           selection: collapsedSelection({ blockId: blank.id, offset: 0 }),
         });
-        return;
-      }
-      if (range.collapsed) {
-        splitAfter(current.focus.blockId, current.focus.offset, current.focus.offset);
         return;
       }
       const deleted = deleteSelection(blocksRef.current, current);

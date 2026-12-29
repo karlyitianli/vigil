@@ -77,6 +77,22 @@ describe("orderedRange and selectionInBlock", () => {
     });
   });
 
+  it("single empty block caret is collapsed, never select-all", () => {
+    const single: NoteBlock[] = [
+      { id: "only", kind: "bullet", text: "", indent: 2 },
+    ];
+    const caret = sel("only", 0, "only", 0);
+    expect(orderedRange(single, caret)).toMatchObject({
+      collapsed: true,
+      all: false,
+    });
+    expect(orderedRange(single, selectAllSelection(single))).toMatchObject({
+      collapsed: true,
+      all: false,
+    });
+    expect(selectionInBlock(single, caret, "only")).toBeNull();
+  });
+
   it("selectedBlockIds excludes a block touched only at offset 0", () => {
     expect(selectedBlockIds(blocks, sel("b", 0, "d", 0))).toEqual(["b", "c"]);
     expect(selectedBlockIds(blocks, sel("b", 3, "b", 3))).toEqual(["b"]);
@@ -137,6 +153,30 @@ describe("replace and delete selection", () => {
       ["e", "text", "Closing note"],
     ]);
     expect(result.caret).toEqual({ blockId: "p2", offset: 10 });
+  });
+
+  it("collapsed single-empty delete and paste keep the current block", () => {
+    const single: NoteBlock[] = [
+      { id: "only", kind: "task", text: "", done: false, indent: 1 },
+    ];
+    const caret = sel("only", 0, "only", 0);
+
+    const deleted = deleteSelection(single, caret);
+    expect(deleted.blocks).toEqual(single);
+    expect(deleted.caret).toEqual({ blockId: "only", offset: 0 });
+
+    const typed = replaceSelectionWithText(single, caret, "Hello");
+    expect(typed.blocks).toEqual([{ ...single[0], text: "Hello" }]);
+
+    const parsed: NoteBlock[] = [
+      { id: "p1", kind: "bullet", text: "Pasted one", indent: 0 },
+      { id: "p2", kind: "numbered", text: "Pasted two", indent: 0 },
+    ];
+    const pasted = replaceSelectionWithBlocks(single, caret, parsed);
+    expect(pasted.blocks.map((b) => [b.id, b.kind, b.text, b.indent])).toEqual([
+      ["only", "task", "Pasted one", 1],
+      ["p2", "numbered", "Pasted two", 0],
+    ]);
   });
 
   it("select-all paste keeps parsed kinds exactly", () => {

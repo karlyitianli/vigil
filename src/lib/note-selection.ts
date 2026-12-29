@@ -70,7 +70,10 @@ export interface OrderedRange {
   startIndex: number;
   endIndex: number;
   collapsed: boolean;
-  /** True when the range covers every block from offset 0 to the end. */
+  /** True only for a non-collapsed range covering every block from
+      offset 0 to the end. A caret in a single empty block covers the
+      document geometrically, but selects nothing, so it is not
+      select-all for Enter, paste, delete, or replace operations. */
   all: boolean;
 }
 
@@ -82,13 +85,15 @@ export function orderedRange(blocks: NoteBlock[], selection: NoteSelection): Ord
   const startIndex = Math.max(0, blockIndex(blocks, start.blockId));
   const endIndex = Math.max(0, blockIndex(blocks, end.blockId));
   const last = blocks[blocks.length - 1];
+  const collapsed = start.blockId === end.blockId && start.offset === end.offset;
   return {
     start,
     end,
     startIndex,
     endIndex,
-    collapsed: start.blockId === end.blockId && start.offset === end.offset,
+    collapsed,
     all:
+      !collapsed &&
       blocks.length > 0 &&
       startIndex === 0 &&
       start.offset === 0 &&
