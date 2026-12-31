@@ -6,7 +6,7 @@ Stored Dec 24, 2026 at Karl request. Plan only, do not publish yet.
 
 Resolved Dec 25, 2026: Google Analytics and its remote gtag script were removed from the shared index.html, so neither the web demo nor the extension package loads analytics or remotely hosted code from that tag.
 
-1. Publish a privacy policy page and keep its URL ready for the dashboard, for example karls.design/vigil/privacy. Cover browsing time, site URLs and paths, Notes content, block attempts, local storage, no analytics, no sale of data, no server account.
+1. Resolved Dec 31, 2026: the privacy policy is live at https://karls.design/vigil/privacy (source: public/privacy/index.html). It covers browsing time per site and path, Notes content, blocking, local storage, no analytics, no sale of data, no server account, the favicon image fetch, 400-day pruning, and deletion by uninstall.
 2. Prepare store assets: 128 by 128 icon, already declared in manifest.json, at least one 1280 by 800 screenshot, up to five, detailed description, category Productivity, language.
 3. Draft one justification per permission, ready to paste into Privacy practices:
    - tabs: track the active site for time totals and redirect blocked tabs to the block page.

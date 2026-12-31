@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101012" />
+    <meta name="description" content="Vigil privacy policy: what the extension stores locally, what leaves the device, and how to delete it." />
+    <title>Vigil privacy policy</title>
+    <style>
+      :root { color-scheme: dark; }
+      html { background: #101012; }
+      body {
+        margin: 0;
+        background: #101012;
+        color: #E1E8FF;
+        font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+      }
+      main { max-width: 640px; margin: 0 auto; padding: 48px 24px 64px; }
+      h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; font-weight: 500; }
+      .meta { color: #C3C3CC; font-size: 14px; margin: 0 0 32px; }
+      h2 { font-size: 18px; font-weight: 500; margin: 32px 0 8px; }
+      p, li { color: #C3C3CC; }
+      ul { padding-left: 20px; margin: 8px 0; }
+      a { color: #E1E8FF; }
+      footer {
+        margin-top: 40px;
+        border-top: 1px solid #26262B;
+        padding-top: 16px;
+        color: #8A8A93;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Vigil privacy policy</h1>
+      <p class="meta">Last updated December 31, 2026</p>
+
+      <p>Vigil is a browser extension that helps you stay watchful of your internet time. It is built to keep your data on your own device.</p>
+
+      <h2>What Vigil stores, on your device only</h2>
+      <ul>
+        <li>Browsing time: which site is in the foreground and for how long, kept per site and per path.</li>
+        <li>Notes: the notes and tasks you type, including inline times.</li>
+        <li>Blocking: your blocked sites, intent passes, and settings.</li>
+      </ul>
+      <p>All of it lives in your browser's local storage on your computer. Vigil has no account, no server, and no analytics. Nothing you do in Vigil is uploaded anywhere.</p>
+
+      <h2>One image request</h2>
+      <p>To show site icons in the Top sites table, Vigil loads favicons as plain images from Google's favicon service, using only the site's domain. This is an image fetch, not code, and it carries nothing from your notes or history.</p>
+
+      <h2>Retention and deletion</h2>
+      <p>Tracked time older than 400 days is pruned automatically. Uninstalling the extension deletes everything it stored.</p>
+
+      <h2>The web demo</h2>
+      <p>The web demo at karls.design/vigil is a front-end preview on sample data. It stores nothing about you and sends nothing beyond the same favicon image requests.</p>
+
+      <footer>Vigil &middot; <a href="../">Back to the app</a> &middot; Contact: karl.yitian.li@gmail.com</footer>
+    </main>
+  </body>
+</html>
